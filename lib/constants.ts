@@ -1,11 +1,10 @@
-import { Home, Gamepad2, Tag, Package, Wallet, User, ShieldCheck } from 'lucide-react';
+import { Home, Gamepad2, Tag, Package, User } from 'lucide-react';
 
 export const APP_ROUTES = {
   HOME: '/',
   GAMES: '/games',
   COUPONS: '/coupons',
   ORDERS: '/orders',
-  WALLET: '/wallet',
   ACCOUNT: '/account',
   ADMIN: '/admin',
 } as const;
@@ -15,7 +14,6 @@ export const MAIN_NAV_LINKS = [
   { href: APP_ROUTES.GAMES, label: 'সব গেম', icon: Gamepad2 },
   { href: APP_ROUTES.COUPONS, label: 'অফার ও কুপন', icon: Tag },
   { href: APP_ROUTES.ORDERS, label: 'অর্ডার ট্র্যাকিং', icon: Package },
-  { href: APP_ROUTES.WALLET, label: 'ওয়ালেট', icon: Wallet },
   { href: APP_ROUTES.ACCOUNT, label: 'একাউন্ট', icon: User },
 ];
 

@@ -32,13 +32,12 @@ export const OrderSubmissionSchema = z.object({
     })
   ).min(1, 'At least one package must be selected').optional(),
   totalAmount: z.number().nonnegative().optional(),
-  paymentMethod: z.enum(['bKash', 'Nagad', 'Wallet']),
+  paymentMethod: z.enum(['bKash', 'Nagad']),
   senderLastDigits: z
     .string()
-    .min(1, 'Sender number or TrxID is required')
+    .min(4, 'Sender number or TrxID must be at least 4 characters')
     .max(50, 'Sender digits cannot exceed 50 characters')
-    .regex(/^[a-zA-Z0-9\s-]+$/, 'Contains invalid characters or malicious script')
-    .default('WALLET'),
+    .regex(/^[a-zA-Z0-9\s-]+$/, 'Contains invalid characters or malicious script'),
   couponCode: z.string().max(50).optional(),
   customData: z.record(z.string(), z.any()).optional().default({}),
 });
@@ -144,7 +143,6 @@ export const UserUpdateSchema = z.object({
   email: z.string().email().or(z.literal('')).nullish(),
   phone: z.string().max(30).nullish(),
   role: z.enum(['user', 'staff', 'admin', 'super_admin']).optional(),
-  walletBalance: z.coerce.number().nonnegative().nullish(),
   status: z.enum(['active', 'suspended', 'banned']).nullish(),
 }).passthrough();
 
@@ -157,7 +155,6 @@ export const UserCreateSchema = z.object({
   phone: z.string().max(30).nullish(),
   password: z.string().min(6, 'Password must be at least 6 characters').max(100),
   role: z.enum(['user', 'staff', 'admin', 'super_admin']).default('user'),
-  walletBalance: z.coerce.number().nonnegative().default(0),
 });
 
 /**
@@ -167,7 +164,6 @@ export const OrderStatusUpdateSchema = z.object({
   orderId: z.string().min(1).max(100),
   status: z.enum(['Pending', 'Processing', 'Completed', 'Delivered', 'Failed', 'Refunded', 'Cancelled']),
   adminNote: z.string().max(500).optional(),
-  refundToWallet: z.boolean().optional(),
   author: z.string().max(100).optional().default('admin'),
 });
 
@@ -202,21 +198,4 @@ export const LoginSchema = z.object({
 export const ChangePasswordSchema = z.object({
   currentPassword: z.string().min(1, 'Current password is required'),
   newPassword: z.string().min(6, 'New password must be at least 6 characters').max(100),
-});
-
-/**
- * Schema for Wallet Top-up / Deposit Request
- */
-export const WalletDepositSchema = z.object({
-  amount: z.number().int().min(50, 'Minimum top-up amount is ৳50').max(50000, 'Maximum top-up amount is ৳50,000'),
-  paymentMethod: z.enum(['bKash', 'Nagad']),
-  senderNumber: z
-    .string()
-    .regex(/^(?:\+8801|8801|01)[3-9]\d{8}$/, 'Must be a valid BD phone number (01XXXXXXXXX)'),
-  trxId: z
-    .string()
-    .min(6, 'TrxID must be at least 6 characters')
-    .max(50)
-    .regex(/^[A-Za-z0-9]+$/, 'TrxID contains only alphanumeric characters')
-    .toUpperCase(),
 });

@@ -3,6 +3,7 @@ import './globals.css';
 import { LanguageProvider } from '@/hooks/use-language';
 import { AuthProvider } from '@/hooks/use-auth';
 import BottomDock from '@/components/common/BottomDock';
+import WhatsAppFloat from '@/components/common/WhatsAppFloat';
 
 const siteUrl = process.env.SITE_URL || 'https://sonic-s-E-shop.vercel.app';
 
@@ -85,6 +86,9 @@ export default function RootLayout({
 
             {/* Apple VisionOS Floating Ocean Glass Bottom Navigation Dock */}
             <BottomDock />
+
+            {/* Floating WhatsApp Direct Talk Button (+880 1733-185830) */}
+            <WhatsAppFloat />
           </LanguageProvider>
         </AuthProvider>
       </body>

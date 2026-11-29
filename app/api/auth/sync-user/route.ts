@@ -25,13 +25,11 @@ export async function POST(req: NextRequest) {
     });
 
     let finalRole: UserRole = 'user';
-    let finalBalance = 100;
     let userId = body.id;
 
     if (existing) {
-      // KEEP DB role and balance - client NEVER overrides!
+      // KEEP DB role - client NEVER overrides!
       finalRole = existing.role || 'user';
-      finalBalance = typeof existing.walletBalance === 'number' ? existing.walletBalance : 0;
       userId = existing.id;
 
       // Update name/avatar/lastLoginAt only
@@ -49,10 +47,8 @@ export async function POST(req: NextRequest) {
       // New user
       if (userEmail && userEmail === superAdminEmail) {
         finalRole = 'super_admin';
-        finalBalance = 25000;
       } else {
         finalRole = 'user'; // STRICTLY FORCED TO USER
-        finalBalance = 100; // Welcome Bonus
       }
 
       const newUser: UserProfile = {
@@ -62,7 +58,6 @@ export async function POST(req: NextRequest) {
         phone: body.phone || undefined,
         avatar: body.avatar || undefined,
         role: finalRole,
-        walletBalance: finalBalance,
         status: 'active',
         ordersCount: 0,
         createdAt: new Date().toISOString(),
@@ -70,18 +65,6 @@ export async function POST(req: NextRequest) {
       };
 
       await db.collection('users').insertOne(newUser as any);
-
-      if (finalBalance > 0) {
-        await db.collection('walletTransactions').insertOne({
-          id: `wtx-${Date.now()}`,
-          userId,
-          type: 'welcome_bonus',
-          amount: finalBalance,
-          balanceAfter: finalBalance,
-          description: 'Welcome Bonus Credit',
-          createdAt: new Date().toISOString(),
-        });
-      }
     }
 
     const safeUser: UserProfile = {
@@ -91,7 +74,6 @@ export async function POST(req: NextRequest) {
       phone: body.phone || existing?.phone,
       avatar: body.avatar || existing?.avatar,
       role: finalRole,
-      walletBalance: finalBalance,
       status: existing?.status || 'active',
       ordersCount: existing?.ordersCount || 0,
       createdAt: existing?.createdAt || new Date().toISOString(),

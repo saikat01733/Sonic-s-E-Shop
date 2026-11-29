@@ -145,24 +145,12 @@ export interface UserProfile {
   avatar?: string;
   role: UserRole;
   password?: string;
-  walletBalance: number;
+  walletBalance?: number;
   status?: 'active' | 'suspended' | 'banned';
   ordersCount?: number;
   createdAt?: string | number;
   lastLogin?: number;
   lastLoginAt?: string;
-}
-
-export interface WalletTransaction {
-  id: string;
-  userId: string;
-  type: 'deposit' | 'payment' | 'refund' | 'adjustment';
-  amount: number;
-  balanceBefore: number;
-  balanceAfter: number;
-  referenceId?: string;
-  note?: string;
-  timestamp: number;
 }
 
 export interface SessionItem {
@@ -184,6 +172,29 @@ export interface AuditLogItem {
   dateStr: string;
 }
 
+export interface AdminNotification {
+  id: string;
+  type: 'NEW_ORDER' | 'ORDER_STATUS' | 'SYSTEM';
+  orderId?: string;
+  title: string;
+  message: string;
+  amount?: number;
+  paymentMethod?: string;
+  read: boolean;
+  timestamp: number;
+  dateStr: string;
+}
+
+export interface NotificationChannelStatus {
+  adminInApp: boolean;
+  emailConfigured: boolean;
+  emailProvider: string | null;
+  adminEmail: string;
+  whatsappAutoConfigured: boolean;
+  whatsappProvider: string | null;
+  whatsappPhone: string;
+}
+
 export interface StoreData {
   settings: SiteSettings;
   trustBadges: TrustBadge[];
@@ -191,5 +202,6 @@ export interface StoreData {
   coupons: CouponItem[];
   orders: OrderItem[];
   auditLogs: AuditLogItem[];
+  notifications?: AdminNotification[];
   users?: UserProfile[];
 }

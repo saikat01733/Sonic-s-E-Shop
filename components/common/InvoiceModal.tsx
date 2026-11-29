@@ -2,7 +2,8 @@
 
 import React from 'react';
 import { OrderItem, SiteSettings } from '@/lib/types';
-import { X, CheckCircle2, MessageCircle, Printer } from 'lucide-react';
+import { X, CheckCircle2, Printer } from 'lucide-react';
+import { WhatsAppIcon, WHATSAPP_NUMBER_DISPLAY } from '@/components/common/WhatsAppFloat';
 
 interface InvoiceModalProps {
   order: OrderItem | null;
@@ -18,8 +19,22 @@ export default function InvoiceModal({ order, settings, onClose }: InvoiceModalP
   };
 
   const handleWhatsAppHelp = () => {
-    const text = `হ্যালো, আমার অর্ডার #${order.id} (${order.gameName}) নিয়ে তথ্য জানতে চাচ্ছি।`;
-    window.open(`https://wa.me/88${settings.supportPhone}?text=${encodeURIComponent(text)}`, '_blank');
+    const pkgList = order.packages.map(p => p.name).join(', ');
+    const customDetails = Object.entries(order.customData || {})
+      .filter(([, v]) => Boolean(v))
+      .map(([k, v]) => `${k}: ${v}`)
+      .join(' | ');
+    const phoneDigits = settings?.whatsappUrl?.replace(/\D/g, '') || '8801733185830';
+    const text = [
+      `🔔 New Order #${order.id}`,
+      `Game: ${order.gameName}`,
+      `Package: ${pkgList}`,
+      `Total: ৳${order.totalAmount} (${order.paymentMethod}: ${order.senderLastDigits})`,
+      customDetails ? `Details: ${customDetails}` : '',
+    ]
+      .filter(Boolean)
+      .join('\n');
+    window.open(`https://wa.me/${phoneDigits.length >= 11 ? phoneDigits : '8801733185830'}?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
   };
 
   return (
@@ -92,10 +107,10 @@ export default function InvoiceModal({ order, settings, onClose }: InvoiceModalP
 
           <button
             onClick={handleWhatsAppHelp}
-            className="flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition-colors"
+            className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-[#25D366] hover:bg-[#1ebe5d] text-white text-xs font-bold transition-colors cursor-pointer"
           >
-            <MessageCircle className="w-3.5 h-3.5" />
-            <span>হোয়াটসঅ্যাপে হেল্প</span>
+            <WhatsAppIcon className="w-4 h-4 flex-shrink-0" />
+            <span>WhatsApp ({WHATSAPP_NUMBER_DISPLAY})</span>
           </button>
         </div>
       </div>

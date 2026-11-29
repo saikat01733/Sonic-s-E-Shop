@@ -80,10 +80,9 @@ const DEFAULT_GAMES = [
     deliveryTime: "1-10 মিনিট",
     badge: "HOT DEAL",
     fields: [
-      { id: "konami_id", label: "Konami ID / Email", type: "email", placeholder: "example@gmail.com", required: true },
-      { id: "username", label: "In-Game Username", type: "text", placeholder: "Your game name", required: true },
-      { id: "account_type", label: "Account Type", type: "select", options: ["Google Play", "Apple ID", "Konami ID"], required: true },
-      { id: "password", label: "Account Password", type: "password", placeholder: "Account login password", required: true }
+      { id: "email", label: "Konami ID / Email", type: "text", placeholder: "example@gmail.com or Konami ID", required: true },
+      { id: "password", label: "Konami Password", type: "password", placeholder: "Account login password", required: true },
+      { id: "whatsapp", label: "WhatsApp Number", type: "tel", placeholder: "e.g. 017XXXXXXXX", required: true }
     ],
     packages: [
       { id: "ef-1", name: "130 Coins", price: 120, stock: true },
@@ -112,8 +111,8 @@ const DEFAULT_GAMES = [
     deliveryTime: "১-৫ মিনিট",
     badge: "INSTANT UID",
     fields: [
-      { id: "player_id", label: "Player ID (UID)", type: "text", placeholder: "e.g. 5123456789", required: true },
-      { id: "character_name", label: "Character Name", type: "text", placeholder: "e.g. Victor_BD", required: false }
+      { id: "uid", label: "Player ID (UID)", type: "text", placeholder: "e.g. 5123456789", required: true },
+      { id: "whatsapp", label: "WhatsApp Number", type: "tel", placeholder: "e.g. 017XXXXXXXX", required: true }
     ],
     packages: [
       { id: "pubg-1", name: "60 UC", price: 95, stock: true },
@@ -138,7 +137,8 @@ const DEFAULT_GAMES = [
     deliveryTime: "৫-১৫ মিনিট",
     badge: "POPULAR",
     fields: [
-      { id: "roblox_username", label: "Roblox Username", type: "text", placeholder: "e.g. RobloxGamer2026", required: true }
+      { id: "username", label: "Roblox Username", type: "text", placeholder: "e.g. RobloxGamer2026", required: true },
+      { id: "whatsapp", label: "WhatsApp Number", type: "tel", placeholder: "e.g. 017XXXXXXXX", required: true }
     ],
     packages: [
       { id: "rb-1", name: "80 Robux", price: 110, stock: true },
@@ -195,7 +195,7 @@ async function seed() {
   console.log('[Seed] Connected! Ensuring collections and indexes...');
 
   // 1. Ensure Collections
-  const collections = ['settings', 'games', 'coupons', 'orders', 'users', 'sessions', 'auditLogs', 'walletTransactions'];
+  const collections = ['settings', 'games', 'coupons', 'orders', 'users', 'sessions', 'auditLogs', 'notifications'];
   const existingCols = (await db.listCollections().toArray()).map(c => c.name);
   for (const col of collections) {
     if (!existingCols.includes(col)) {
@@ -225,9 +225,9 @@ async function seed() {
   await db.collection('orders').createIndex({ status: 1 });
   await db.collection('orders').createIndex({ timestamp: -1 });
 
-  await db.collection('walletTransactions').createIndex({ id: 1 }, { unique: true });
-  await db.collection('walletTransactions').createIndex({ userId: 1 });
-  await db.collection('walletTransactions').createIndex({ timestamp: -1 });
+  await db.collection('notifications').createIndex({ id: 1 }, { unique: true });
+  await db.collection('notifications').createIndex({ read: 1 });
+  await db.collection('notifications').createIndex({ timestamp: -1 });
 
   await db.collection('auditLogs').createIndex({ timestamp: -1 });
 
@@ -299,7 +299,6 @@ async function seed() {
       email: adminEmailClean,
       password: hashedPassword,
       role: 'super_admin',
-      walletBalance: 25000,
       createdAt: Date.now(),
       status: 'active'
     });

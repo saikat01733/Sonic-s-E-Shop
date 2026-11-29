@@ -18,7 +18,6 @@ export const translations = {
     navGames: "All Games",
     navCoupons: "Offers & Coupons",
     navOrders: "Order Tracking",
-    navWallet: "Wallet",
     navAccount: "Account",
     navAdmin: "Admin",
     searchPlaceholder: "Search games or packages...",
@@ -96,15 +95,6 @@ export const translations = {
     printInvoice: "Print Invoice",
     closeModal: "Close",
 
-    // Wallet Page
-    walletTitle: "Sonic Gamer Digital Wallet",
-    walletSubtitle: "Store funds in your wallet for zero-delay, 1-click game purchases.",
-    currentBalance: "Current Balance",
-    addMoney: "Add Money via bKash / Nagad",
-    instantCheckoutPerk: "Instant 1-Click Checkout",
-    cashbackPerk: "Exclusive Cashback & Bonus UC",
-    vipPerk: "Priority Queue Processing",
-
     // Account Page
     accountTitle: "Customer Account Profile",
     accountSubtitle: "Manage your gamer credentials, security settings, and preferences.",
@@ -153,7 +143,6 @@ export const translations = {
     navGames: "সব গেম",
     navCoupons: "অফার ও কুপন",
     navOrders: "অর্ডার ট্র্যাকিং",
-    navWallet: "ওয়ালেট",
     navAccount: "একাউন্ট",
     navAdmin: "অ্যাডমিন",
     searchPlaceholder: "গেম বা প্যাকেজ খুঁজুন...",
@@ -230,15 +219,6 @@ export const translations = {
     trxDetails: "লেনদেনের শেষ ৪ ডিজিট",
     printInvoice: "প্রিন্ট করুন",
     closeModal: "বন্ধ করুন",
-
-    // Wallet Page
-    walletTitle: "সনিক গেমার ডিজিটাল ওয়ালেট",
-    walletSubtitle: "ওয়ালেটে টাকা লোড করে রাখুন এবং মুহূর্তের মধ্যে ১-ক্লিকে টপ-আপ ক্রয় করুন।",
-    currentBalance: "বর্তমান ব্যালেন্স",
-    addMoney: "বিকাশ / নগদ দিয়ে ব্যালেন্স যোগ করুন",
-    instantCheckoutPerk: "১-ক্লিক সুপারফাস্ট চেকআউট",
-    cashbackPerk: "এক্সক্লুসিভ ক্যাশব্যাক ও বোনাস ইউসি",
-    vipPerk: "ভিআইপি প্রায়োরিটি কিউ প্রসেসিং",
 
     // Account Page
     accountTitle: "কাস্টমার একাউন্ট প্রোফাইল",

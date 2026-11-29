@@ -38,9 +38,12 @@ import {
   Download,
   Key,
   Sun,
-  Moon
+  Moon,
+  Bell,
+  Mail,
+  MessageSquare
 } from 'lucide-react';
-import { StoreData, GameItem, PackageItem, CouponItem, OrderItem, HeroSlide, TrustBadge, UserProfile } from '@/lib/types';
+import { StoreData, GameItem, PackageItem, CouponItem, OrderItem, HeroSlide, TrustBadge, UserProfile, AdminNotification, NotificationChannelStatus } from '@/lib/types';
 import { formatCurrency } from '@/lib/utils';
 import { ImageUploader } from '@/components/common/ImageUploader';
 import { Pagination, paginateItems } from '@/components/ui/pagination';
@@ -56,6 +59,10 @@ export default function AdminPage() {
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
   const [kpiDateRange, setKpiDateRange] = useState<'all' | 'today' | '7d' | '30d'>('all');
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
+  const [notificationStatus, setNotificationStatus] = useState<NotificationChannelStatus | null>(null);
+  const [isNotifOpen, setIsNotifOpen] = useState(false);
+  const notifDropdownRef = React.useRef<HTMLDivElement>(null);
+  const lastTopOrderIdRef = React.useRef<string | null>(null);
 
   useEffect(() => {
     const savedTheme = localStorage.getItem('sonic_theme') as 'dark' | 'light';
@@ -85,7 +92,7 @@ export default function AdminPage() {
   const [editingSlide, setEditingSlide] = useState<HeroSlide | null>(null);
   const [editingTrustBadge, setEditingTrustBadge] = useState<TrustBadge | null>(null);
   const [editingUser, setEditingUser] = useState<UserProfile | null>(null);
-  const [creatingUser, setCreatingUser] = useState<{ name: string; email: string; phone: string; password: string; role: UserProfile['role']; walletBalance: number } | null>(null);
+  const [creatingUser, setCreatingUser] = useState<{ name: string; email: string; phone: string; password: string; role: UserProfile['role'] } | null>(null);
   const [editingOrderNote, setEditingOrderNote] = useState<{ orderId: string; status: OrderItem['status']; note: string } | null>(null);
   const [healthCheck, setHealthCheck] = useState<{ status: string; category?: string; message?: string } | null>(null);
   const [userSearch, setUserSearch] = useState('');
@@ -122,11 +129,49 @@ export default function AdminPage() {
     return () => window.removeEventListener('popstate', syncTabFromUrl);
   }, []);
 
+  const playNotificationSound = () => {
+    try {
+      const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(880, now);
+      osc.frequency.exponentialRampToValueAtTime(1174.66, now + 0.14);
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.36);
+    } catch {
+      // Ignore browser autoplay restrictions
+    }
+  };
+
+  useEffect(() => {
+    const handleOutside = (e: MouseEvent) => {
+      if (notifDropdownRef.current && !notifDropdownRef.current.contains(e.target as Node)) {
+        setIsNotifOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutside);
+    return () => document.removeEventListener('mousedown', handleOutside);
+  }, []);
+
   useEffect(() => {
     if (authLoading) return;
     if (isAdmin || user?.role === 'super_admin' || user?.role === 'admin' || user?.role === 'staff') {
-      fetchStoreData();
+      fetchStoreData(false);
       checkSystemHealth();
+
+      // Poll every 12 seconds for live incoming orders & admin notifications
+      const interval = setInterval(() => {
+        fetchStoreData(true);
+      }, 12000);
+      return () => clearInterval(interval);
     } else {
       setLoading(false);
     }
@@ -142,24 +187,59 @@ export default function AdminPage() {
     }
   };
 
-  const fetchStoreData = async () => {
+  const fetchStoreData = async (silent = false) => {
     try {
-      setLoading(true);
+      if (!silent) setLoading(true);
       const res = await fetch('/api/admin/cms');
       const json = await res.json();
       if (json.success) {
-        setStoreData(json.data);
-        if (json.data.games?.length > 0 && !json.data.games.some((g: GameItem) => g.id === selectedGameId)) {
-          setSelectedGameId(json.data.games[0].id);
+        const nextData: StoreData = json.data;
+        const newestOrder = nextData.orders?.[0];
+
+        if (silent && newestOrder && lastTopOrderIdRef.current && newestOrder.id !== lastTopOrderIdRef.current) {
+          playNotificationSound();
+          showNotice(`🔔 New Order #${newestOrder.id} (${newestOrder.gameName} - ৳${newestOrder.totalAmount})!`);
         }
-      } else {
+        if (newestOrder?.id) {
+          lastTopOrderIdRef.current = newestOrder.id;
+        }
+
+        setStoreData(nextData);
+        if (json.notificationStatus) {
+          setNotificationStatus(json.notificationStatus);
+        }
+        if (nextData.games?.length > 0 && !nextData.games.some((g: GameItem) => g.id === selectedGameId)) {
+          setSelectedGameId(nextData.games[0].id);
+        }
+      } else if (!silent) {
         showNotice(json.error || 'Failed to sync store data', 'error');
       }
     } catch (e: any) {
       console.error('[Admin] Fetch error:', e);
-      showNotice(e.message || 'Failed to fetch CMS data', 'error');
+      if (!silent) {
+        showNotice(e.message || 'Failed to fetch CMS data', 'error');
+      }
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
+    }
+  };
+
+  const handleMarkNotificationsRead = async (ids?: string[]) => {
+    try {
+      const res = await fetch('/api/admin/cms', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'mark_notifications_read', payload: { ids } }),
+      });
+      const json = await res.json();
+      if (json.success && storeData) {
+        const updatedNotifs = (storeData.notifications || []).map(n =>
+          !ids || ids.includes(n.id) ? { ...n, read: true } : n
+        );
+        setStoreData({ ...storeData, notifications: updatedNotifs });
+      }
+    } catch {
+      // ignore
     }
   };
 
@@ -518,11 +598,6 @@ export default function AdminPage() {
   };
 
   const handleUpdateOrderStatus = async (orderId: string, status: OrderItem['status'], adminNote?: string) => {
-    let refundToWallet = false;
-    if (status === 'Cancelled' || status === 'Failed' || status === 'Refunded') {
-      refundToWallet = window.confirm(`Refund order amount to customer's Gamer Wallet balance?`);
-    }
-
     try {
       const res = await fetch('/api/admin/orders', {
         method: 'PUT',
@@ -531,13 +606,12 @@ export default function AdminPage() {
           orderId,
           status,
           ...(adminNote !== undefined ? { adminNote } : {}),
-          refundToWallet,
           author: user?.name || 'Admin',
         }),
       });
       const json = await res.json();
       if (json.success) {
-        showNotice(`Order ${orderId} updated to '${status}'${refundToWallet ? ' (Refunded to Wallet)' : ''}!`);
+        showNotice(`Order ${orderId} updated to '${status}'!`);
         setEditingOrderNote(null);
         fetchStoreData();
       } else {
@@ -588,7 +662,7 @@ export default function AdminPage() {
     }
   };
 
-  const handleCreateUser = async (newUserPayload: { name: string; email: string; phone: string; password: string; role: UserProfile['role']; walletBalance: number }) => {
+  const handleCreateUser = async (newUserPayload: { name: string; email: string; phone: string; password: string; role: UserProfile['role'] }) => {
     try {
       const res = await fetch('/api/admin/cms', {
         method: 'POST',
@@ -723,7 +797,7 @@ export default function AdminPage() {
       {/* Main Content Area */}
       <main className="flex-1 min-w-0 space-y-5 sm:space-y-6">
         {/* Executive Top Control Bar (Responsive 320px - 1440px) */}
-        <header className="flex items-center justify-between gap-2 p-2.5 sm:px-4 sm:py-3 rounded-2xl bg-white/[0.05] [html.light-theme_&]:bg-white/90 border border-white/15 [html.light-theme_&]:border-slate-200 backdrop-blur-xl shadow-lg">
+        <header className="relative z-30 flex items-center justify-between gap-2 p-2.5 sm:px-4 sm:py-3 rounded-2xl bg-white/[0.05] [html.light-theme_&]:bg-white/90 border border-white/15 [html.light-theme_&]:border-slate-200 backdrop-blur-xl shadow-lg">
           <div className="flex items-center gap-2.5 min-w-0">
             <button
               type="button"
@@ -765,6 +839,85 @@ export default function AdminPage() {
               <span className="px-1.5 py-0.2 rounded-full bg-rose-600/20 text-rose-400 [html.light-theme_&]:text-rose-600 font-black uppercase text-[9px]">{user?.role}</span>
             </div>
 
+            {/* Live Order Notification Bell */}
+            {(() => {
+              const allNotifs = storeData.notifications || [];
+              const unreadCount = allNotifs.filter(n => !n.read).length;
+              return (
+                <div ref={notifDropdownRef} className="relative">
+                  <button
+                    type="button"
+                    onClick={() => setIsNotifOpen(prev => !prev)}
+                    className="relative p-2 rounded-xl bg-white/[0.07] [html.light-theme_&]:bg-slate-100 hover:bg-white/15 [html.light-theme_&]:hover:bg-slate-200 border border-white/10 [html.light-theme_&]:border-slate-200 text-gray-300 [html.light-theme_&]:text-slate-700 transition-colors cursor-pointer"
+                    title="Order Notifications"
+                    aria-label="Order Notifications"
+                  >
+                    <Bell className={`w-4 h-4 ${unreadCount > 0 ? 'text-rose-400 [html.light-theme_&]:text-rose-600' : ''}`} />
+                    {unreadCount > 0 && (
+                      <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-rose-600 text-white text-[9px] font-black flex items-center justify-center shadow-md">
+                        {unreadCount > 9 ? '9+' : unreadCount}
+                      </span>
+                    )}
+                  </button>
+
+                  {isNotifOpen && (
+                    <div className="absolute right-0 mt-2 w-72 sm:w-80 rounded-2xl bg-[#0a101f]/95 [html.light-theme_&]:bg-white/95 border border-white/20 [html.light-theme_&]:border-slate-200 p-3 shadow-[0_24px_60px_rgba(0,0,0,0.85)] backdrop-blur-2xl z-50 space-y-2.5">
+                      <div className="flex items-center justify-between border-b border-white/10 [html.light-theme_&]:border-slate-200 pb-2">
+                        <span className="text-xs font-black text-white [html.light-theme_&]:text-slate-900">
+                          Order Alerts ({unreadCount} unread)
+                        </span>
+                        {unreadCount > 0 && (
+                          <button
+                            type="button"
+                            onClick={() => handleMarkNotificationsRead()}
+                            className="text-[10px] font-bold text-rose-400 hover:underline cursor-pointer"
+                          >
+                            Mark all read
+                          </button>
+                        )}
+                      </div>
+
+                      {allNotifs.length === 0 ? (
+                        <div className="py-6 text-center text-[11px] text-gray-400 [html.light-theme_&]:text-slate-500">
+                          No order notifications yet. New orders appear here live.
+                        </div>
+                      ) : (
+                        <div className="max-h-64 overflow-y-auto space-y-1.5 pr-0.5">
+                          {allNotifs.slice(0, 12).map((n: AdminNotification) => (
+                            <button
+                              key={n.id}
+                              type="button"
+                              onClick={() => {
+                                if (!n.read) handleMarkNotificationsRead([n.id]);
+                                setIsNotifOpen(false);
+                                handleSelectTab('orders');
+                              }}
+                              className={`w-full text-left p-2.5 rounded-xl border transition-colors cursor-pointer ${
+                                n.read
+                                  ? 'bg-white/[0.02] [html.light-theme_&]:bg-slate-50 border-white/5 [html.light-theme_&]:border-slate-100 opacity-75'
+                                  : 'bg-rose-500/10 border-rose-500/30 hover:bg-rose-500/15'
+                              }`}
+                            >
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="text-[11px] font-extrabold text-white [html.light-theme_&]:text-slate-900 truncate">
+                                  {n.title}
+                                </span>
+                                {!n.read && <span className="w-2 h-2 rounded-full bg-rose-500 flex-shrink-0" />}
+                              </div>
+                              <p className="text-[11px] text-gray-300 [html.light-theme_&]:text-slate-600 mt-0.5 line-clamp-2">
+                                {n.message}
+                              </p>
+                              <div className="text-[9px] text-gray-400 mt-1 font-mono">{n.dateStr}</div>
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              );
+            })()}
+
             <button
               type="button"
               onClick={toggleTheme}
@@ -796,7 +949,7 @@ export default function AdminPage() {
               <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
-                  onClick={fetchStoreData}
+                  onClick={() => fetchStoreData(false)}
                   className="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs text-white [html.light-theme_&]:text-slate-800 [html.light-theme_&]:bg-black/5 font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
                 >
                   <RefreshCw className="w-3.5 h-3.5" />
@@ -1842,7 +1995,7 @@ export default function AdminPage() {
               <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
-                  onClick={fetchStoreData}
+                  onClick={() => fetchStoreData(false)}
                   className="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs text-white [html.light-theme_&]:text-slate-800 [html.light-theme_&]:bg-black/5 font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
                   title="Refresh Live Orders"
                 >
@@ -1967,13 +2120,31 @@ export default function AdminPage() {
                       </div>
                     </div>
 
-                    <div className="p-2.5 rounded-xl bg-black/40 [html.light-theme_&]:bg-slate-100 border border-white/5 [html.light-theme_&]:border-black/10 text-xs flex flex-wrap gap-4 text-gray-300 [html.light-theme_&]:text-slate-800">
-                      {Object.entries(order.customData || {}).map(([k, v]) => (
-                        <div key={k}>
-                          <span className="text-gray-400 [html.light-theme_&]:text-slate-500 capitalize">{k.replace('_', ' ')}:</span>{' '}
-                          <span className="font-mono text-white [html.light-theme_&]:text-slate-900 font-bold">{v}</span>
-                        </div>
-                      ))}
+                    <div className="p-2.5 rounded-xl bg-black/40 [html.light-theme_&]:bg-slate-100 border border-white/5 [html.light-theme_&]:border-black/10 text-xs flex flex-wrap items-center gap-4 text-gray-300 [html.light-theme_&]:text-slate-800">
+                      {Object.entries(order.customData || {}).map(([k, v]) => {
+                        const isWhatsapp = k.toLowerCase() === 'whatsapp' || k.toLowerCase() === 'phone';
+                        const digits = String(v || '').replace(/\D/g, '');
+                        const waDigits = digits.startsWith('01') ? `88${digits}` : digits;
+                        return (
+                          <div key={k} className="flex items-center gap-1.5">
+                            <span className="text-gray-400 [html.light-theme_&]:text-slate-500 capitalize">{k.replace('_', ' ')}:</span>
+                            {isWhatsapp && waDigits.length >= 11 ? (
+                              <a
+                                href={`https://wa.me/${waDigits}?text=${encodeURIComponent(`Hello! Regarding your Sonic's E-Shop order #${order.id}`)}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#25D366]/20 hover:bg-[#25D366]/30 border border-[#25D366]/40 text-emerald-300 [html.light-theme_&]:text-emerald-700 font-mono font-bold transition-colors"
+                                title="Click to talk/message customer on WhatsApp"
+                              >
+                                <MessageSquare className="w-3 h-3 text-[#25D366]" />
+                                <span>{v}</span>
+                              </a>
+                            ) : (
+                              <span className="font-mono text-white [html.light-theme_&]:text-slate-900 font-bold">{v}</span>
+                            )}
+                          </div>
+                        );
+                      })}
                     </div>
 
                     {order.adminNotes && (
@@ -2027,7 +2198,7 @@ export default function AdminPage() {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <h2 className="text-xl font-black text-white [html.light-theme_&]:text-slate-900">User & Access Management (RBAC)</h2>
-                <p className="text-xs text-gray-400 [html.light-theme_&]:text-slate-600">Create accounts, assign Admin/Staff/User roles, suspend users, and adjust wallet balances</p>
+                <p className="text-xs text-gray-400 [html.light-theme_&]:text-slate-600">Create accounts, assign Admin/Staff/User roles, and manage account status</p>
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
@@ -2052,7 +2223,6 @@ export default function AdminPage() {
                       phone: '',
                       password: '',
                       role: 'user',
-                      walletBalance: 0,
                     })
                   }
                 >
@@ -2154,10 +2324,14 @@ export default function AdminPage() {
 
                       <div className="flex items-center justify-between text-xs pt-2 border-t border-white/10 [html.light-theme_&]:border-black/10 gap-2">
                         <div className="text-gray-400 [html.light-theme_&]:text-slate-600">
-                          Wallet: <span className="font-extrabold text-emerald-400">BDT {targetUser.walletBalance || 0}</span>
-                          {targetUser.status && targetUser.status !== 'active' && (
-                            <span className="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-red-500/20 text-red-400 uppercase font-bold">{targetUser.status}</span>
-                          )}
+                          Status:{' '}
+                          <span className={`font-extrabold uppercase text-[10px] px-1.5 py-0.5 rounded ${
+                            !targetUser.status || targetUser.status === 'active'
+                              ? 'bg-emerald-500/15 text-emerald-400'
+                              : 'bg-red-500/20 text-red-400'
+                          }`}>
+                            {targetUser.status || 'active'}
+                          </span>
                         </div>
                         <div className="flex items-center gap-1">
                           <Button
@@ -2218,22 +2392,13 @@ export default function AdminPage() {
                       placeholder="017XXXXXXXX"
                     />
                   </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <Input
-                      label="Password (min 6 chars) *"
-                      type="password"
-                      value={creatingUser.password}
-                      onChange={e => setCreatingUser({ ...creatingUser, password: e.target.value })}
-                      placeholder="••••••"
-                    />
-                    <Input
-                      label="Initial Wallet Balance"
-                      type="number"
-                      value={creatingUser.walletBalance === 0 ? '' : creatingUser.walletBalance}
-                      placeholder="0"
-                      onChange={e => setCreatingUser({ ...creatingUser, walletBalance: e.target.value === '' ? 0 : Number(e.target.value) })}
-                    />
-                  </div>
+                  <Input
+                    label="Password (min 6 chars) *"
+                    type="password"
+                    value={creatingUser.password}
+                    onChange={e => setCreatingUser({ ...creatingUser, password: e.target.value })}
+                    placeholder="••••••"
+                  />
                   <div className="space-y-1.5">
                     <label className="text-xs font-bold text-gray-300 [html.light-theme_&]:text-slate-800">Assign Role *</label>
                     <select
@@ -2258,7 +2423,7 @@ export default function AdminPage() {
             </Modal>
 
             {/* Edit User Modal with All 4 RBAC Roles + Status */}
-            <Modal isOpen={Boolean(editingUser)} onClose={() => setEditingUser(null)} title="Edit User Role, Status & Wallet">
+            <Modal isOpen={Boolean(editingUser)} onClose={() => setEditingUser(null)} title="Edit User Role & Status">
               {editingUser && (
                 <div className="space-y-4">
                   <Input
@@ -2314,14 +2479,6 @@ export default function AdminPage() {
                     </div>
                   </div>
 
-                  <Input
-                    label="Wallet Balance (BDT)"
-                    type="number"
-                    value={editingUser.walletBalance === 0 ? '' : editingUser.walletBalance}
-                    placeholder="0"
-                    onChange={e => setEditingUser({ ...editingUser, walletBalance: e.target.value === '' ? 0 : Number(e.target.value) })}
-                  />
-
                   <div className="flex justify-end gap-2 pt-3 border-t border-white/10 [html.light-theme_&]:border-black/10">
                     <Button variant="ghost" size="sm" onClick={() => setEditingUser(null)}>
                       Cancel
@@ -2348,7 +2505,7 @@ export default function AdminPage() {
               <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
-                  onClick={fetchStoreData}
+                  onClick={() => fetchStoreData(false)}
                   className="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs text-white [html.light-theme_&]:text-slate-800 [html.light-theme_&]:bg-slate-100 font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
                   title="Refresh Logs"
                 >
@@ -2543,6 +2700,34 @@ export default function AdminPage() {
                   <div className="flex items-center justify-between text-xs py-1.5 text-gray-300 [html.light-theme_&]:text-slate-700">
                     <span>Authentication Provider:</span>
                     <span className="font-bold text-cyan-400 [html.light-theme_&]:text-cyan-700">Jose JWT & Firebase Auth</span>
+                  </div>
+                </Card>
+
+                {/* Order Notification Channels Card */}
+                <Card variant="glass" className="p-4 sm:p-5 space-y-3 border-white/15 [html.light-theme_&]:border-slate-200/80">
+                  <div className="flex items-center gap-2">
+                    <Bell className="w-4 h-4 text-rose-400 [html.light-theme_&]:text-rose-600" />
+                    <h3 className="text-xs font-bold text-gray-400 [html.light-theme_&]:text-slate-500 uppercase tracking-wider">Order Alert Channels (Email + WP + Admin)</h3>
+                  </div>
+                  <div className="flex items-center justify-between text-xs py-1.5 border-b border-white/10 [html.light-theme_&]:border-slate-200 text-gray-300 [html.light-theme_&]:text-slate-700">
+                    <span className="flex items-center gap-1.5"><Bell className="w-3.5 h-3.5 text-emerald-400" /> Admin Panel Live Alerts:</span>
+                    <span className="font-bold text-emerald-400 [html.light-theme_&]:text-emerald-700">Active (12s Auto-Sync + Bell)</span>
+                  </div>
+                  <div className="flex items-center justify-between gap-2 text-xs py-1.5 border-b border-white/10 [html.light-theme_&]:border-slate-200 text-gray-300 [html.light-theme_&]:text-slate-700">
+                    <span className="flex items-center gap-1.5"><Mail className="w-3.5 h-3.5 text-cyan-400" /> Email ({notificationStatus?.adminEmail || 'saikatahmmad77@gmail.com'}):</span>
+                    {notificationStatus?.emailConfigured ? (
+                      <span className="font-bold text-emerald-400 [html.light-theme_&]:text-emerald-700">{notificationStatus.emailProvider} Active</span>
+                    ) : (
+                      <span className="font-bold text-amber-400">Set SMTP_USER & SMTP_PASS</span>
+                    )}
+                  </div>
+                  <div className="flex items-center justify-between gap-2 text-xs py-1.5 text-gray-300 [html.light-theme_&]:text-slate-700">
+                    <span className="flex items-center gap-1.5"><MessageSquare className="w-3.5 h-3.5 text-[#25D366]" /> Auto WhatsApp ({notificationStatus?.whatsappPhone || '+8801733185830'}):</span>
+                    {notificationStatus?.whatsappAutoConfigured ? (
+                      <span className="font-bold text-emerald-400 [html.light-theme_&]:text-emerald-700">{notificationStatus.whatsappProvider} Active</span>
+                    ) : (
+                      <span className="font-bold text-amber-400">Set CALLMEBOT_API_KEY (Receipt WA Active)</span>
+                    )}
                   </div>
                 </Card>
               </div>

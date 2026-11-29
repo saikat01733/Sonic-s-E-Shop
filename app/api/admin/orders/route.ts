@@ -21,9 +21,9 @@ export async function PUT(req: NextRequest) {
       );
     }
 
-    const { orderId, status, adminNote, refundToWallet } = parsed.data;
+    const { orderId, status, adminNote } = parsed.data;
     const noteText = adminNote ?? (body.adminNotes as string | undefined);
-    const updated = await updateOrderStatus(orderId, status as any, author, noteText, refundToWallet);
+    const updated = await updateOrderStatus(orderId, status as any, author, noteText);
     return NextResponse.json({ success: true, order: updated });
   } catch (error: any) {
     return NextResponse.json({ success: false, error: error.message }, { status: 500 });

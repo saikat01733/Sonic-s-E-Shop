@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/use-auth';
 import { useLanguage } from '@/hooks/use-language';
-import { User, Mail, Lock, Eye, EyeOff, ShieldCheck, Gift, ArrowLeft, Zap } from 'lucide-react';
+import { User, Mail, Lock, Eye, EyeOff, ShieldCheck, ArrowLeft, Zap } from 'lucide-react';
 
 export default function SignupPage() {
   const router = useRouter();
@@ -94,14 +94,8 @@ export default function SignupPage() {
                 Create account
               </h1>
               <p className="text-xs sm:text-sm text-gray-400">
-                Get started with instant checkout & ৳100 welcome bonus credit
+                Create your account for fast checkout, live order tracking & instant support
               </p>
-            </div>
-
-            {/* ৳100 Welcome Bonus Pill */}
-            <div className="p-2.5 mb-4 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-xs text-emerald-300 flex items-center gap-2">
-              <Gift className="w-4 h-4 text-emerald-400 flex-shrink-0" />
-              <span className="font-semibold">৳100 Instant Bonus will be credited to your Gamer Wallet!</span>
             </div>
 
             {error && (
@@ -256,13 +250,13 @@ export default function SignupPage() {
             <div className="p-4 rounded-2xl liquid-glass-sm bg-white/[0.05] border border-white/15 space-y-2 shadow-xl">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-white flex items-center gap-1.5">
-                  <Gift className="w-4 h-4 text-emerald-400" />
-                  <span>Signup Bonus</span>
+                  <Zap className="w-4 h-4 text-emerald-400" />
+                  <span>Instant bKash &amp; Nagad</span>
                 </span>
-                <span className="text-xs font-black text-emerald-300 font-mono">৳100 Free</span>
+                <span className="text-xs font-black text-emerald-300 font-mono">1-10 Mins</span>
               </div>
               <p className="text-[11px] text-gray-300">
-                Immediately usable on your first eFootball, PUBG UC, or Roblox order!
+                Fast automated order tracking and 24/7 WhatsApp support on every purchase!
               </p>
             </div>
 

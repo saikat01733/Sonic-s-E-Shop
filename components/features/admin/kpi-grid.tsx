@@ -1,7 +1,7 @@
 import React from 'react';
 import { Card } from '@/components/ui/card';
 import { formatCurrency } from '@/lib/utils';
-import { Wallet, Clock, Gamepad2, Tag } from 'lucide-react';
+import { Banknote, Clock, Gamepad2, Tag } from 'lucide-react';
 
 interface KpiGridProps {
   totalRevenue: number;
@@ -25,7 +25,7 @@ export function KpiGrid({
       label: 'Total Revenue',
       value: formatCurrency(totalRevenue),
       sub: `${completedOrdersCount} Completed / Delivered`,
-      icon: Wallet,
+      icon: Banknote,
       color: 'text-emerald-400 [html.light-theme_&]:text-emerald-700',
       iconBg: 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400 [html.light-theme_&]:text-emerald-600',
     },

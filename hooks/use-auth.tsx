@@ -12,7 +12,7 @@ export interface AuthUser {
   email?: string;
   avatar?: string;
   role: UserRole;
-  walletBalance: number;
+  walletBalance?: number;
 }
 
 interface AuthContextType {
@@ -135,7 +135,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         phone: data.user.phone,
         avatar: data.user.avatar,
         role: data.user.role || 'user',
-        walletBalance: data.user.walletBalance || 100,
       });
 
       return { success: true };

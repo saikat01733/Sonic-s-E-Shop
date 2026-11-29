@@ -20,8 +20,7 @@ export type Permission =
   | 'users.manage'
   | 'users.manage_role'
   | 'settings.write'
-  | 'audit.read'
-  | 'wallet.admin_adjust';
+  | 'audit.read';
 
 const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
   super_admin: [
@@ -34,7 +33,6 @@ const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
     'users.manage_role',
     'settings.write',
     'audit.read',
-    'wallet.admin_adjust',
   ],
   admin: [
     'orders.read',
@@ -45,7 +43,6 @@ const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
     'users.manage',
     'settings.write',
     'audit.read',
-    'wallet.admin_adjust',
   ],
   staff: ['orders.read', 'orders.update'],
   user: [],

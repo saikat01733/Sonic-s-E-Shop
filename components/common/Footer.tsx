@@ -3,8 +3,8 @@
 import React from 'react';
 import Link from 'next/link';
 import { SiteSettings } from '@/lib/types';
-import { MessageCircle } from 'lucide-react';
 import { useLanguage } from '@/hooks/use-language';
+import { WhatsAppIcon, WHATSAPP_NUMBER_DISPLAY, WHATSAPP_URL } from '@/components/common/WhatsAppFloat';
 
 interface FooterProps {
   settings?: SiteSettings;
@@ -49,7 +49,6 @@ export default function Footer({ settings }: FooterProps) {
               <li><Link href="/games" className="hover:text-rose-400 [html.light-theme_&]:hover:text-rose-600 transition-colors">{t('navGames')}</Link></li>
               <li><Link href="/coupons" className="hover:text-rose-400 [html.light-theme_&]:hover:text-rose-600 transition-colors">{t('navCoupons')}</Link></li>
               <li><Link href="/orders" className="hover:text-rose-400 [html.light-theme_&]:hover:text-rose-600 transition-colors">{t('navOrders')}</Link></li>
-              <li><Link href="/wallet" className="hover:text-rose-400 [html.light-theme_&]:hover:text-rose-600 transition-colors">{t('navWallet')}</Link></li>
             </ul>
           </div>
 
@@ -65,18 +64,18 @@ export default function Footer({ settings }: FooterProps) {
           </div>
 
           {/* Col 4: 24/7 Helpline & Payments */}
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             <h4 className="text-xs font-bold text-white [html.light-theme_&]:text-slate-900 uppercase tracking-wider">{t('customerSupport')}</h4>
             <a
-              href={settings?.whatsappUrl || "https://wa.me/8801733185830"}
+              href={settings?.whatsappUrl || WHATSAPP_URL}
               target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 [html.light-theme_&]:text-emerald-700 text-xs font-bold transition-all"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#25D366]/20 hover:bg-[#25D366]/30 border border-[#25D366]/45 text-emerald-300 [html.light-theme_&]:text-emerald-700 text-xs font-bold transition-all"
             >
-              <MessageCircle className="w-4 h-4" />
-              <span>WhatsApp: {settings?.supportPhone || "01733185830"}</span>
+              <WhatsAppIcon className="w-4 h-4 text-[#25D366]" />
+              <span>WhatsApp: {WHATSAPP_NUMBER_DISPLAY}</span>
             </a>
-            <div className="pt-2 text-[11px] text-gray-300 [html.light-theme_&]:text-slate-600">
+            <div className="pt-1 text-[11px] text-gray-300 [html.light-theme_&]:text-slate-600">
               {t('paymentPartners')}
             </div>
           </div>

@@ -64,7 +64,7 @@ export async function POST(req: NextRequest) {
       email: email.toLowerCase().trim(),
       phone: phone.trim(),
       role: 'user', // Forced to user
-      walletBalance: 100, // ৳100 Welcome Bonus
+      walletBalance: 0,
       status: 'active',
       ordersCount: 0,
       createdAt: new Date().toISOString(),
@@ -73,17 +73,6 @@ export async function POST(req: NextRequest) {
     };
 
     await db.collection('users').insertOne(newUser);
-
-    // Record welcome bonus in wallet transactions
-    await db.collection('walletTransactions').insertOne({
-      id: `wtx-${Date.now()}`,
-      userId,
-      type: 'welcome_bonus',
-      amount: 100,
-      balanceAfter: 100,
-      description: 'Welcome Bonus Credit',
-      createdAt: new Date().toISOString(),
-    });
 
     const safeUser: UserProfile = {
       id: newUser.id,

@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, Gamepad2, Tag, Package, Wallet, User } from 'lucide-react';
+import { Home, Gamepad2, Tag, Package, User, Shield } from 'lucide-react';
 import { useLanguage } from '@/hooks/use-language';
 import { useAuth } from '@/hooks/use-auth';
 
@@ -16,15 +16,16 @@ export default function BottomDock() {
     return null;
   }
 
-  const accountHref = isAuthenticated ? (isAdmin ? '/admin' : '/orders') : '/login';
-  const accountLabel = !isAuthenticated ? 'Login' : (isAdmin ? 'Admin' : t('navOrders'));
-
   const navItems = [
     { href: '/', label: t('navHome'), icon: Home },
     { href: '/games', label: t('navGames'), icon: Gamepad2 },
     { href: '/coupons', label: t('navCoupons'), icon: Tag },
-    { href: '/wallet', label: t('navWallet'), icon: Wallet },
-    { href: accountHref, label: accountLabel, icon: User, isAccount: true },
+    { href: '/orders', label: t('navOrders'), icon: Package },
+    ...(!isAuthenticated
+      ? [{ href: '/login', label: 'Login', icon: User, isAccount: true }]
+      : isAdmin
+      ? [{ href: '/admin', label: 'Admin', icon: Shield, isAccount: true }]
+      : []),
   ];
 
   return (

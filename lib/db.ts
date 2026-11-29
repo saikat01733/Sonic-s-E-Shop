@@ -1,6 +1,7 @@
 import type { MongoClient } from 'mongodb';
 import { getMongoClient, getMongoDb, logDbError } from './mongodb';
 export { getMongoDb, logDbError, getMongoClient };
+import { validateAccountFields } from './order-fields';
 import {
   StoreData,
   SiteSettings,
@@ -9,8 +10,8 @@ import {
   CouponItem,
   OrderItem,
   AuditLogItem,
+  AdminNotification,
   UserProfile,
-  WalletTransaction,
   OrderStatus
 } from './types';
 
@@ -87,12 +88,13 @@ export async function getStoreData(): Promise<StoreData> {
 
   const db = mongo.db();
   const noId = { projection: { _id: 0 } };
-  const [settingsDoc, games, coupons, orders, auditLogs, users] = await Promise.all([
+  const [settingsDoc, games, coupons, orders, auditLogs, notifications, users] = await Promise.all([
     db.collection('settings').findOne({ _id: 'main' as any }, noId),
     db.collection<GameItem>('games').find({ isArchived: { $ne: true } }, noId).toArray(),
     db.collection<CouponItem>('coupons').find({}, noId).toArray(),
     db.collection<OrderItem>('orders').find({}, noId).sort({ timestamp: -1 }).limit(500).toArray(),
     db.collection<AuditLogItem>('auditLogs').find({}, noId).sort({ timestamp: -1 }).limit(500).toArray(),
+    db.collection<AdminNotification>('notifications').find({}, noId).sort({ timestamp: -1 }).limit(50).toArray(),
     db.collection<UserProfile>('users').find({}, noId).sort({ createdAt: -1 }).toArray()
   ]);
 
@@ -134,6 +136,7 @@ export async function getStoreData(): Promise<StoreData> {
     coupons: coupons || [],
     orders: orders || [],
     auditLogs: auditLogs || [],
+    notifications: notifications || [],
     users: sanitizedUsers
   }));
 }
@@ -366,7 +369,7 @@ export async function deleteCoupon(couponId: string, author: string = 'admin'): 
 export async function createOrder(orderPayload: {
   gameId: string;
   packageIds: string[];
-  paymentMethod: 'bKash' | 'Nagad' | 'Wallet';
+  paymentMethod: 'bKash' | 'Nagad';
   senderLastDigits: string;
   customData: Record<string, any>;
   couponCode?: string;
@@ -381,6 +384,12 @@ export async function createOrder(orderPayload: {
   const game = await db.collection<GameItem>('games').findOne({ id: orderPayload.gameId } as any);
   if (!game || game.isArchived || game.active === false) {
     throw new Error('Selected game is currently unavailable');
+  }
+
+  // 1b. Enforce required Step 1 Account ID & Customer WhatsApp Number server-side
+  const accountCheck = validateAccountFields(game, orderPayload.customData);
+  if (!accountCheck.valid) {
+    throw new Error(`Account info incomplete: ${accountCheck.missingFields.join(', ')}`);
   }
 
   const verifiedPackages: { id: string; name: string; price: number }[] = [];
@@ -424,60 +433,38 @@ export async function createOrder(orderPayload: {
 
   const finalTotal = Math.max(0, calculatedSubtotal - discount);
 
-  // 3. For bKash / Nagad: Duplicate TrxID Prevention
-  if (orderPayload.paymentMethod !== 'Wallet') {
-    const trimmedDigits = orderPayload.senderLastDigits.trim();
-    if (trimmedDigits.length < 4) {
-      throw new Error('Please enter a valid TrxID or sender last digits');
-    }
-
-    // Check if this exact TrxID was already used for an approved or completed order
-    const duplicate = await db.collection<OrderItem>('orders').findOne({
-      senderLastDigits: trimmedDigits,
-      paymentMethod: orderPayload.paymentMethod,
-      status: { $in: ['Completed', 'Delivered'] }
-    } as any);
-
-    if (duplicate) {
-      throw new Error(`Transaction ID '${trimmedDigits}' has already been processed for order ${duplicate.id}`);
-    }
+  // 3. For bKash / Nagad: Duplicate TrxID & Anti-Double-Submit Prevention
+  const trimmedDigits = orderPayload.senderLastDigits.trim();
+  if (trimmedDigits.length < 4) {
+    throw new Error('Please enter a valid TrxID or sender last digits');
   }
 
-  // 4. For Wallet Payment: Atomic balance check & deduction
-  if (orderPayload.paymentMethod === 'Wallet') {
-    if (!orderPayload.userId) {
-      throw new Error('Login required for wallet payment');
-    }
+  // Block already processed TrxIDs
+  const duplicateProcessed = await db.collection<OrderItem>('orders').findOne({
+    senderLastDigits: trimmedDigits,
+    paymentMethod: orderPayload.paymentMethod,
+    status: { $in: ['Completed', 'Delivered'] }
+  } as any);
 
-    const user = await db.collection<UserProfile>('users').findOne({ id: orderPayload.userId } as any);
-    if (!user || (user.walletBalance || 0) < finalTotal) {
-      throw new Error(`Insufficient wallet balance (Available: ৳${user?.walletBalance || 0}, Required: ৳${finalTotal})`);
-    }
-
-    // Atomic deduction
-    const res = await db.collection('users').updateOne(
-      { id: orderPayload.userId, walletBalance: { $gte: finalTotal } },
-      { $inc: { walletBalance: -finalTotal } }
-    );
-
-    if (res.modifiedCount === 0) {
-      throw new Error('Wallet payment failed due to concurrent balance change');
-    }
-
-    // Record wallet transaction
-    await db.collection('walletTransactions').insertOne({
-      id: `wtx-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
-      userId: orderPayload.userId,
-      type: 'payment',
-      amount: finalTotal,
-      balanceBefore: user.walletBalance,
-      balanceAfter: user.walletBalance - finalTotal,
-      note: `Payment for order of ${game.name}`,
-      timestamp: Date.now()
-    });
+  if (duplicateProcessed) {
+    throw new Error(`Transaction ID '${trimmedDigits}' has already been processed for order ${duplicateProcessed.id}`);
   }
 
-  // 5. Generate unique Order ID
+  // Block accidental double-submit of identical Pending order within 2 minutes
+  const recentDuplicate = await db.collection<OrderItem>('orders').findOne({
+    gameId: game.id,
+    totalAmount: finalTotal,
+    senderLastDigits: trimmedDigits,
+    paymentMethod: orderPayload.paymentMethod,
+    status: { $in: ['Pending', 'Processing'] },
+    timestamp: { $gte: Date.now() - 120000 }
+  } as any);
+
+  if (recentDuplicate) {
+    throw new Error(`Duplicate submission detected. Order #${recentDuplicate.id} was just received.`);
+  }
+
+  // 4. Generate unique Order ID
   const orderId = 'SONIC-' + Math.floor(100000 + Math.random() * 900000);
   const newOrder: OrderItem = {
     id: orderId,
@@ -487,8 +474,8 @@ export async function createOrder(orderPayload: {
     packages: verifiedPackages,
     totalAmount: finalTotal,
     paymentMethod: orderPayload.paymentMethod,
-    senderLastDigits: orderPayload.senderLastDigits,
-    customData: orderPayload.customData,
+    senderLastDigits: trimmedDigits,
+    customData: accountCheck.normalizedCustomData,
     status: 'Pending',
     date: getFormattedDate(),
     timestamp: Date.now(),
@@ -497,6 +484,22 @@ export async function createOrder(orderPayload: {
   };
 
   await db.collection('orders').insertOne(newOrder as any);
+
+  // Create persistent in-app notification for Admin dashboard
+  const pkgSummary = verifiedPackages.map(p => p.name).join(', ');
+  const adminNotif: AdminNotification = {
+    id: `notif-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+    type: 'NEW_ORDER',
+    orderId,
+    title: `New Order #${orderId}`,
+    message: `${game.name} (${pkgSummary}) — ৳${finalTotal} via ${orderPayload.paymentMethod}`,
+    amount: finalTotal,
+    paymentMethod: orderPayload.paymentMethod,
+    read: false,
+    timestamp: newOrder.timestamp,
+    dateStr: newOrder.date,
+  };
+  await db.collection('notifications').insertOne(adminNotif as any);
 
   await addAuditLog(
     'CREATED',
@@ -509,14 +512,33 @@ export async function createOrder(orderPayload: {
 }
 
 /**
- * Update order status with optional wallet refund
+ * Mark admin notifications as read
+ */
+export async function markNotificationsRead(notificationIds?: string[]): Promise<boolean> {
+  const mongo = await getRequiredMongoClient('markNotificationsRead');
+  const db = mongo.db();
+  if (Array.isArray(notificationIds) && notificationIds.length > 0) {
+    await db.collection('notifications').updateMany(
+      { id: { $in: notificationIds } },
+      { $set: { read: true } }
+    );
+  } else {
+    await db.collection('notifications').updateMany(
+      { read: false },
+      { $set: { read: true } }
+    );
+  }
+  return true;
+}
+
+/**
+ * Update order status
  */
 export async function updateOrderStatus(
   orderId: string,
   newStatus: OrderStatus,
   author: string = 'admin',
-  adminNotes?: string,
-  refundToWallet?: boolean
+  adminNotes?: string
 ): Promise<OrderItem> {
   const mongo = await getRequiredMongoClient('updateOrderStatus');
 
@@ -528,36 +550,12 @@ export async function updateOrderStatus(
   const updateFields: any = { status: newStatus };
   if (adminNotes !== undefined) updateFields.adminNotes = adminNotes;
 
-  // Handle wallet refund
-  if (refundToWallet && (newStatus === 'Cancelled' || newStatus === 'Refunded' || newStatus === 'Failed')) {
-    if (order.userId && order.totalAmount > 0) {
-      const user = await db.collection<UserProfile>('users').findOne({ id: order.userId } as any);
-      if (user) {
-        await db.collection('users').updateOne(
-          { id: order.userId },
-          { $inc: { walletBalance: order.totalAmount } }
-        );
-        await db.collection('walletTransactions').insertOne({
-          id: `wtx-ref-${Date.now()}`,
-          userId: order.userId,
-          type: 'refund',
-          amount: order.totalAmount,
-          balanceBefore: user.walletBalance || 0,
-          balanceAfter: (user.walletBalance || 0) + order.totalAmount,
-          referenceId: order.id,
-          note: `Refund for cancelled order ${order.id}`,
-          timestamp: Date.now()
-        });
-      }
-    }
-  }
-
   await db.collection('orders').updateOne({ id: orderId } as any, { $set: updateFields });
 
   await addAuditLog(
     'STATUS_CHANGE',
     `Order: ${orderId}`,
-    `Status updated from ${oldStatus} to ${newStatus}${refundToWallet ? ' (Refunded to Wallet)' : ''}`,
+    `Status updated from ${oldStatus} to ${newStatus}`,
     author
   );
 
@@ -662,7 +660,6 @@ export async function createUserByAdmin(
     phone?: string | null;
     passwordHash: string;
     role: UserProfile['role'];
-    walletBalance: number;
   },
   author: string = 'Admin'
 ): Promise<UserProfile> {
@@ -682,7 +679,6 @@ export async function createUserByAdmin(
     ...(userData.phone ? { phone: userData.phone.trim() } : {}),
     password: userData.passwordHash,
     role: userData.role || 'user',
-    walletBalance: Number(userData.walletBalance) || 0,
     status: 'active',
     createdAt: Date.now(),
   };
@@ -693,7 +689,7 @@ export async function createUserByAdmin(
   await addAuditLog(
     'CREATED',
     `User: ${cleanEmail}`,
-    `Created user account with role '${newUser.role}' and wallet ৳${newUser.walletBalance}`,
+    `Created user account with role '${newUser.role}'`,
     author
   );
 
@@ -718,54 +714,4 @@ export async function deleteUser(userId: string, author: string = 'Admin'): Prom
     author
   );
   return true;
-}
-
-/**
- * Adjust wallet balance with audit logging
- */
-export async function adjustWalletBalance(
-  userId: string,
-  amount: number,
-  type: 'deposit' | 'payment' | 'refund' | 'adjustment',
-  referenceId?: string,
-  note?: string,
-  author: string = 'System'
-): Promise<number> {
-  const mongo = await getRequiredMongoClient('adjustWalletBalance');
-
-  const db = mongo.db();
-  const user = await db.collection<UserProfile>('users').findOne({ id: userId } as any);
-  if (!user) throw new Error('User not found');
-
-  const balanceBefore = user.walletBalance || 0;
-  const balanceAfter = balanceBefore + amount;
-  if (balanceAfter < 0) {
-    throw new Error('Resulting wallet balance cannot be negative');
-  }
-
-  await db.collection('users').updateOne(
-    { id: userId },
-    { $set: { walletBalance: balanceAfter } }
-  );
-
-  await db.collection('walletTransactions').insertOne({
-    id: `wtx-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
-    userId,
-    type,
-    amount,
-    balanceBefore,
-    balanceAfter,
-    referenceId,
-    note: note || `Wallet ${type}`,
-    timestamp: Date.now()
-  });
-
-  await addAuditLog(
-    'UPDATED',
-    `Wallet: ${userId}`,
-    `Adjusted balance by ৳${amount} (New balance: ৳${balanceAfter})`,
-    author
-  );
-
-  return balanceAfter;
 }

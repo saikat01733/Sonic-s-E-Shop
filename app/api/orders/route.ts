@@ -1,8 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getStoreData, createOrder, getMongoDb, logDbError } from '@/lib/db';
-import { OrderItem } from '@/lib/types';
+import { OrderItem, SiteSettings } from '@/lib/types';
 import { OrderSubmissionSchema, sanitizeString } from '@/lib/validations';
 import { getCurrentUser } from '@/lib/auth';
+import { dispatchOrderNotifications } from '@/lib/notifications';
+import { DEFAULT_SETTINGS } from '@/lib/constants';
 
 export async function GET(req: NextRequest) {
   try {
@@ -104,17 +106,9 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ success: false, error: 'At least one package must be selected' }, { status: 400 });
     }
 
-    // If payment method is Wallet, ensure user is authenticated
-    if (paymentMethod === 'Wallet' && !currentUser) {
-      return NextResponse.json(
-        { success: false, error: 'Please sign in to complete payment using your Gamer Wallet.' },
-        { status: 401 }
-      );
-    }
-
     // Extra sanitization
     const sanitizedGameId = sanitizeString(gameId);
-    const sanitizedDigits = sanitizeString(senderLastDigits || 'WALLET');
+    const sanitizedDigits = sanitizeString(senderLastDigits);
     const sanitizedCoupon = couponCode ? sanitizeString(couponCode).toUpperCase() : undefined;
 
     const sanitizedCustomData: Record<string, any> = {};
@@ -124,7 +118,7 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    // Call atomic createOrder with SERVER-SIDE price recalculation
+    // Call atomic createOrder with SERVER-SIDE price recalculation (also saves Admin DB Notification)
     const savedOrder = await createOrder({
       gameId: sanitizedGameId,
       packageIds: resolvedPackageIds,
@@ -136,9 +130,35 @@ export async function POST(req: NextRequest) {
       userEmail: currentUser?.email,
     });
 
+    // Load settings to resolve WhatsApp & store branding for notifications
+    let siteSettings: Partial<SiteSettings> = DEFAULT_SETTINGS;
+    try {
+      const db = await getMongoDb();
+      const settingsDoc = await db?.collection('settings').findOne({ _id: 'main' as any }, { projection: { _id: 0 } });
+      if (settingsDoc?.settings) {
+        siteSettings = { ...DEFAULT_SETTINGS, ...settingsDoc.settings };
+      }
+    } catch {
+      // fallback to DEFAULT_SETTINGS
+    }
+
+    const customerEmail =
+      (typeof sanitizedCustomData.email === 'string' && sanitizedCustomData.email) ||
+      (typeof sanitizedCustomData.gmail === 'string' && sanitizedCustomData.gmail) ||
+      currentUser?.email ||
+      null;
+
+    // Dispatch Email + WhatsApp alerts (awaited so serverless runtime does not terminate early)
+    const notificationStatus = await dispatchOrderNotifications({
+      order: savedOrder,
+      settings: siteSettings,
+      customerEmail,
+    });
+
     return NextResponse.json({
       success: true,
       order: savedOrder,
+      notifications: notificationStatus,
       message: `Order #${savedOrder.id} placed successfully! Delivery in 1-10 mins.`,
     });
   } catch (error: any) {

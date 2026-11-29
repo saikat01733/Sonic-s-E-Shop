@@ -14,8 +14,10 @@ import {
   createUserByAdmin,
   updateUser,
   deleteUser,
+  markNotificationsRead,
   logDbError,
 } from '@/lib/db';
+import { getNotificationChannelStatus } from '@/lib/notifications';
 import {
   SiteSettingsSchema,
   TrustBadgeSchema,
@@ -35,7 +37,11 @@ export async function GET(req: NextRequest) {
     if (!guard.authorized) return guard.errorResponse!;
 
     const data = await getStoreData();
-    return NextResponse.json({ success: true, data });
+    return NextResponse.json({
+      success: true,
+      data,
+      notificationStatus: getNotificationChannelStatus(),
+    });
   } catch (error: any) {
     logDbError('GET /api/admin/cms', error);
     return NextResponse.json({ success: false, error: error.message }, { status: 500 });
@@ -192,7 +198,6 @@ export async function POST(req: NextRequest) {
             phone: parsedCreate.data.phone,
             passwordHash,
             role: parsedCreate.data.role,
-            walletBalance: parsedCreate.data.walletBalance,
           },
           author
         );
@@ -236,9 +241,6 @@ export async function POST(req: NextRequest) {
           cleanUpdates.phone = sanitizeString(parsedUser.data.phone);
         }
         if (requestedRole) cleanUpdates.role = requestedRole;
-        if (typeof parsedUser.data.walletBalance === 'number') {
-          cleanUpdates.walletBalance = parsedUser.data.walletBalance;
-        }
         if (parsedUser.data.status) cleanUpdates.status = parsedUser.data.status;
 
         const updated = await updateUser(parsedUser.data.id, cleanUpdates, author);
@@ -256,6 +258,12 @@ export async function POST(req: NextRequest) {
           return NextResponse.json({ success: false, error: 'Only Super Administrators can delete a Super Admin.' }, { status: 403 });
         }
         await deleteUser(id, author);
+        return NextResponse.json({ success: true });
+      }
+
+      case 'mark_notifications_read': {
+        const ids = Array.isArray(payload?.ids) ? payload.ids : undefined;
+        await markNotificationsRead(ids);
         return NextResponse.json({ success: true });
       }
 

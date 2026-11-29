@@ -187,7 +187,7 @@ export default function HomeClient({ initialData }: HomeClientProps) {
               Bangladesh Gamer Top-Up Services & Verified Payment Channels
             </h3>
             <p className="leading-relaxed">
-              Sonic&apos;s E-Shop is Bangladesh&apos;s trusted platform for automated in-game credits top-up. We provide instant delivery for eFootball 2026 Coins (Konami ID), PUBG Mobile Unknown Cash (Player UID Top-Up), and Roblox Robux with 100% account guarantee via bKash Personal &amp; Nagad Personal send-money, plus our 1-click Gamer Wallet.
+              Sonic&apos;s E-Shop is Bangladesh&apos;s trusted platform for automated in-game credits top-up. We provide instant delivery for eFootball 2026 Coins (Konami ID), PUBG Mobile Unknown Cash (Player UID Top-Up), and Roblox Robux with 100% account guarantee via bKash Personal &amp; Nagad Personal send-money.
             </p>
             <div className="flex flex-wrap gap-1.5 pt-1 text-[10px]">
               <span className="bg-white/5 px-2 py-0.5 rounded-md">eFootball Coins bd</span>

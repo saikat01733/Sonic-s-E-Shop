@@ -11,7 +11,6 @@ import {
   Package,
   Gamepad2,
   Tag,
-  Wallet,
   User,
   Home,
   Globe,
@@ -24,6 +23,7 @@ import { GameItem, SiteSettings } from '@/lib/types';
 import { useLanguage } from '@/hooks/use-language';
 import { useAuth } from '@/hooks/use-auth';
 import SearchModal from '@/components/common/SearchModal';
+import { WhatsAppIcon, WHATSAPP_NUMBER_DISPLAY, WHATSAPP_URL } from '@/components/common/WhatsAppFloat';
 
 interface NavbarProps {
   settings?: SiteSettings;
@@ -68,7 +68,6 @@ export default function Navbar({ settings, games = [] }: NavbarProps) {
     { href: '/games', label: t('navGames'), icon: Gamepad2 },
     { href: '/coupons', label: t('navCoupons'), icon: Tag },
     { href: '/orders', label: t('navOrders'), icon: Package },
-    { href: '/wallet', label: t('navWallet'), icon: Wallet },
   ];
 
   return (
@@ -117,8 +116,21 @@ export default function Navbar({ settings, games = [] }: NavbarProps) {
             })}
           </nav>
 
-          {/* Right Action Controls: Search Icon Button + Language Toggle + Theme Switcher + Auth */}
+          {/* Right Action Controls: WhatsApp Talk + Search + Language Toggle + Theme Switcher + Auth */}
           <div className="flex items-center gap-1.5 sm:gap-2 whitespace-nowrap flex-shrink-0">
+            {/* WhatsApp Talk Icon (+880 1733-185830) */}
+            <a
+              href={settings?.whatsappUrl || WHATSAPP_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-1 p-1.5 sm:px-2.5 sm:py-1.5 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-400 [html.light-theme_&]:text-emerald-700 transition-all cursor-pointer flex-shrink-0 hover:scale-105 active:scale-95 shadow-sm"
+              title={`Talk on WhatsApp (${WHATSAPP_NUMBER_DISPLAY})`}
+              aria-label={`Talk on WhatsApp ${WHATSAPP_NUMBER_DISPLAY}`}
+            >
+              <WhatsAppIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 flex-shrink-0" />
+              <span className="hidden xl:inline text-[11px] font-extrabold">WhatsApp</span>
+            </a>
+
             {/* Compact Search Icon Trigger (Desktop + Mobile) */}
             <button
               onClick={() => setIsSearchModalOpen(true)}
@@ -245,14 +257,6 @@ export default function Navbar({ settings, games = [] }: NavbarProps) {
                         >
                           <Package className="w-4 h-4 text-rose-400 [html.light-theme_&]:text-rose-600" />
                           <span>My Orders & Invoices</span>
-                        </Link>
-                        <Link
-                          href="/wallet"
-                          onClick={() => setIsUserMenuOpen(false)}
-                          className="flex items-center gap-2 p-2 rounded-xl hover:bg-white/10 [html.light-theme_&]:hover:bg-black/5 text-gray-300 [html.light-theme_&]:text-slate-700 hover:text-white [html.light-theme_&]:hover:text-black transition-colors"
-                        >
-                          <Wallet className="w-4 h-4 text-emerald-400" />
-                          <span>My Gamer Wallet (৳{user?.walletBalance || 0})</span>
                         </Link>
                       </>
                     )}
