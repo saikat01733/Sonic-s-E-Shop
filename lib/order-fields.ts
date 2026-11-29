@@ -13,11 +13,11 @@ export interface ResolvedCheckoutField {
 const WHATSAPP_FIELD: ResolvedCheckoutField = {
   id: 'whatsapp',
   type: 'tel',
-  label: 'Your WhatsApp Number',
-  label_bn: 'আপনার হোয়াটসঅ্যাপ নম্বর',
-  placeholder: 'e.g. 017XXXXXXXX',
-  placeholder_bn: 'যেমন: 017XXXXXXXX',
-  required: true,
+  label: 'Your WhatsApp Number (Optional)',
+  label_bn: 'আপনার হোয়াটসঅ্যাপ নম্বর (ঐচ্ছিক)',
+  placeholder: 'e.g. 017XXXXXXXX (Optional)',
+  placeholder_bn: 'যেমন: 017XXXXXXXX (ঐচ্ছিক)',
+  required: false,
 };
 
 /**
@@ -88,15 +88,18 @@ export function resolveCheckoutFields(game: Partial<GameItem> | null | undefined
 
   const mapped: ResolvedCheckoutField[] = configured
     .filter(f => f && f.id && f.type !== 'device_selector')
-    .map(f => ({
-      id: f.id,
-      type: f.type === 'email' || f.type === 'password' || f.type === 'tel' ? f.type : 'text',
-      label: f.label || f.id,
-      label_bn: f.label_bn || f.label || f.id,
-      placeholder: f.placeholder || `Enter ${f.label || f.id}`,
-      placeholder_bn: f.placeholder || `${f.label_bn || f.label || f.id} দিন`,
-      required: f.required !== false,
-    }));
+    .map(f => {
+      const isWa = f.id.toLowerCase() === 'whatsapp';
+      return {
+        id: f.id,
+        type: f.type === 'email' || f.type === 'password' || f.type === 'tel' ? f.type : 'text',
+        label: isWa ? WHATSAPP_FIELD.label : (f.label || f.id),
+        label_bn: isWa ? WHATSAPP_FIELD.label_bn : (f.label_bn || f.label || f.id),
+        placeholder: isWa ? WHATSAPP_FIELD.placeholder : (f.placeholder || `Enter ${f.label || f.id}`),
+        placeholder_bn: isWa ? WHATSAPP_FIELD.placeholder_bn : (f.placeholder || `${f.label_bn || f.label || f.id} দিন`),
+        required: isWa ? false : f.required !== false,
+      };
+    });
 
   if (mapped.length === 0) {
     mapped.push({

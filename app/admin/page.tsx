@@ -1503,7 +1503,7 @@ export default function AdminPage() {
                     rules: ['Provide correct Player ID/UID'],
                     custom_fields: [
                       { id: 'player_id', type: 'text', label: 'Player ID', label_bn: 'Player ID', required: true },
-                      { id: 'whatsapp', type: 'tel', label: 'WhatsApp Number', label_bn: 'WhatsApp', required: true }
+                      { id: 'whatsapp', type: 'tel', label: 'WhatsApp Number (Optional)', label_bn: 'WhatsApp (ঐচ্ছিক)', required: false }
                     ],
                     packages: []
                   })

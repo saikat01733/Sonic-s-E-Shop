@@ -82,7 +82,7 @@ const DEFAULT_GAMES = [
     fields: [
       { id: "email", label: "Konami ID / Email", type: "text", placeholder: "example@gmail.com or Konami ID", required: true },
       { id: "password", label: "Konami Password", type: "password", placeholder: "Account login password", required: true },
-      { id: "whatsapp", label: "WhatsApp Number", type: "tel", placeholder: "e.g. 017XXXXXXXX", required: true }
+      { id: "whatsapp", label: "WhatsApp Number (Optional)", type: "tel", placeholder: "e.g. 017XXXXXXXX", required: false }
     ],
     packages: [
       { id: "ef-1", name: "130 Coins", price: 120, stock: true },
@@ -112,7 +112,7 @@ const DEFAULT_GAMES = [
     badge: "INSTANT UID",
     fields: [
       { id: "uid", label: "Player ID (UID)", type: "text", placeholder: "e.g. 5123456789", required: true },
-      { id: "whatsapp", label: "WhatsApp Number", type: "tel", placeholder: "e.g. 017XXXXXXXX", required: true }
+      { id: "whatsapp", label: "WhatsApp Number (Optional)", type: "tel", placeholder: "e.g. 017XXXXXXXX", required: false }
     ],
     packages: [
       { id: "pubg-1", name: "60 UC", price: 95, stock: true },
@@ -138,7 +138,7 @@ const DEFAULT_GAMES = [
     badge: "POPULAR",
     fields: [
       { id: "username", label: "Roblox Username", type: "text", placeholder: "e.g. RobloxGamer2026", required: true },
-      { id: "whatsapp", label: "WhatsApp Number", type: "tel", placeholder: "e.g. 017XXXXXXXX", required: true }
+      { id: "whatsapp", label: "WhatsApp Number (Optional)", type: "tel", placeholder: "e.g. 017XXXXXXXX", required: false }
     ],
     packages: [
       { id: "rb-1", name: "80 Robux", price: 110, stock: true },
