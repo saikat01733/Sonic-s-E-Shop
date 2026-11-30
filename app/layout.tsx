@@ -5,6 +5,7 @@ import { AuthProvider } from '@/hooks/use-auth';
 import BottomDock from '@/components/common/BottomDock';
 import WhatsAppFloat from '@/components/common/WhatsAppFloat';
 import VisitorTracker from '@/components/common/VisitorTracker';
+import CompletedOrderReviewPrompt from '@/components/common/CompletedOrderReviewPrompt';
 import { Analytics } from '@vercel/analytics/next';
 import { getCanonicalSiteUrl } from '@/lib/seo';
 
@@ -165,6 +166,9 @@ export default function RootLayout({
 
             {/* Floating WhatsApp Direct Talk Button (+880 1733-185830) */}
             <WhatsAppFloat />
+
+            {/* Auto-popup Review Modal once logged-in user receives completed order */}
+            <CompletedOrderReviewPrompt />
 
             {/* Built-in Visitor/IP Tracker + Vercel Web Analytics */}
             <VisitorTracker />

@@ -1,4 +1,4 @@
-import { getStoreData } from '@/lib/db';
+import { getApprovedReviews, getStoreData } from '@/lib/db';
 import HomeClient from '@/components/features/home/HomeClient';
 import type { Metadata } from 'next';
 
@@ -14,12 +14,16 @@ export const metadata: Metadata = {
 };
 
 export default async function HomePage() {
-  const storeData = await getStoreData();
+  const [storeData, reviews] = await Promise.all([
+    getStoreData(),
+    getApprovedReviews(40),
+  ]);
   const initialData = {
     settings: storeData.settings,
     trustBadges: storeData.trustBadges,
     games: (storeData.games || []).filter(g => !g.isArchived && g.active !== false),
     coupons: (storeData.coupons || []).filter(c => c.active !== false),
+    reviews,
   };
 
   return <HomeClient initialData={initialData} />;

@@ -373,6 +373,28 @@ body {
   animation-play-state: paused;
 }
 
+/* Smooth Continuous Customer Review Card Slider */
+@keyframes reviewsMarquee {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
+}
+
+.animate-reviews-marquee {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: reviewsMarquee var(--reviews-duration, 34s) linear infinite;
+}
+
+.animate-reviews-marquee:hover {
+  animation-play-state: paused;
+}
+
+.reviews-fade-mask {
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 4%, black 96%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0%, black 4%, black 96%, transparent 100%);
+}
+
 /* Perforated Coupon Ticket Notches */
 .coupon-notch-left {
   position: absolute;

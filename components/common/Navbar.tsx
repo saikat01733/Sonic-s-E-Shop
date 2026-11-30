@@ -11,7 +11,6 @@ import {
   Package,
   Gamepad2,
   Tag,
-  Star,
   User,
   Home,
   Globe,
@@ -69,19 +68,18 @@ export default function Navbar({ settings, games = [] }: NavbarProps) {
     { href: '/games', label: t('navGames'), icon: Gamepad2 },
     { href: '/coupons', label: t('navCoupons'), icon: Tag },
     { href: '/orders', label: t('navOrders'), icon: Package },
-    { href: '/reviews', label: t('navReviews'), icon: Star },
   ];
 
   return (
     <>
       <header className="sticky top-0 z-[100] w-full pt-2 pb-2 px-2 sm:px-4 md:px-6 backdrop-blur-xl bg-[#030712]/80 [html.light-theme_&]:bg-slate-50/85 border-b border-white/5 [html.light-theme_&]:border-black/5 transition-all">
-        <div className="max-w-6xl mx-auto liquid-glass-pill py-1.5 sm:py-2 px-2.5 sm:px-5 flex items-center justify-between gap-1.5 sm:gap-4 shadow-2xl flex-nowrap min-h-[44px]">
+        <div className="w-full max-w-6xl mx-auto liquid-glass-pill py-1.5 sm:py-2 px-2.5 sm:px-4 flex items-center justify-between gap-1.5 sm:gap-2.5 shadow-2xl flex-nowrap min-h-[44px]">
           {/* Brand Logo - STRICT 1-LINE HORIZONTAL ALIGNMENT (320px-1440px) */}
-          <Link href="/" className="flex items-center gap-1.5 sm:gap-2 group flex-shrink-0">
+          <Link href="/" className="flex items-center gap-1.5 sm:gap-2 group flex-shrink-0 min-w-0">
             <img
               src={settings?.logo || '/logo.png'}
               alt={settings?.siteName || t('siteName')}
-              className="h-6 sm:h-7 md:h-8 w-auto max-w-[105px] sm:max-w-[130px] md:max-w-[160px] object-contain flex-shrink-0"
+              className="h-6 sm:h-7 md:h-8 w-auto max-w-[95px] sm:max-w-[120px] md:max-w-[140px] object-contain flex-shrink-0"
               onError={(e: any) => {
                 e.target.style.display = 'none';
                 if (e.target.nextElementSibling) e.target.nextElementSibling.classList.remove('hidden');
@@ -90,13 +88,13 @@ export default function Navbar({ settings, games = [] }: NavbarProps) {
             <div className="hidden w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-rose-600 flex items-center justify-center text-white font-black text-xs sm:text-sm shadow-md shadow-rose-900/40 group-hover:scale-105 transition-transform flex-shrink-0">
               ⚡
             </div>
-            <span className="font-extrabold tracking-tight text-xs sm:text-sm text-white [html.light-theme_&]:text-slate-900 whitespace-nowrap flex-shrink-0 hidden lg:inline">
+            <span className="font-extrabold tracking-tight text-xs sm:text-sm text-white [html.light-theme_&]:text-slate-900 whitespace-nowrap flex-shrink-0 hidden xl:inline">
               {settings?.siteName || t('siteName')}
             </span>
           </Link>
 
           {/* Desktop Navigation Links */}
-          <nav className="hidden lg:flex items-center gap-1 whitespace-nowrap">
+          <nav className="hidden lg:flex items-center gap-1 whitespace-nowrap min-w-0">
             {navLinks.map(link => {
               const isActive = pathname === link.href;
               const Icon = link.icon;
@@ -105,13 +103,13 @@ export default function Navbar({ settings, games = [] }: NavbarProps) {
                 <Link
                   key={link.href}
                   href={link.href}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition-all whitespace-nowrap ${
+                  className={`flex items-center gap-1.5 px-2.5 xl:px-3 py-1.5 rounded-full text-[11px] xl:text-xs font-bold transition-all whitespace-nowrap flex-shrink-0 ${
                     isActive
                       ? 'bg-rose-600 text-white shadow-lg shadow-rose-900/35 border border-rose-500/40'
                       : 'text-gray-300 [html.light-theme_&]:text-slate-700 hover:text-white [html.light-theme_&]:hover:text-slate-950 hover:bg-white/10 [html.light-theme_&]:hover:bg-black/5'
                   }`}
                 >
-                  <Icon className="w-3.5 h-3.5" />
+                  <Icon className="w-3.5 h-3.5 flex-shrink-0" />
                   <span>{link.label}</span>
                 </Link>
               );
@@ -119,18 +117,18 @@ export default function Navbar({ settings, games = [] }: NavbarProps) {
           </nav>
 
           {/* Right Action Controls: WhatsApp Talk + Search + Language Toggle + Theme Switcher + Auth */}
-          <div className="flex items-center gap-1.5 sm:gap-2 whitespace-nowrap flex-shrink-0">
+          <div className="flex items-center gap-1 sm:gap-1.5 whitespace-nowrap flex-shrink-0">
             {/* WhatsApp Talk Icon (+880 1733-185830) */}
             <a
               href={settings?.whatsappUrl || WHATSAPP_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-1 p-1.5 sm:px-2.5 sm:py-1.5 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-400 [html.light-theme_&]:text-emerald-700 transition-all cursor-pointer flex-shrink-0 hover:scale-105 active:scale-95 shadow-sm"
+              className="flex items-center gap-1 p-1.5 sm:px-2 sm:py-1.5 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-400 [html.light-theme_&]:text-emerald-700 transition-all cursor-pointer flex-shrink-0 hover:scale-105 active:scale-95 shadow-sm"
               title={`Talk on WhatsApp (${WHATSAPP_NUMBER_DISPLAY})`}
               aria-label={`Talk on WhatsApp ${WHATSAPP_NUMBER_DISPLAY}`}
             >
               <WhatsAppIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 flex-shrink-0" />
-              <span className="hidden xl:inline text-[11px] font-extrabold">WhatsApp</span>
+              <span className="hidden 2xl:inline text-[11px] font-extrabold">WhatsApp</span>
             </a>
 
             {/* Compact Search Icon Trigger (Desktop + Mobile) */}
@@ -173,7 +171,7 @@ export default function Navbar({ settings, games = [] }: NavbarProps) {
             {!isAuthenticated ? (
               <Link
                 href="/login"
-                className="flex items-center gap-1 sm:gap-1.5 px-3 sm:px-4 py-1 sm:py-1.5 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-[10px] sm:text-xs font-black transition-all cursor-pointer shadow-md shadow-rose-900/35 border border-rose-500/40 flex-shrink-0 hover:scale-105 active:scale-95"
+                className="flex items-center gap-1 sm:gap-1.5 px-3 sm:px-3.5 py-1 sm:py-1.5 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-[10px] sm:text-xs font-black transition-all cursor-pointer shadow-md shadow-rose-900/35 border border-rose-500/40 flex-shrink-0 hover:scale-105 active:scale-95"
                 title="Login / লগইন"
               >
                 <User className="w-3 h-3 sm:w-3.5 sm:h-3.5" />

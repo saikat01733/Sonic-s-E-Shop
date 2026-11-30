@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, Gamepad2, Tag, Package, Star } from 'lucide-react';
+import { Home, Gamepad2, Tag, Package } from 'lucide-react';
 import { useLanguage } from '@/hooks/use-language';
 
 export default function BottomDock() {
@@ -19,7 +19,6 @@ export default function BottomDock() {
     { href: '/games', label: t('navGames'), icon: Gamepad2 },
     { href: '/coupons', label: t('navCoupons'), icon: Tag },
     { href: '/orders', label: t('navOrders'), icon: Package },
-    { href: '/reviews', label: t('navReviews'), icon: Star },
   ];
 
   return (

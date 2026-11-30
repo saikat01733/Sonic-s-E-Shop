@@ -397,7 +397,8 @@ export default function GameDetailClient({
           onClose={() => {
             const finishedOrder = viewingOrder;
             setViewingOrder(null);
-            if (!finishedOrder.reviewed) {
+            const isCompleted = finishedOrder.status === 'Completed' || finishedOrder.status === 'Delivered';
+            if (isCompleted && !finishedOrder.reviewed) {
               setReviewingOrder(finishedOrder);
             }
           }}

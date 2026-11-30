@@ -29,25 +29,7 @@ export default function OrdersPage() {
       .then(r => r.json())
       .then(json => {
         if (json.success) {
-          const list: OrderItem[] = json.orders || [];
-          setOrders(list);
-          const unreviewedCompleted = list.find(o => {
-            const isDone = o.status === 'Completed' || o.status === 'Delivered';
-            if (!isDone || o.reviewed) return false;
-            try {
-              return !localStorage.getItem(`sonic_review_prompted_${o.id}`);
-            } catch {
-              return false;
-            }
-          });
-          if (unreviewedCompleted) {
-            try {
-              localStorage.setItem(`sonic_review_prompted_${unreviewedCompleted.id}`, '1');
-            } catch {
-              // ignore storage errors
-            }
-            setReviewingOrder(unreviewedCompleted);
-          }
+          setOrders(json.orders || []);
         }
       })
       .catch(console.error)
@@ -169,6 +151,14 @@ export default function OrdersPage() {
         onSubmitted={rev => {
           if (rev.orderId) {
             setOrders(prev => prev.map(o => (o.id === rev.orderId ? { ...o, reviewed: true } : o)));
+            try {
+              localStorage.setItem(`sonic_review_prompted_${rev.orderId}`, '1');
+            } catch {
+              // ignore
+            }
+          }
+          if (typeof window !== 'undefined') {
+            window.dispatchEvent(new CustomEvent('sonic:review-submitted', { detail: rev }));
           }
         }}
       />

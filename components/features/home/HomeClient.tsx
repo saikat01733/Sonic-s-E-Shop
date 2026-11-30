@@ -7,12 +7,13 @@ import Footer from '@/components/common/Footer';
 import FloatingToast from '@/components/common/FloatingToast';
 import { GameCard } from '@/components/features/games/game-card';
 import { HeroSlider } from '@/components/features/home/hero-slider';
+import { ReviewsSliderSection } from '@/components/features/home/ReviewsSliderSection';
 import { CouponTicket } from '@/components/features/coupons/coupon-ticket';
 import { Card } from '@/components/ui/card';
 import { useSiteData } from '@/hooks/use-site-data';
 import { useToast } from '@/hooks/use-toast';
 import { useLanguage } from '@/hooks/use-language';
-import { SiteSettings, GameItem, CouponItem, TrustBadge } from '@/lib/types';
+import { SiteSettings, GameItem, CouponItem, TrustBadge, ReviewItem } from '@/lib/types';
 import {
   Zap,
   ShieldCheck,
@@ -29,6 +30,7 @@ interface HomeClientProps {
     trustBadges: TrustBadge[];
     games: GameItem[];
     coupons: CouponItem[];
+    reviews?: ReviewItem[];
   };
 }
 
@@ -180,7 +182,10 @@ export default function HomeClient({ initialData }: HomeClientProps) {
           </div>
         </section>
 
-        {/* 6. BILINGUAL SEO & POPULAR SEARCH TERMS (BANGLADESH) */}
+        {/* 6. CONTINUOUSLY MOVING CUSTOMER REVIEWS SLIDER */}
+        <ReviewsSliderSection initialReviews={initialData?.reviews} />
+
+        {/* 7. BILINGUAL SEO & POPULAR SEARCH TERMS (BANGLADESH) */}
         <section className="max-w-6xl mx-auto px-4 sm:px-6 pt-4 border-t border-white/10 [html.light-theme_&]:border-black/10">
           <div className="p-4 rounded-2xl liquid-glass bg-white/[0.03] text-[11px] text-gray-400 space-y-2">
             <h3 className="font-bold text-white text-xs">
