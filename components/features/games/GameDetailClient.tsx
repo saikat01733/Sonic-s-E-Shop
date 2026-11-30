@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Navbar from '@/components/common/Navbar';
 import Footer from '@/components/common/Footer';
 import InvoiceModal from '@/components/common/InvoiceModal';
+import ReviewModal from '@/components/common/ReviewModal';
 import FloatingToast from '@/components/common/FloatingToast';
 import { WhatsAppIcon, WHATSAPP_NUMBER_DISPLAY, WHATSAPP_URL } from '@/components/common/WhatsAppFloat';
 import { PackageSelector } from '@/components/features/games/package-selector';
@@ -45,6 +46,7 @@ export default function GameDetailClient({
   const [appliedCoupon, setAppliedCoupon] = useState<CouponItem | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [viewingOrder, setViewingOrder] = useState<OrderItem | null>(null);
+  const [reviewingOrder, setReviewingOrder] = useState<OrderItem | null>(null);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const step1Ref = useRef<HTMLDivElement>(null);
 
@@ -329,9 +331,31 @@ export default function GameDetailClient({
         <InvoiceModal
           order={viewingOrder}
           settings={settings}
-          onClose={() => setViewingOrder(null)}
+          onClose={() => {
+            const finishedOrder = viewingOrder;
+            setViewingOrder(null);
+            if (!finishedOrder.reviewed) {
+              setReviewingOrder(finishedOrder);
+            }
+          }}
+          onOpenReview={() => {
+            const finishedOrder = viewingOrder;
+            setViewingOrder(null);
+            setReviewingOrder(finishedOrder);
+          }}
         />
       )}
+
+      {/* Post-Order Review Popup */}
+      <ReviewModal
+        isOpen={Boolean(reviewingOrder)}
+        onClose={() => setReviewingOrder(null)}
+        order={reviewingOrder}
+        games={allGames}
+        onSubmitted={() => {
+          showToast('Review Submitted!', 'Thank you for rating your order ⭐', '⭐');
+        }}
+      />
 
       {/* Floating Dynamic Island Toast */}
       <FloatingToast

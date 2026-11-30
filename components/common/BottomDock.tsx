@@ -3,14 +3,12 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, Gamepad2, Tag, Package, User, Shield } from 'lucide-react';
+import { Home, Gamepad2, Tag, Package, Star } from 'lucide-react';
 import { useLanguage } from '@/hooks/use-language';
-import { useAuth } from '@/hooks/use-auth';
 
 export default function BottomDock() {
   const pathname = usePathname();
   const { t } = useLanguage();
-  const { isAuthenticated, isAdmin } = useAuth();
 
   if (pathname?.startsWith('/admin')) {
     return null;
@@ -21,20 +19,14 @@ export default function BottomDock() {
     { href: '/games', label: t('navGames'), icon: Gamepad2 },
     { href: '/coupons', label: t('navCoupons'), icon: Tag },
     { href: '/orders', label: t('navOrders'), icon: Package },
-    ...(!isAuthenticated
-      ? [{ href: '/login', label: 'Login', icon: User, isAccount: true }]
-      : isAdmin
-      ? [{ href: '/admin', label: 'Admin', icon: Shield, isAccount: true }]
-      : []),
+    { href: '/reviews', label: t('navReviews'), icon: Star },
   ];
 
   return (
     <nav className="fixed bottom-2.5 inset-x-0 mx-auto z-40 max-w-lg px-1 sm:px-3 pointer-events-none md:hidden">
       <div className="liquid-glass-dock pointer-events-auto py-1 sm:py-1.5 px-1 sm:px-4 flex items-center justify-around gap-0 sm:gap-1 shadow-2xl border-white/10 [html.light-theme_&]:border-black/10">
         {navItems.map((item) => {
-          const isActive = item.isAccount
-            ? (pathname === '/login' || pathname === '/orders' || (isAdmin && pathname === '/admin'))
-            : pathname === item.href;
+          const isActive = pathname === item.href;
           const Icon = item.icon;
 
           return (

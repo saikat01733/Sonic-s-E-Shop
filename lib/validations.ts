@@ -199,3 +199,15 @@ export const ChangePasswordSchema = z.object({
   currentPassword: z.string().min(1, 'Current password is required'),
   newPassword: z.string().min(6, 'New password must be at least 6 characters').max(100),
 });
+
+/**
+ * Schema for Customer Review submissions
+ */
+export const ReviewSubmissionSchema = z.object({
+  orderId: z.string().max(60).optional(),
+  customerName: z.string().min(2, 'Name must be at least 2 characters').max(80),
+  gameId: z.string().max(100).optional(),
+  gameName: z.string().max(150).optional(),
+  rating: z.coerce.number().int().min(1, 'Please select a star rating').max(5),
+  comment: z.string().min(4, 'Please write a short review (min 4 characters)').max(600),
+});

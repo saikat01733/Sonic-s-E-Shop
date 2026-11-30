@@ -6,15 +6,17 @@ import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { formatCurrency } from '@/lib/utils';
 import { useLanguage } from '@/hooks/use-language';
-import { Clock, CheckCircle2, XCircle, FileText } from 'lucide-react';
+import { Clock, CheckCircle2, XCircle, FileText, Star } from 'lucide-react';
 
 interface OrderCardProps {
   order: OrderItem;
   onViewInvoice: (order: OrderItem) => void;
+  onLeaveReview?: (order: OrderItem) => void;
 }
 
-export function OrderCard({ order, onViewInvoice }: OrderCardProps) {
+export function OrderCard({ order, onViewInvoice, onLeaveReview }: OrderCardProps) {
   const { t } = useLanguage();
+  const isCompleted = order.status === 'Completed' || order.status === 'Delivered';
 
   const getStatusBadge = (status: string) => {
     switch (status.toLowerCase()) {
@@ -76,19 +78,36 @@ export function OrderCard({ order, onViewInvoice }: OrderCardProps) {
         </div>
       </div>
 
-      <div className="flex items-center justify-between border-t border-white/15 pt-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/15 pt-3">
         <div>
           <span className="text-[10px] text-gray-400 block">{t('totalToPay')}</span>
           <span className="text-base font-black text-emerald-300">{formatCurrency(order.totalAmount)}</span>
         </div>
-        <Button
-          variant="glass"
-          size="sm"
-          onClick={() => onViewInvoice(order)}
-          icon={<FileText className="w-3.5 h-3.5" />}
-        >
-          {t('viewReceipt')}
-        </Button>
+        <div className="flex items-center gap-1.5">
+          {isCompleted && !order.reviewed && onLeaveReview && (
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={() => onLeaveReview(order)}
+              icon={<Star className="w-3.5 h-3.5 fill-white" />}
+            >
+              Review
+            </Button>
+          )}
+          {order.reviewed && (
+            <span className="px-2 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-[10px] font-bold text-emerald-300">
+              ✓ Reviewed
+            </span>
+          )}
+          <Button
+            variant="glass"
+            size="sm"
+            onClick={() => onViewInvoice(order)}
+            icon={<FileText className="w-3.5 h-3.5" />}
+          >
+            {t('viewReceipt')}
+          </Button>
+        </div>
       </div>
     </Card>
   );

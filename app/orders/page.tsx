@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Navbar from '@/components/common/Navbar';
 import Footer from '@/components/common/Footer';
 import InvoiceModal from '@/components/common/InvoiceModal';
+import ReviewModal from '@/components/common/ReviewModal';
 import { OrderCard } from '@/components/features/orders/order-card';
 import { Card } from '@/components/ui/card';
 import { Pagination, paginateItems } from '@/components/ui/pagination';
@@ -21,12 +22,33 @@ export default function OrdersPage() {
   const [statusFilter, setStatusFilter] = useState('all');
   const [ordersPage, setOrdersPage] = useState(1);
   const [viewingOrder, setViewingOrder] = useState<OrderItem | null>(null);
+  const [reviewingOrder, setReviewingOrder] = useState<OrderItem | null>(null);
 
   useEffect(() => {
     fetch('/api/orders')
       .then(r => r.json())
       .then(json => {
-        if (json.success) setOrders(json.orders || []);
+        if (json.success) {
+          const list: OrderItem[] = json.orders || [];
+          setOrders(list);
+          const unreviewedCompleted = list.find(o => {
+            const isDone = o.status === 'Completed' || o.status === 'Delivered';
+            if (!isDone || o.reviewed) return false;
+            try {
+              return !localStorage.getItem(`sonic_review_prompted_${o.id}`);
+            } catch {
+              return false;
+            }
+          });
+          if (unreviewedCompleted) {
+            try {
+              localStorage.setItem(`sonic_review_prompted_${unreviewedCompleted.id}`, '1');
+            } catch {
+              // ignore storage errors
+            }
+            setReviewingOrder(unreviewedCompleted);
+          }
+        }
       })
       .catch(console.error)
       .finally(() => setLoading(false));
@@ -109,6 +131,7 @@ export default function OrdersPage() {
                   key={order.id}
                   order={order}
                   onViewInvoice={ord => setViewingOrder(ord)}
+                  onLeaveReview={ord => setReviewingOrder(ord)}
                 />
               ))}
             </div>
@@ -130,8 +153,25 @@ export default function OrdersPage() {
           order={viewingOrder}
           settings={settings}
           onClose={() => setViewingOrder(null)}
+          onOpenReview={() => {
+            const ord = viewingOrder;
+            setViewingOrder(null);
+            setReviewingOrder(ord);
+          }}
         />
       )}
+
+      <ReviewModal
+        isOpen={Boolean(reviewingOrder)}
+        onClose={() => setReviewingOrder(null)}
+        order={reviewingOrder}
+        games={games}
+        onSubmitted={rev => {
+          if (rev.orderId) {
+            setOrders(prev => prev.map(o => (o.id === rev.orderId ? { ...o, reviewed: true } : o)));
+          }
+        }}
+      />
     </div>
   );
 }

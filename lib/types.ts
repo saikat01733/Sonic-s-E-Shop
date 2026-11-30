@@ -133,6 +133,7 @@ export interface OrderItem {
   adminNotes?: string;
   couponCode?: string;
   discountAmount?: number;
+  reviewed?: boolean;
 }
 
 export type UserRole = 'user' | 'staff' | 'admin' | 'super_admin';
@@ -208,6 +209,22 @@ export interface VisitorLogItem {
   dateStr: string;
 }
 
+export interface ReviewItem {
+  id: string;
+  orderId?: string;
+  userId?: string;
+  customerName: string;
+  gameId?: string;
+  gameName?: string;
+  packageName?: string;
+  rating: number;
+  comment: string;
+  verifiedPurchase: boolean;
+  approved: boolean;
+  timestamp: number;
+  dateStr: string;
+}
+
 export interface StoreData {
   settings: SiteSettings;
   trustBadges: TrustBadge[];
@@ -217,5 +234,6 @@ export interface StoreData {
   auditLogs: AuditLogItem[];
   notifications?: AdminNotification[];
   visitors?: VisitorLogItem[];
+  reviews?: ReviewItem[];
   users?: UserProfile[];
 }

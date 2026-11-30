@@ -49,6 +49,7 @@ export default function Footer({ settings }: FooterProps) {
               <li><Link href="/games" className="hover:text-rose-400 [html.light-theme_&]:hover:text-rose-600 transition-colors">{t('navGames')}</Link></li>
               <li><Link href="/coupons" className="hover:text-rose-400 [html.light-theme_&]:hover:text-rose-600 transition-colors">{t('navCoupons')}</Link></li>
               <li><Link href="/orders" className="hover:text-rose-400 [html.light-theme_&]:hover:text-rose-600 transition-colors">{t('navOrders')}</Link></li>
+              <li><Link href="/reviews" className="hover:text-rose-400 [html.light-theme_&]:hover:text-rose-600 transition-colors">{t('navReviews')}</Link></li>
             </ul>
           </div>
 
@@ -60,6 +61,7 @@ export default function Footer({ settings }: FooterProps) {
               <li><Link href="/games/pubg-mobile-uc" className="hover:text-rose-400 [html.light-theme_&]:hover:text-rose-600 transition-colors">PUBG Mobile UC Top-Up</Link></li>
               <li><Link href="/games/roblox-robux" className="hover:text-rose-400 [html.light-theme_&]:hover:text-rose-600 transition-colors">Roblox Robux Top-Up</Link></li>
               <li><Link href="/orders" className="hover:text-rose-400 [html.light-theme_&]:hover:text-rose-600 transition-colors">{t('navOrders')}</Link></li>
+              <li><Link href="/reviews" className="hover:text-rose-400 [html.light-theme_&]:hover:text-rose-600 transition-colors">{t('navReviews')}</Link></li>
             </ul>
           </div>
 

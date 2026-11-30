@@ -43,9 +43,10 @@ import {
   Mail,
   MessageSquare,
   Globe,
-  Activity
+  Activity,
+  Star
 } from 'lucide-react';
-import { StoreData, GameItem, PackageItem, CouponItem, OrderItem, HeroSlide, TrustBadge, UserProfile, AdminNotification, NotificationChannelStatus, VisitorLogItem } from '@/lib/types';
+import { StoreData, GameItem, PackageItem, CouponItem, OrderItem, HeroSlide, TrustBadge, UserProfile, AdminNotification, NotificationChannelStatus, VisitorLogItem, ReviewItem } from '@/lib/types';
 import { formatCurrency } from '@/lib/utils';
 import { ImageUploader } from '@/components/common/ImageUploader';
 import { Pagination, paginateItems } from '@/components/ui/pagination';
@@ -110,6 +111,7 @@ export default function AdminPage() {
   const [couponsPage, setCouponsPage] = useState(1);
   const [ordersPage, setOrdersPage] = useState(1);
   const [usersPage, setUsersPage] = useState(1);
+  const [reviewsPage, setReviewsPage] = useState(1);
   const [visitorsPage, setVisitorsPage] = useState(1);
   const [historyPage, setHistoryPage] = useState(1);
 
@@ -825,6 +827,7 @@ export default function AdminPage() {
                     coupons: 'Discount Coupons',
                     orders: 'Live Orders Hub',
                     users: 'Users & Roles (RBAC)',
+                    reviews: 'Customer Reviews',
                     visitors: 'Traffic & Visitor IPs',
                     history: 'Audit History Logs',
                     settings: 'Admin Security',
@@ -2760,6 +2763,122 @@ export default function AdminPage() {
                     pageSize={10}
                     onPageChange={setVisitorsPage}
                     itemLabel="visits"
+                  />
+                </>
+              );
+            })()}
+          </div>
+        )}
+
+        {/* CUSTOMER REVIEWS MODERATION TAB */}
+        {activeTab === 'reviews' && (
+          <div className="space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 className="text-xl font-black text-white [html.light-theme_&]:text-slate-900">Customer Reviews Moderation</h2>
+                <p className="text-xs text-gray-400 [html.light-theme_&]:text-slate-600">Approve, hide, or delete submitted customer reviews</p>
+              </div>
+              <Link
+                href="/reviews"
+                target="_blank"
+                className="px-3 py-1.5 rounded-xl bg-rose-600/15 hover:bg-rose-600/25 border border-rose-500/30 text-xs font-bold text-rose-400 inline-flex items-center gap-1.5 self-start sm:self-auto"
+              >
+                <ExternalLink className="w-3.5 h-3.5" />
+                <span>Open Public /reviews Page</span>
+              </Link>
+            </div>
+
+            {(() => {
+              const allReviews: ReviewItem[] = storeData.reviews || [];
+              const paginatedRevs = paginateItems(allReviews, reviewsPage, 10);
+
+              if (allReviews.length === 0) {
+                return (
+                  <Card variant="glass" className="p-8 text-center text-xs text-gray-400">
+                    No customer reviews submitted yet.
+                  </Card>
+                );
+              }
+
+              return (
+                <>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {paginatedRevs.map(rev => (
+                      <Card key={rev.id} variant="glass" className="p-4 flex flex-col justify-between space-y-3">
+                        <div className="space-y-2">
+                          <div className="flex items-start justify-between gap-2">
+                            <div>
+                              <div className="flex items-center gap-2">
+                                <span className="text-xs font-black text-white [html.light-theme_&]:text-slate-900">{rev.customerName}</span>
+                                {rev.verifiedPurchase && (
+                                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 font-bold">Verified</span>
+                                )}
+                              </div>
+                              <div className="text-[10px] text-gray-400 font-mono mt-0.5">
+                                {rev.dateStr}{rev.gameName ? ` • ${rev.gameName}` : ''}{rev.orderId ? ` • #${rev.orderId}` : ''}
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-0.5 text-amber-400 flex-shrink-0">
+                              {Array.from({ length: rev.rating }).map((_, i) => (
+                                <Star key={i} className="w-3.5 h-3.5 fill-amber-400" />
+                              ))}
+                            </div>
+                          </div>
+                          <p className="text-xs text-gray-300 [html.light-theme_&]:text-slate-700">&ldquo;{rev.comment}&rdquo;</p>
+                        </div>
+
+                        <div className="flex items-center justify-between pt-2 border-t border-white/10">
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              const res = await fetch('/api/admin/cms', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ action: 'toggle_review', payload: { id: rev.id } }),
+                              });
+                              const json = await res.json();
+                              if (json.success) {
+                                showNotice(`Review ${json.approved ? 'approved' : 'hidden'}!`);
+                                fetchStoreData(false);
+                              }
+                            }}
+                            className={`text-[10px] font-bold px-2.5 py-1 rounded-md cursor-pointer ${
+                              rev.approved !== false
+                                ? 'bg-emerald-500/20 text-emerald-400'
+                                : 'bg-amber-500/20 text-amber-400'
+                            }`}
+                          >
+                            {rev.approved !== false ? 'Visible' : 'Hidden'}
+                          </button>
+
+                          <Button
+                            variant="danger"
+                            size="sm"
+                            icon={<Trash2 className="w-3.5 h-3.5" />}
+                            onClick={async () => {
+                              if (!confirm('Delete this review permanently?')) return;
+                              const res = await fetch('/api/admin/cms', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ action: 'delete_review', payload: { id: rev.id } }),
+                              });
+                              const json = await res.json();
+                              if (json.success) {
+                                showNotice('Review deleted!');
+                                fetchStoreData(false);
+                              }
+                            }}
+                          />
+                        </div>
+                      </Card>
+                    ))}
+                  </div>
+                  <Pagination
+                    currentPage={reviewsPage}
+                    totalItems={allReviews.length}
+                    pageSize={10}
+                    onPageChange={setReviewsPage}
+                    itemLabel="reviews"
                   />
                 </>
               );

@@ -11,6 +11,7 @@ import {
   Package,
   Gamepad2,
   Tag,
+  Star,
   User,
   Home,
   Globe,
@@ -68,6 +69,7 @@ export default function Navbar({ settings, games = [] }: NavbarProps) {
     { href: '/games', label: t('navGames'), icon: Gamepad2 },
     { href: '/coupons', label: t('navCoupons'), icon: Tag },
     { href: '/orders', label: t('navOrders'), icon: Package },
+    { href: '/reviews', label: t('navReviews'), icon: Star },
   ];
 
   return (

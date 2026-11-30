@@ -15,6 +15,8 @@ import {
   updateUser,
   deleteUser,
   markNotificationsRead,
+  toggleReviewApproval,
+  deleteReview,
   logDbError,
 } from '@/lib/db';
 import { getNotificationChannelStatus } from '@/lib/notifications';
@@ -264,6 +266,20 @@ export async function POST(req: NextRequest) {
       case 'mark_notifications_read': {
         const ids = Array.isArray(payload?.ids) ? payload.ids : undefined;
         await markNotificationsRead(ids);
+        return NextResponse.json({ success: true });
+      }
+
+      case 'toggle_review': {
+        const id = sanitizeString(payload?.id || '');
+        if (!id) return NextResponse.json({ success: false, error: 'Review ID required' }, { status: 400 });
+        const approved = await toggleReviewApproval(id, author);
+        return NextResponse.json({ success: true, approved });
+      }
+
+      case 'delete_review': {
+        const id = sanitizeString(payload?.id || '');
+        if (!id) return NextResponse.json({ success: false, error: 'Review ID required' }, { status: 400 });
+        await deleteReview(id, author);
         return NextResponse.json({ success: true });
       }
 

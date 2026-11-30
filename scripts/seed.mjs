@@ -195,7 +195,7 @@ async function seed() {
   console.log('[Seed] Connected! Ensuring collections and indexes...');
 
   // 1. Ensure Collections
-  const collections = ['settings', 'games', 'coupons', 'orders', 'users', 'sessions', 'auditLogs', 'notifications', 'visitors'];
+  const collections = ['settings', 'games', 'coupons', 'orders', 'users', 'sessions', 'auditLogs', 'notifications', 'visitors', 'reviews'];
   const existingCols = (await db.listCollections().toArray()).map(c => c.name);
   for (const col of collections) {
     if (!existingCols.includes(col)) {
@@ -231,6 +231,10 @@ async function seed() {
 
   await db.collection('visitors').createIndex({ timestamp: -1 });
   await db.collection('visitors').createIndex({ ip: 1, path: 1, timestamp: -1 });
+
+  await db.collection('reviews').createIndex({ id: 1 }, { unique: true });
+  await db.collection('reviews').createIndex({ orderId: 1 }, { unique: true, sparse: true });
+  await db.collection('reviews').createIndex({ timestamp: -1 });
 
   await db.collection('auditLogs').createIndex({ timestamp: -1 });
 

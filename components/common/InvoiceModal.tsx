@@ -2,16 +2,17 @@
 
 import React from 'react';
 import { OrderItem, SiteSettings } from '@/lib/types';
-import { X, CheckCircle2, Printer } from 'lucide-react';
+import { X, CheckCircle2, Printer, Star } from 'lucide-react';
 import { WhatsAppIcon, WHATSAPP_NUMBER_DISPLAY } from '@/components/common/WhatsAppFloat';
 
 interface InvoiceModalProps {
   order: OrderItem | null;
   settings: SiteSettings;
   onClose: () => void;
+  onOpenReview?: () => void;
 }
 
-export default function InvoiceModal({ order, settings, onClose }: InvoiceModalProps) {
+export default function InvoiceModal({ order, settings, onClose, onOpenReview }: InvoiceModalProps) {
   if (!order) return null;
 
   const handlePrint = () => {
@@ -113,6 +114,17 @@ export default function InvoiceModal({ order, settings, onClose }: InvoiceModalP
             <span>WhatsApp ({WHATSAPP_NUMBER_DISPLAY})</span>
           </button>
         </div>
+
+        {onOpenReview && !order.reviewed && (
+          <button
+            type="button"
+            onClick={onOpenReview}
+            className="w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-300 text-xs font-extrabold transition-colors cursor-pointer"
+          >
+            <Star className="w-4 h-4 fill-amber-400 text-amber-400" />
+            <span>অর্ডার অভিজ্ঞতা রেটিং দিন (Write a Review)</span>
+          </button>
+        )}
       </div>
     </div>
   );

@@ -12,6 +12,7 @@ import {
   AuditLogItem,
   AdminNotification,
   VisitorLogItem,
+  ReviewItem,
   UserProfile,
   OrderStatus
 } from './types';
@@ -89,7 +90,7 @@ export async function getStoreData(): Promise<StoreData> {
 
   const db = mongo.db();
   const noId = { projection: { _id: 0 } };
-  const [settingsDoc, games, coupons, orders, auditLogs, notifications, visitors, users] = await Promise.all([
+  const [settingsDoc, games, coupons, orders, auditLogs, notifications, visitors, reviews, users] = await Promise.all([
     db.collection('settings').findOne({ _id: 'main' as any }, noId),
     db.collection<GameItem>('games').find({ isArchived: { $ne: true } }, noId).toArray(),
     db.collection<CouponItem>('coupons').find({}, noId).toArray(),
@@ -97,6 +98,7 @@ export async function getStoreData(): Promise<StoreData> {
     db.collection<AuditLogItem>('auditLogs').find({}, noId).sort({ timestamp: -1 }).limit(500).toArray(),
     db.collection<AdminNotification>('notifications').find({}, noId).sort({ timestamp: -1 }).limit(50).toArray(),
     db.collection<VisitorLogItem>('visitors').find({}, noId).sort({ timestamp: -1 }).limit(500).toArray(),
+    db.collection<ReviewItem>('reviews').find({}, noId).sort({ timestamp: -1 }).limit(300).toArray(),
     db.collection<UserProfile>('users').find({}, noId).sort({ createdAt: -1 }).toArray()
   ]);
 
@@ -140,6 +142,7 @@ export async function getStoreData(): Promise<StoreData> {
     auditLogs: auditLogs || [],
     notifications: notifications || [],
     visitors: visitors || [],
+    reviews: reviews || [],
     users: sanitizedUsers
   }));
 }
@@ -716,5 +719,122 @@ export async function deleteUser(userId: string, author: string = 'Admin'): Prom
     `Deleted user account (Role was: ${existing.role})`,
     author
   );
+  return true;
+}
+
+/**
+ * Fetch approved customer reviews
+ */
+export async function getApprovedReviews(limit: number = 200): Promise<ReviewItem[]> {
+  const mongo = await getMongoClient();
+  if (!mongo) return [];
+  const items = await mongo
+    .db()
+    .collection<ReviewItem>('reviews')
+    .find({ approved: { $ne: false } }, { projection: { _id: 0 } })
+    .sort({ timestamp: -1 })
+    .limit(limit)
+    .toArray();
+  return JSON.parse(JSON.stringify(items || []));
+}
+
+/**
+ * Create a new customer review (verifying orderId if provided and blocking duplicate reviews per order)
+ */
+export async function createReview(input: {
+  orderId?: string;
+  userId?: string;
+  customerName: string;
+  gameId?: string;
+  gameName?: string;
+  rating: number;
+  comment: string;
+}): Promise<ReviewItem> {
+  const mongo = await getRequiredMongoClient('createReview');
+  const db = mongo.db();
+
+  let verifiedPurchase = false;
+  let resolvedGameId = input.gameId;
+  let resolvedGameName = input.gameName;
+  let resolvedPackageName: string | undefined;
+  const cleanOrderId = input.orderId?.trim().toUpperCase();
+
+  if (cleanOrderId) {
+    const order = await db.collection<OrderItem>('orders').findOne({ id: cleanOrderId } as any);
+    if (!order) {
+      throw new Error(`Order '${cleanOrderId}' not found.`);
+    }
+    const existingForOrder = await db.collection<ReviewItem>('reviews').findOne({ orderId: cleanOrderId } as any);
+    if (existingForOrder) {
+      throw new Error(`A review has already been submitted for order #${cleanOrderId}.`);
+    }
+    verifiedPurchase = true;
+    resolvedGameId = order.gameId;
+    resolvedGameName = order.gameName;
+    resolvedPackageName = (order.packages || []).map(p => p.name).join(', ') || undefined;
+  }
+
+  const now = Date.now();
+  const newReview: ReviewItem = {
+    id: `rev-${now}-${Math.floor(100 + Math.random() * 900)}`,
+    ...(cleanOrderId ? { orderId: cleanOrderId } : {}),
+    ...(input.userId ? { userId: input.userId } : {}),
+    customerName: input.customerName.trim(),
+    ...(resolvedGameId ? { gameId: resolvedGameId } : {}),
+    ...(resolvedGameName ? { gameName: resolvedGameName } : {}),
+    ...(resolvedPackageName ? { packageName: resolvedPackageName } : {}),
+    rating: Math.min(5, Math.max(1, Math.round(input.rating))),
+    comment: input.comment.trim(),
+    verifiedPurchase,
+    approved: true,
+    timestamp: now,
+    dateStr: getFormattedDate(),
+  };
+
+  await db.collection('reviews').insertOne(newReview as any);
+
+  if (cleanOrderId) {
+    await db.collection('orders').updateOne({ id: cleanOrderId } as any, { $set: { reviewed: true } });
+  }
+
+  await addAuditLog(
+    'CREATED',
+    `Review: ${newReview.id}`,
+    `${newReview.rating}★ review by ${newReview.customerName}${cleanOrderId ? ` (Order #${cleanOrderId})` : ''}`,
+    newReview.customerName
+  );
+
+  return newReview;
+}
+
+/**
+ * Toggle review approval status (Admin moderation)
+ */
+export async function toggleReviewApproval(reviewId: string, author: string = 'Admin'): Promise<boolean> {
+  const mongo = await getRequiredMongoClient('toggleReviewApproval');
+  const db = mongo.db();
+  const existing = await db.collection<ReviewItem>('reviews').findOne({ id: reviewId } as any);
+  if (!existing) throw new Error('Review not found');
+
+  const nextApproved = existing.approved === false;
+  await db.collection('reviews').updateOne({ id: reviewId } as any, { $set: { approved: nextApproved } });
+  await addAuditLog('UPDATED', `Review: ${reviewId}`, `Visibility changed to ${nextApproved ? 'Approved' : 'Hidden'}`, author);
+  return nextApproved;
+}
+
+/**
+ * Delete a review (Admin moderation)
+ */
+export async function deleteReview(reviewId: string, author: string = 'Admin'): Promise<boolean> {
+  const mongo = await getRequiredMongoClient('deleteReview');
+  const db = mongo.db();
+  const existing = await db.collection<ReviewItem>('reviews').findOne({ id: reviewId } as any);
+  if (!existing) throw new Error('Review not found');
+
+  await db.collection('reviews').deleteOne({ id: reviewId } as any);
+  if (existing.orderId) {
+    await db.collection('orders').updateOne({ id: existing.orderId } as any, { $set: { reviewed: false } });
+  }
+  await addAuditLog('DELETED', `Review: ${reviewId}`, `Deleted review by ${existing.customerName}`, author);
   return true;
 }
