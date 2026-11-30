@@ -1,7 +1,8 @@
 import { MetadataRoute } from 'next';
+import { getCanonicalSiteUrl } from '@/lib/seo';
 
 export default function robots(): MetadataRoute.Robots {
-  const siteUrl = process.env.SITE_URL || 'https://sonic-s-e-shop.vercel.app';
+  const siteUrl = getCanonicalSiteUrl();
   return {
     rules: [
       {
@@ -11,5 +12,6 @@ export default function robots(): MetadataRoute.Robots {
       },
     ],
     sitemap: `${siteUrl}/sitemap.xml`,
+    host: siteUrl,
   };
 }

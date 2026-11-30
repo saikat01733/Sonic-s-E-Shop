@@ -5,8 +5,12 @@ import type { Metadata } from 'next';
 export const revalidate = 60; // ISR cache 60s
 
 export const metadata: Metadata = {
-  title: "Sonic's E-Shop - Bangladesh's #1 Game Top-Up Store",
-  description: "Official Konami eFootball Coins, PUBG Mobile UC, and Roblox Robux instant top-up in Bangladesh via bKash & Nagad.",
+  title: "Sonic's E-Shop | Instant Game Top-Up Store Bangladesh (bKash & Nagad)",
+  description:
+    "Buy official eFootball™ Coins, PUBG Mobile UC, and Roblox Robux in Bangladesh at best BDT prices. 1-10 min delivery via bKash & Nagad on Sonic's E-Shop.",
+  alternates: {
+    canonical: '/',
+  },
 };
 
 export default async function HomePage() {

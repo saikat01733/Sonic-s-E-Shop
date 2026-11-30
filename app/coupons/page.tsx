@@ -5,8 +5,18 @@ import type { Metadata } from 'next';
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: "Special Coupons & Promo Vouchers - Sonic's E-Shop",
-  description: "Apply active promo codes at checkout to enjoy instant discounts on eFootball, PUBG UC, and Roblox Robux.",
+  title: 'Discount Coupons & Promo Vouchers BD',
+  description:
+    'Apply active Sonic’s E-Shop promo codes at checkout for instant cash discounts on eFootball Coins, PUBG Mobile UC, and Roblox Robux in Bangladesh.',
+  alternates: {
+    canonical: '/coupons',
+  },
+  openGraph: {
+    title: "Special Coupons & Promo Vouchers | Sonic's E-Shop",
+    description:
+      'Claim instant BDT discount vouchers for eFootball, PUBG UC, and Roblox Robux top-up orders.',
+    url: '/coupons',
+  },
 };
 
 export default async function CouponsPage() {

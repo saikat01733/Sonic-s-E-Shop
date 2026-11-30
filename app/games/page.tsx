@@ -5,8 +5,18 @@ import type { Metadata } from 'next';
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: "All Games Catalog - Sonic's E-Shop",
-  description: "Browse official gaming top-up packages for eFootball Coins, PUBG Mobile UC, and Roblox Robux in Bangladesh.",
+  title: 'All Games Top-Up Catalog — eFootball, PUBG UC & Roblox',
+  description:
+    'Browse verified game top-up packages for Konami eFootball™ Coins, PUBG Mobile UC, and Roblox Robux in Bangladesh with instant bKash & Nagad checkout.',
+  alternates: {
+    canonical: '/games',
+  },
+  openGraph: {
+    title: "All Games Top-Up Catalog | Sonic's E-Shop",
+    description:
+      'Browse official gaming top-up packages for eFootball Coins, PUBG Mobile UC, and Roblox Robux in Bangladesh.',
+    url: '/games',
+  },
 };
 
 export default async function GamesPage() {

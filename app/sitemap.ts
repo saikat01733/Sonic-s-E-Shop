@@ -1,8 +1,9 @@
 import { MetadataRoute } from 'next';
 import { getStoreData } from '@/lib/db';
+import { getCanonicalSiteUrl } from '@/lib/seo';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const siteUrl = process.env.SITE_URL || 'https://sonic-s-e-shop.vercel.app';
+  const siteUrl = getCanonicalSiteUrl();
   const currentDate = new Date().toISOString();
 
   let games: { slug: string }[] = [];
@@ -13,21 +14,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     console.error('Error fetching games for sitemap:', e);
   }
 
-  const staticRoutes = [
-    '',
-    '/games',
-    '/coupons',
-    '/orders',
-    '/reviews',
-    '/login',
-    '/signup',
+  // Only list public, indexable pages (excludes auth/admin routes disallowed in robots.ts)
+  const publicStaticRoutes = [
+    { route: '', priority: 1.0, freq: 'daily' as const },
+    { route: '/games', priority: 0.9, freq: 'daily' as const },
+    { route: '/coupons', priority: 0.8, freq: 'weekly' as const },
+    { route: '/reviews', priority: 0.8, freq: 'daily' as const },
   ];
 
-  const staticEntries: MetadataRoute.Sitemap = staticRoutes.map(route => ({
+  const staticEntries: MetadataRoute.Sitemap = publicStaticRoutes.map(({ route, priority, freq }) => ({
     url: `${siteUrl}${route}`,
     lastModified: currentDate,
-    changeFrequency: route === '' ? 'daily' : 'weekly',
-    priority: route === '' ? 1.0 : 0.8,
+    changeFrequency: freq,
+    priority,
   }));
 
   const gameEntries: MetadataRoute.Sitemap = games.map(game => ({
