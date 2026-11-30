@@ -84,13 +84,18 @@ export default function Footer({ settings }: FooterProps) {
         </div>
 
         {/* Bottom Copyright */}
-        <div className="border-t border-white/10 [html.light-theme_&]:border-black/10 pt-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-gray-400 [html.light-theme_&]:text-slate-500">
+        <div className="border-t border-white/10 [html.light-theme_&]:border-black/10 pt-4 flex flex-col sm:flex-row items-center justify-between gap-2.5 text-[11px] text-gray-400 [html.light-theme_&]:text-slate-500">
           <div>
             © 2026 {settings?.siteName || t('siteName')}. {t('allRightsReserved')}
           </div>
-          <div className="flex items-center gap-1 text-gray-300 [html.light-theme_&]:text-slate-600">
-            <span>{t('builtBy')}</span>
-            <strong className="text-white [html.light-theme_&]:text-slate-900">md-asif-iqbal</strong>
+          <div className="inline-flex items-center gap-1.5 text-gray-300 [html.light-theme_&]:text-slate-600">
+            <span>Developed by</span>
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-gradient-to-r from-rose-600/20 to-cyan-500/20 border border-rose-500/35 [html.light-theme_&]:border-rose-400/40 font-black tracking-wider shadow-sm">
+              <span className="text-rose-400 [html.light-theme_&]:text-rose-600">⚡</span>
+              <span className="bg-gradient-to-r from-rose-400 via-pink-300 to-cyan-300 [html.light-theme_&]:from-rose-600 [html.light-theme_&]:via-pink-600 [html.light-theme_&]:to-cyan-600 bg-clip-text text-transparent">
+                ASIF IQBAL
+              </span>
+            </span>
           </div>
         </div>
       </div>
