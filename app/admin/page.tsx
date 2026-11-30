@@ -41,9 +41,11 @@ import {
   Moon,
   Bell,
   Mail,
-  MessageSquare
+  MessageSquare,
+  Globe,
+  Activity
 } from 'lucide-react';
-import { StoreData, GameItem, PackageItem, CouponItem, OrderItem, HeroSlide, TrustBadge, UserProfile, AdminNotification, NotificationChannelStatus } from '@/lib/types';
+import { StoreData, GameItem, PackageItem, CouponItem, OrderItem, HeroSlide, TrustBadge, UserProfile, AdminNotification, NotificationChannelStatus, VisitorLogItem } from '@/lib/types';
 import { formatCurrency } from '@/lib/utils';
 import { ImageUploader } from '@/components/common/ImageUploader';
 import { Pagination, paginateItems } from '@/components/ui/pagination';
@@ -99,6 +101,8 @@ export default function AdminPage() {
   const [orderSearch, setOrderSearch] = useState('');
   const [orderFilter, setOrderFilter] = useState<string>('all');
   const [historySearch, setHistorySearch] = useState('');
+  const [visitorSearch, setVisitorSearch] = useState('');
+  const [visitorViewMode, setVisitorViewMode] = useState<'grouped' | 'recent'>('grouped');
 
   // Pagination States (10 items per page)
   const [gamesPage, setGamesPage] = useState(1);
@@ -106,6 +110,7 @@ export default function AdminPage() {
   const [couponsPage, setCouponsPage] = useState(1);
   const [ordersPage, setOrdersPage] = useState(1);
   const [usersPage, setUsersPage] = useState(1);
+  const [visitorsPage, setVisitorsPage] = useState(1);
   const [historyPage, setHistoryPage] = useState(1);
 
   const handleSelectTab = (tab: AdminTab) => {
@@ -820,6 +825,7 @@ export default function AdminPage() {
                     coupons: 'Discount Coupons',
                     orders: 'Live Orders Hub',
                     users: 'Users & Roles (RBAC)',
+                    visitors: 'Traffic & Visitor IPs',
                     history: 'Audit History Logs',
                     settings: 'Admin Security',
                   }[activeTab] || activeTab}
@@ -983,6 +989,47 @@ export default function AdminPage() {
               activeCouponsCount={storeData.coupons.filter(c => c.active).length}
               totalCouponsCount={storeData.coupons.length}
             />
+
+            {/* Live Visitor & IP Traffic Snapshot */}
+            {(() => {
+              const visitors = storeData.visitors || [];
+              const uniqueIps = new Set(visitors.map(v => v.ip)).size;
+              const todayStart = Date.now() - 24 * 60 * 60 * 1000;
+              const activeCutoff = Date.now() - 5 * 60 * 1000;
+              const todayUniqueIps = new Set(visitors.filter(v => v.timestamp >= todayStart).map(v => v.ip)).size;
+              const activeNowIps = new Set(visitors.filter(v => v.timestamp >= activeCutoff).map(v => v.ip)).size;
+              return (
+                <Card variant="glass" className="p-4 border-white/15 [html.light-theme_&]:border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="flex flex-wrap items-center gap-4 sm:gap-6 text-xs">
+                    <div className="flex items-center gap-2">
+                      <div className="w-8 h-8 rounded-xl bg-cyan-500/15 border border-cyan-500/30 text-cyan-400 flex items-center justify-center">
+                        <Globe className="w-4 h-4" />
+                      </div>
+                      <div>
+                        <div className="text-[10px] text-gray-400 [html.light-theme_&]:text-slate-500 font-bold uppercase">Unique Visitor IPs</div>
+                        <div className="text-sm font-black text-white [html.light-theme_&]:text-slate-900">{uniqueIps} <span className="text-[11px] font-semibold text-gray-400">({todayUniqueIps} today)</span></div>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <div className="w-8 h-8 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center">
+                        <Activity className="w-4 h-4" />
+                      </div>
+                      <div>
+                        <div className="text-[10px] text-gray-400 [html.light-theme_&]:text-slate-500 font-bold uppercase">Active Now (5m)</div>
+                        <div className="text-sm font-black text-emerald-400 [html.light-theme_&]:text-emerald-700">{activeNowIps} online</div>
+                      </div>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleSelectTab('visitors')}
+                    className="text-xs font-bold text-rose-400 hover:text-rose-300 cursor-pointer self-start sm:self-center"
+                  >
+                    View IP Logs & Traffic →
+                  </button>
+                </Card>
+              );
+            })()}
 
             {/* Recent Orders Overview */}
             <div className="space-y-3">
@@ -2490,6 +2537,233 @@ export default function AdminPage() {
                 </div>
               )}
             </Modal>
+          </div>
+        )}
+
+        {/* TRAFFIC & VISITOR IPS TAB */}
+        {activeTab === 'visitors' && (
+          <div className="space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 className="text-xl font-black text-white [html.light-theme_&]:text-slate-900">Traffic &amp; Visitor IP Analytics</h2>
+                <p className="text-xs text-gray-400 [html.light-theme_&]:text-slate-600">
+                  Real-time IP-based store traffic (plus Vercel Web Analytics is enabled in layout for Vercel Dashboard)
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => fetchStoreData(false)}
+                  className="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs text-white [html.light-theme_&]:text-slate-800 [html.light-theme_&]:bg-slate-100 font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                >
+                  <RefreshCw className="w-3.5 h-3.5" />
+                  <span>Refresh</span>
+                </button>
+                <div className="flex items-center gap-1 bg-white/5 [html.light-theme_&]:bg-slate-100 p-1 rounded-xl border border-white/10">
+                  <button
+                    type="button"
+                    onClick={() => { setVisitorViewMode('grouped'); setVisitorsPage(1); }}
+                    className={`px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer ${visitorViewMode === 'grouped' ? 'bg-rose-600 text-white' : 'text-gray-400 hover:text-white'}`}
+                  >
+                    By Unique IP
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => { setVisitorViewMode('recent'); setVisitorsPage(1); }}
+                    className={`px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer ${visitorViewMode === 'recent' ? 'bg-rose-600 text-white' : 'text-gray-400 hover:text-white'}`}
+                  >
+                    All Visits
+                  </button>
+                </div>
+                <input
+                  type="text"
+                  placeholder="Search IP, country, page..."
+                  value={visitorSearch}
+                  onChange={e => { setVisitorSearch(e.target.value); setVisitorsPage(1); }}
+                  className="w-full sm:w-52 px-3 py-1.5 rounded-xl bg-white/[0.06] [html.light-theme_&]:bg-slate-100 border border-white/15 [html.light-theme_&]:border-slate-300 text-xs text-white [html.light-theme_&]:text-slate-900 placeholder:text-gray-500 focus:outline-none focus:border-rose-500"
+                />
+              </div>
+            </div>
+
+            {(() => {
+              const allVisits = storeData.visitors || [];
+              const nowTs = Date.now();
+              const todayStart = nowTs - 24 * 60 * 60 * 1000;
+              const activeStart = nowTs - 5 * 60 * 1000;
+
+              const uniqueIpMap = new Map<string, {
+                ip: string;
+                hits: number;
+                country?: string;
+                city?: string;
+                device: string;
+                browser?: string;
+                lastPath: string;
+                lastSeen: string;
+                lastTimestamp: number;
+              }>();
+
+              for (const v of allVisits) {
+                const existing = uniqueIpMap.get(v.ip);
+                if (!existing) {
+                  uniqueIpMap.set(v.ip, {
+                    ip: v.ip,
+                    hits: 1,
+                    country: v.country,
+                    city: v.city,
+                    device: v.device,
+                    browser: v.browser,
+                    lastPath: v.path,
+                    lastSeen: v.dateStr,
+                    lastTimestamp: v.timestamp,
+                  });
+                } else {
+                  existing.hits += 1;
+                }
+              }
+
+              const uniqueIpsCount = uniqueIpMap.size;
+              const todayUniqueCount = new Set(allVisits.filter(v => v.timestamp >= todayStart).map(v => v.ip)).size;
+              const activeNowCount = new Set(allVisits.filter(v => v.timestamp >= activeStart).map(v => v.ip)).size;
+
+              const q = visitorSearch.trim().toLowerCase();
+
+              const kpiStrip = (
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                  <Card variant="glass" className="p-4">
+                    <div className="text-[11px] text-gray-400 font-bold">Total Unique IPs</div>
+                    <div className="text-2xl font-black text-cyan-400 mt-1">{uniqueIpsCount}</div>
+                  </Card>
+                  <Card variant="glass" className="p-4">
+                    <div className="text-[11px] text-gray-400 font-bold">Today&apos;s Unique IPs</div>
+                    <div className="text-2xl font-black text-white [html.light-theme_&]:text-slate-900 mt-1">{todayUniqueCount}</div>
+                  </Card>
+                  <Card variant="glass" className="p-4">
+                    <div className="text-[11px] text-gray-400 font-bold">Total Recorded Views</div>
+                    <div className="text-2xl font-black text-rose-400 mt-1">{allVisits.length}</div>
+                  </Card>
+                  <Card variant="glass" className="p-4">
+                    <div className="text-[11px] text-gray-400 font-bold">Active (Last 5 Mins)</div>
+                    <div className="text-2xl font-black text-emerald-400 mt-1">{activeNowCount}</div>
+                  </Card>
+                </div>
+              );
+
+              if (visitorViewMode === 'grouped') {
+                const groupedList = Array.from(uniqueIpMap.values()).filter(item =>
+                  !q ||
+                  item.ip.toLowerCase().includes(q) ||
+                  (item.country || '').toLowerCase().includes(q) ||
+                  (item.city || '').toLowerCase().includes(q) ||
+                  item.lastPath.toLowerCase().includes(q)
+                );
+                const paginatedGrouped = paginateItems(groupedList, visitorsPage, 10);
+
+                return (
+                  <>
+                    {kpiStrip}
+
+                    {groupedList.length === 0 ? (
+                      <Card variant="glass" className="p-8 text-center text-xs text-gray-400">
+                        No visitor IP records yet. Once customers browse the store, their unique IPs and locations appear here automatically.
+                      </Card>
+                    ) : (
+                      <div className="space-y-2.5">
+                        {paginatedGrouped.map(row => (
+                          <Card key={row.ip} variant="glass" className="p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                            <div className="space-y-1 min-w-0">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <span className="font-mono font-black text-white [html.light-theme_&]:text-slate-900 bg-white/10 [html.light-theme_&]:bg-slate-200 px-2 py-0.5 rounded-md">
+                                  {row.ip}
+                                </span>
+                                {(row.city || row.country) && (
+                                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-cyan-500/15 text-cyan-300 [html.light-theme_&]:text-cyan-700 border border-cyan-500/30">
+                                    {[row.city, row.country].filter(Boolean).join(', ')}
+                                  </span>
+                                )}
+                                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-300 [html.light-theme_&]:text-emerald-700">
+                                  {row.hits} {row.hits === 1 ? 'visit' : 'visits'}
+                                </span>
+                              </div>
+                              <div className="text-[11px] text-gray-400 [html.light-theme_&]:text-slate-600">
+                                Last Page: <span className="font-mono text-gray-200 [html.light-theme_&]:text-slate-800">{row.lastPath}</span> • {row.device} ({row.browser || 'Browser'})
+                              </div>
+                            </div>
+                            <div className="text-[10px] text-gray-400 font-mono flex-shrink-0">
+                              Last seen: {row.lastSeen}
+                            </div>
+                          </Card>
+                        ))}
+                      </div>
+                    )}
+
+                    <Pagination
+                      currentPage={visitorsPage}
+                      totalItems={groupedList.length}
+                      pageSize={10}
+                      onPageChange={setVisitorsPage}
+                      itemLabel="unique IPs"
+                    />
+                  </>
+                );
+              }
+
+              const filteredRecent = allVisits.filter((v: VisitorLogItem) =>
+                !q ||
+                v.ip.toLowerCase().includes(q) ||
+                (v.country || '').toLowerCase().includes(q) ||
+                (v.city || '').toLowerCase().includes(q) ||
+                v.path.toLowerCase().includes(q)
+              );
+              const paginatedRecent = paginateItems(filteredRecent, visitorsPage, 10);
+
+              return (
+                <>
+                  {kpiStrip}
+
+                  {filteredRecent.length === 0 ? (
+                    <Card variant="glass" className="p-8 text-center text-xs text-gray-400">
+                      No matching page visits recorded yet.
+                    </Card>
+                  ) : (
+                    <div className="space-y-2.5">
+                      {paginatedRecent.map((v: VisitorLogItem) => (
+                        <Card key={v.id} variant="glass" className="p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                          <div className="space-y-1 min-w-0">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="font-mono font-black text-white [html.light-theme_&]:text-slate-900 bg-white/10 [html.light-theme_&]:bg-slate-200 px-2 py-0.5 rounded-md">
+                                {v.ip}
+                              </span>
+                              {(v.city || v.country) && (
+                                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-cyan-500/15 text-cyan-300 [html.light-theme_&]:text-cyan-700 border border-cyan-500/30">
+                                  {[v.city, v.country].filter(Boolean).join(', ')}
+                                </span>
+                              )}
+                              <span className="font-mono text-[11px] text-emerald-400">{v.path}</span>
+                            </div>
+                            <div className="text-[11px] text-gray-400 [html.light-theme_&]:text-slate-600">
+                              {v.device} • {v.browser || 'Browser'}
+                            </div>
+                          </div>
+                          <div className="text-[10px] text-gray-400 font-mono flex-shrink-0">
+                            {v.dateStr}
+                          </div>
+                        </Card>
+                      ))}
+                    </div>
+                  )}
+
+                  <Pagination
+                    currentPage={visitorsPage}
+                    totalItems={filteredRecent.length}
+                    pageSize={10}
+                    onPageChange={setVisitorsPage}
+                    itemLabel="visits"
+                  />
+                </>
+              );
+            })()}
           </div>
         )}
 

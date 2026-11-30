@@ -11,6 +11,7 @@ import {
   OrderItem,
   AuditLogItem,
   AdminNotification,
+  VisitorLogItem,
   UserProfile,
   OrderStatus
 } from './types';
@@ -88,13 +89,14 @@ export async function getStoreData(): Promise<StoreData> {
 
   const db = mongo.db();
   const noId = { projection: { _id: 0 } };
-  const [settingsDoc, games, coupons, orders, auditLogs, notifications, users] = await Promise.all([
+  const [settingsDoc, games, coupons, orders, auditLogs, notifications, visitors, users] = await Promise.all([
     db.collection('settings').findOne({ _id: 'main' as any }, noId),
     db.collection<GameItem>('games').find({ isArchived: { $ne: true } }, noId).toArray(),
     db.collection<CouponItem>('coupons').find({}, noId).toArray(),
     db.collection<OrderItem>('orders').find({}, noId).sort({ timestamp: -1 }).limit(500).toArray(),
     db.collection<AuditLogItem>('auditLogs').find({}, noId).sort({ timestamp: -1 }).limit(500).toArray(),
     db.collection<AdminNotification>('notifications').find({}, noId).sort({ timestamp: -1 }).limit(50).toArray(),
+    db.collection<VisitorLogItem>('visitors').find({}, noId).sort({ timestamp: -1 }).limit(500).toArray(),
     db.collection<UserProfile>('users').find({}, noId).sort({ createdAt: -1 }).toArray()
   ]);
 
@@ -137,6 +139,7 @@ export async function getStoreData(): Promise<StoreData> {
     orders: orders || [],
     auditLogs: auditLogs || [],
     notifications: notifications || [],
+    visitors: visitors || [],
     users: sanitizedUsers
   }));
 }

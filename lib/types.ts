@@ -195,6 +195,19 @@ export interface NotificationChannelStatus {
   whatsappPhone: string;
 }
 
+export interface VisitorLogItem {
+  id: string;
+  ip: string;
+  country?: string;
+  city?: string;
+  path: string;
+  referrer?: string;
+  device: 'Mobile' | 'Desktop' | 'Tablet';
+  browser?: string;
+  timestamp: number;
+  dateStr: string;
+}
+
 export interface StoreData {
   settings: SiteSettings;
   trustBadges: TrustBadge[];
@@ -203,5 +216,6 @@ export interface StoreData {
   orders: OrderItem[];
   auditLogs: AuditLogItem[];
   notifications?: AdminNotification[];
+  visitors?: VisitorLogItem[];
   users?: UserProfile[];
 }

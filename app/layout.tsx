@@ -4,6 +4,8 @@ import { LanguageProvider } from '@/hooks/use-language';
 import { AuthProvider } from '@/hooks/use-auth';
 import BottomDock from '@/components/common/BottomDock';
 import WhatsAppFloat from '@/components/common/WhatsAppFloat';
+import VisitorTracker from '@/components/common/VisitorTracker';
+import { Analytics } from '@vercel/analytics/next';
 
 const siteUrl = process.env.SITE_URL || 'https://sonic-s-E-shop.vercel.app';
 
@@ -89,6 +91,10 @@ export default function RootLayout({
 
             {/* Floating WhatsApp Direct Talk Button (+880 1733-185830) */}
             <WhatsAppFloat />
+
+            {/* Built-in Visitor/IP Tracker + Vercel Web Analytics */}
+            <VisitorTracker />
+            <Analytics />
           </LanguageProvider>
         </AuthProvider>
       </body>
