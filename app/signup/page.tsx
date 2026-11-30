@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
@@ -20,6 +20,24 @@ export default function SignupPage() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
+  const [redirectParam, setRedirectParam] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      const r = params.get('redirect');
+      if (r && r.startsWith('/')) {
+        setRedirectParam(r);
+      }
+    }
+  }, []);
+
+  const getRedirectDestination = (role?: string) => {
+    if (redirectParam && redirectParam.startsWith('/')) {
+      return redirectParam;
+    }
+    return role === 'admin' || role === 'super_admin' || role === 'staff' ? '/admin' : '/';
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -36,7 +54,7 @@ export default function SignupPage() {
     try {
       const res = await signup(name, identifier, password);
       if (res.success) {
-        router.push('/');
+        router.push(getRedirectDestination());
       } else {
         setError(res.error || 'Registration failed');
       }
@@ -53,7 +71,7 @@ export default function SignupPage() {
     try {
       const res = await loginWithGoogle();
       if (res.success) {
-        router.push(res.role === 'admin' ? '/admin' : '/');
+        router.push(getRedirectDestination(res.role));
       } else {
         setError(res.error || 'Google sign-in failed');
       }
@@ -175,7 +193,10 @@ export default function SignupPage() {
             <div className="text-center mt-3">
               <span className="text-xs text-gray-400">
                 Already have an account?{' '}
-                <Link href="/login" className="text-cyan-400 hover:text-cyan-300 font-extrabold transition-colors">
+                <Link
+                  href={redirectParam ? `/login?redirect=${encodeURIComponent(redirectParam)}` : '/login'}
+                  className="text-cyan-400 hover:text-cyan-300 font-extrabold transition-colors"
+                >
                   Login
                 </Link>
               </span>

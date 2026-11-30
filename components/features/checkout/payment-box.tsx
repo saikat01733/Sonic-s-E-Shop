@@ -1,11 +1,11 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { SiteSettings, CouponItem } from '@/lib/types';
-import { Copy, Check, Truck, AlertCircle } from 'lucide-react';
+import { Copy, Check, Truck, AlertCircle, Lock } from 'lucide-react';
 import { formatCurrency } from '@/lib/utils';
 import { useClipboard } from '@/hooks/use-clipboard';
 import { useLanguage } from '@/hooks/use-language';
@@ -14,6 +14,10 @@ interface PaymentBoxProps {
   settings: SiteSettings;
   subtotal: number;
   appliedCoupon: CouponItem | null;
+  isAuthenticated?: boolean;
+  initialMethod?: 'bKash' | 'Nagad';
+  initialLastDigits?: string;
+  initialCouponCode?: string;
   isAccountInfoValid?: boolean;
   missingAccountFields?: string[];
   onApplyCoupon: (code: string) => void;
@@ -25,6 +29,10 @@ export function PaymentBox({
   settings,
   subtotal,
   appliedCoupon,
+  isAuthenticated = false,
+  initialMethod,
+  initialLastDigits,
+  initialCouponCode,
   isAccountInfoValid = true,
   missingAccountFields = [],
   onApplyCoupon,
@@ -37,12 +45,18 @@ export function PaymentBox({
   const { copy, hasCopied } = useClipboard();
   const { t } = useLanguage();
 
+  useEffect(() => {
+    if (initialMethod) setMethod(initialMethod);
+    if (initialLastDigits) setLastDigits(initialLastDigits);
+    if (initialCouponCode) setCouponCode(initialCouponCode);
+  }, [initialMethod, initialLastDigits, initialCouponCode]);
+
   const num = method === 'bKash' ? settings.bkashNumber : settings.nagadNumber;
   const discount = appliedCoupon ? appliedCoupon.discount : 0;
   const grandTotal = Math.max(0, subtotal - discount);
 
   const hasValidDigits = Boolean(lastDigits && lastDigits.trim().length >= 4);
-  const canSubmit = !isSubmitting && subtotal > 0 && hasValidDigits;
+  const canSubmit = !isSubmitting && (!isAuthenticated || (subtotal > 0 && hasValidDigits));
 
   return (
     <Card variant="glass" className="p-5 sm:p-6 space-y-5 sticky top-20 border-white/20 [html.light-theme_&]:border-slate-200">
@@ -155,8 +169,18 @@ export function PaymentBox({
         </div>
       </div>
 
+      {/* Login Required Prompt */}
+      {!isAuthenticated && (
+        <div className="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-[11px] text-rose-200 [html.light-theme_&]:text-rose-800 flex items-start gap-2">
+          <Lock className="w-4 h-4 text-rose-400 flex-shrink-0 mt-0.5" />
+          <span>
+            Login required to order. Clicking the button below takes you to <strong>Sign In / Sign Up</strong> and brings you right back.
+          </span>
+        </div>
+      )}
+
       {/* Missing Step 1 Account Details Prompt */}
-      {!isAccountInfoValid && missingAccountFields.length > 0 && (
+      {isAuthenticated && !isAccountInfoValid && missingAccountFields.length > 0 && (
         <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-[11px] text-amber-200 [html.light-theme_&]:text-amber-800 flex items-start gap-2">
           <AlertCircle className="w-4 h-4 text-amber-400 flex-shrink-0 mt-0.5" />
           <span>
@@ -174,9 +198,13 @@ export function PaymentBox({
         disabled={!canSubmit}
         loading={isSubmitting}
         className="w-full"
-        icon={<Truck className="w-4 h-4" />}
+        icon={!isAuthenticated ? <Lock className="w-4 h-4" /> : <Truck className="w-4 h-4" />}
       >
-        {isSubmitting ? t('placingOrder') : t('placeOrderNow')}
+        {isSubmitting
+          ? t('placingOrder')
+          : !isAuthenticated
+          ? 'Login / Sign Up to Order'
+          : t('placeOrderNow')}
       </Button>
     </Card>
   );

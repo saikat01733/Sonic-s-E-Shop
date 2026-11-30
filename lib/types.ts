@@ -198,12 +198,14 @@ export interface NotificationChannelStatus {
 
 export interface VisitorLogItem {
   id: string;
-  ip: string;
+  visitorKey: string;
   country?: string;
+  region?: string;
   city?: string;
   path: string;
   referrer?: string;
   device: 'Mobile' | 'Desktop' | 'Tablet';
+  os?: string;
   browser?: string;
   timestamp: number;
   dateStr: string;

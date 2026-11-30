@@ -97,7 +97,7 @@ export async function getStoreData(): Promise<StoreData> {
     db.collection<OrderItem>('orders').find({}, noId).sort({ timestamp: -1 }).limit(500).toArray(),
     db.collection<AuditLogItem>('auditLogs').find({}, noId).sort({ timestamp: -1 }).limit(500).toArray(),
     db.collection<AdminNotification>('notifications').find({}, noId).sort({ timestamp: -1 }).limit(50).toArray(),
-    db.collection<VisitorLogItem>('visitors').find({}, noId).sort({ timestamp: -1 }).limit(500).toArray(),
+    db.collection<VisitorLogItem>('visitors').find({}, { projection: { _id: 0, ip: 0 } }).sort({ timestamp: -1 }).limit(500).toArray(),
     db.collection<ReviewItem>('reviews').find({}, noId).sort({ timestamp: -1 }).limit(300).toArray(),
     db.collection<UserProfile>('users').find({}, noId).sort({ createdAt: -1 }).toArray()
   ]);

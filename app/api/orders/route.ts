@@ -80,8 +80,15 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
-    const rawBody = await req.json();
     const currentUser = await getCurrentUser(req);
+    if (!currentUser) {
+      return NextResponse.json(
+        { success: false, error: 'Authentication required. Please log in or sign up to place an order.' },
+        { status: 401 }
+      );
+    }
+
+    const rawBody = await req.json();
 
     // Strict Zod schema validation
     const parsed = OrderSubmissionSchema.safeParse(rawBody);

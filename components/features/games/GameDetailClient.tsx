@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useState, useRef, useMemo } from 'react';
+import React, { useState, useRef, useMemo, useEffect } from 'react';
 import Link from 'next/link';
+import { useRouter, usePathname } from 'next/navigation';
 import Navbar from '@/components/common/Navbar';
 import Footer from '@/components/common/Footer';
 import InvoiceModal from '@/components/common/InvoiceModal';
@@ -14,6 +15,7 @@ import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import { useLanguage } from '@/hooks/use-language';
+import { useAuth } from '@/hooks/use-auth';
 import { GameItem, PackageItem, SiteSettings, CouponItem, OrderItem } from '@/lib/types';
 import { resolveCheckoutFields, validateAccountFields } from '@/lib/order-fields';
 import {
@@ -38,12 +40,16 @@ export default function GameDetailClient({
   settings,
   coupons,
 }: GameDetailClientProps) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const { isAuthenticated } = useAuth();
   const [game] = useState<GameItem>(initialGame);
   const [formData, setFormData] = useState<Record<string, string>>({});
   const [touchedFields, setTouchedFields] = useState<Record<string, boolean>>({});
   const [showAllErrors, setShowAllErrors] = useState(false);
   const [selectedPackages, setSelectedPackages] = useState<PackageItem[]>([]);
   const [appliedCoupon, setAppliedCoupon] = useState<CouponItem | null>(null);
+  const [draftPayment, setDraftPayment] = useState<{ method?: 'bKash' | 'Nagad'; lastDigits?: string; couponCode?: string }>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [viewingOrder, setViewingOrder] = useState<OrderItem | null>(null);
   const [reviewingOrder, setReviewingOrder] = useState<OrderItem | null>(null);
@@ -52,6 +58,38 @@ export default function GameDetailClient({
 
   const { toast, showToast, dismissToast } = useToast();
   const { t, locale } = useLanguage();
+
+  const draftStorageKey = `sonic_pending_checkout_${game.slug}`;
+
+  // Restore saved checkout selections after user returns from Login / Signup
+  useEffect(() => {
+    try {
+      const raw = sessionStorage.getItem(draftStorageKey);
+      if (!raw) return;
+      const saved = JSON.parse(raw);
+      if (saved.formData && typeof saved.formData === 'object') {
+        setFormData(saved.formData);
+      }
+      if (Array.isArray(saved.packageIds) && saved.packageIds.length > 0) {
+        const matched = (game.packages || []).filter(p => saved.packageIds.includes(p.id) && p.stock);
+        if (matched.length > 0) setSelectedPackages(matched);
+      }
+      if (saved.couponCode) {
+        const match = coupons.find(c => c.code.toUpperCase() === String(saved.couponCode).toUpperCase() && c.active);
+        if (match) setAppliedCoupon(match);
+      }
+      if (saved.method || saved.lastDigits || saved.couponCode) {
+        setDraftPayment({
+          method: saved.method,
+          lastDigits: saved.lastDigits,
+          couponCode: saved.couponCode,
+        });
+      }
+      sessionStorage.removeItem(draftStorageKey);
+    } catch {
+      // ignore storage errors
+    }
+  }, [draftStorageKey, game.packages, coupons]);
 
   const checkoutFields = useMemo(() => resolveCheckoutFields(game), [game]);
   const accountValidation = useMemo(
@@ -98,6 +136,27 @@ export default function GameDetailClient({
 
   const handleSubmitOrder = async (method: 'bKash' | 'Nagad', lastDigits: string) => {
     if (!game) return;
+
+    if (!isAuthenticated) {
+      try {
+        sessionStorage.setItem(
+          draftStorageKey,
+          JSON.stringify({
+            formData,
+            packageIds: selectedPackages.map(p => p.id),
+            method,
+            lastDigits,
+            couponCode: appliedCoupon?.code || '',
+          })
+        );
+      } catch {
+        // ignore storage errors
+      }
+      showToast('Login Required', 'Please sign in or sign up to complete your order.', '🔒');
+      const returnPath = pathname || `/games/${game.slug}`;
+      router.push(`/login?redirect=${encodeURIComponent(returnPath)}`);
+      return;
+    }
 
     if (!accountValidation.valid) {
       setShowAllErrors(true);
@@ -314,6 +373,10 @@ export default function GameDetailClient({
               settings={settings}
               subtotal={subtotal}
               appliedCoupon={appliedCoupon}
+              isAuthenticated={isAuthenticated}
+              initialMethod={draftPayment.method}
+              initialLastDigits={draftPayment.lastDigits}
+              initialCouponCode={draftPayment.couponCode}
               isAccountInfoValid={accountValidation.valid}
               missingAccountFields={accountValidation.missingFields}
               onApplyCoupon={handleApplyCoupon}

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Card } from '@/components/ui/card';
@@ -20,14 +20,21 @@ export default function LoginPage() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
+  const [redirectParam, setRedirectParam] = useState<string | null>(null);
 
-  const getRedirectDestination = (role?: string) => {
+  useEffect(() => {
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
-      const redirectParam = params.get('redirect');
-      if (redirectParam && redirectParam.startsWith('/')) {
-        return redirectParam;
+      const r = params.get('redirect');
+      if (r && r.startsWith('/')) {
+        setRedirectParam(r);
       }
+    }
+  }, []);
+
+  const getRedirectDestination = (role?: string) => {
+    if (redirectParam && redirectParam.startsWith('/')) {
+      return redirectParam;
     }
     return role === 'admin' || role === 'super_admin' || role === 'staff' ? '/admin' : '/';
   };
@@ -171,8 +178,11 @@ export default function LoginPage() {
             {/* Switch to Signup Link */}
             <div className="text-center mt-4">
               <span className="text-xs text-gray-400">
-                Don't have an account?{' '}
-                <Link href="/signup" className="text-cyan-400 hover:text-cyan-300 font-extrabold transition-colors">
+                Don&apos;t have an account?{' '}
+                <Link
+                  href={redirectParam ? `/signup?redirect=${encodeURIComponent(redirectParam)}` : '/signup'}
+                  className="text-cyan-400 hover:text-cyan-300 font-extrabold transition-colors"
+                >
                   Create account
                 </Link>
               </span>

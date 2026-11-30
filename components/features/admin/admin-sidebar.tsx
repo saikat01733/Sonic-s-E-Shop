@@ -67,7 +67,7 @@ export function AdminSidebar({
     { id: 'orders', label: 'Live Orders Hub', icon: ShoppingBag, badge: pendingOrdersCount },
     { id: 'users', label: 'Users & Roles (RBAC)', icon: Users },
     { id: 'reviews', label: 'Customer Reviews', icon: Star },
-    { id: 'visitors', label: 'Traffic & Visitor IPs', icon: Globe },
+    { id: 'visitors', label: 'Traffic & Locations', icon: Globe },
     { id: 'history', label: 'Audit History Logs', icon: History },
     { id: 'settings', label: 'Admin Security', icon: Settings },
   ];

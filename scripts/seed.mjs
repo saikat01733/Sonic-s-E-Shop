@@ -230,7 +230,7 @@ async function seed() {
   await db.collection('notifications').createIndex({ timestamp: -1 });
 
   await db.collection('visitors').createIndex({ timestamp: -1 });
-  await db.collection('visitors').createIndex({ ip: 1, path: 1, timestamp: -1 });
+  await db.collection('visitors').createIndex({ visitorKey: 1, path: 1, timestamp: -1 });
 
   await db.collection('reviews').createIndex({ id: 1 }, { unique: true });
   await db.collection('reviews').createIndex({ orderId: 1 }, { unique: true, sparse: true });
