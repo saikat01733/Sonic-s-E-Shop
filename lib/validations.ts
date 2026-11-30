@@ -142,6 +142,7 @@ export const UserUpdateSchema = z.object({
   name: z.string().min(1).max(100).nullish(),
   email: z.string().email().or(z.literal('')).nullish(),
   phone: z.string().max(30).nullish(),
+  avatar: z.string().max(500).nullish(),
   role: z.enum(['user', 'staff', 'admin', 'super_admin']).optional(),
   status: z.enum(['active', 'suspended', 'banned']).nullish(),
 }).passthrough();
@@ -200,14 +201,22 @@ export const ChangePasswordSchema = z.object({
   newPassword: z.string().min(6, 'New password must be at least 6 characters').max(100),
 });
 
+export const ProfileUpdateSchema = z.object({
+  name: z.string().min(2, 'Name must be at least 2 characters').max(80),
+  phone: z.string().max(30).optional().or(z.literal('')),
+  avatar: z.string().max(500).optional().or(z.literal('')),
+});
+
 /**
  * Schema for Customer Review submissions
  */
 export const ReviewSubmissionSchema = z.object({
   orderId: z.string().max(60).optional(),
   customerName: z.string().min(2, 'Name must be at least 2 characters').max(80),
+  customerAvatar: z.string().max(500).optional().or(z.literal('')),
   gameId: z.string().max(100).optional(),
   gameName: z.string().max(150).optional(),
   rating: z.coerce.number().int().min(1, 'Please select a star rating').max(5),
   comment: z.string().min(4, 'Please write a short review (min 4 characters)').max(600),
+  reviewImage: z.string().max(500).optional().or(z.literal('')),
 });

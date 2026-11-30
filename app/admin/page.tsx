@@ -53,7 +53,7 @@ import { Pagination, paginateItems } from '@/components/ui/pagination';
 import { useAuth } from '@/hooks/use-auth';
 
 export default function AdminPage() {
-  const { user, loading: authLoading, isAuthenticated: isUserAuth, isAdmin, logout } = useAuth();
+  const { user, loading: authLoading, isAuthenticated: isUserAuth, isAdmin, logout, refreshUser } = useAuth();
   const [activeTab, setActiveTab] = useState<AdminTab>('dashboard');
   const [storeData, setStoreData] = useState<StoreData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -82,11 +82,55 @@ export default function AdminPage() {
     document.documentElement.className = `${next}-theme`;
   };
 
-  // Password Change State
+  // Admin Own Profile & Password Change State
+  const [adminProfileName, setAdminProfileName] = useState('');
+  const [adminProfilePhone, setAdminProfilePhone] = useState('');
+  const [adminProfileAvatar, setAdminProfileAvatar] = useState('');
+  const [savingAdminProfile, setSavingAdminProfile] = useState(false);
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [passwordLoading, setPasswordLoading] = useState(false);
+
+  useEffect(() => {
+    if (user) {
+      setAdminProfileName(user.name || '');
+      setAdminProfilePhone(user.phone || '');
+      setAdminProfileAvatar(user.avatar || '');
+    }
+  }, [user]);
+
+  const handleSaveAdminProfile = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!adminProfileName.trim() || adminProfileName.trim().length < 2) {
+      showNotice('Name must be at least 2 characters', 'error');
+      return;
+    }
+    setSavingAdminProfile(true);
+    try {
+      const res = await fetch('/api/auth/profile', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: adminProfileName.trim(),
+          phone: adminProfilePhone.trim(),
+          avatar: adminProfileAvatar.trim(),
+        }),
+      });
+      const json = await res.json();
+      if (res.ok && json.success) {
+        await refreshUser();
+        fetchStoreData(true);
+        showNotice('Admin profile & avatar updated successfully!');
+      } else {
+        showNotice(json.error || 'Failed to update profile', 'error');
+      }
+    } catch (err: any) {
+      showNotice(err?.message || 'Error updating profile', 'error');
+    } finally {
+      setSavingAdminProfile(false);
+    }
+  };
 
   // Edit / Modal States
   const [editingGame, setEditingGame] = useState<GameItem | null>(null);
@@ -842,11 +886,20 @@ export default function AdminPage() {
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
-            <div className="hidden sm:flex items-center gap-2 px-2.5 py-1 rounded-full bg-white/[0.06] [html.light-theme_&]:bg-slate-100 border border-white/10 [html.light-theme_&]:border-slate-200 text-[11px]">
-              <Crown className="w-3.5 h-3.5 text-rose-400 [html.light-theme_&]:text-rose-600" />
+            <button
+              type="button"
+              onClick={() => handleSelectTab('settings')}
+              className="hidden sm:flex items-center gap-2 px-2.5 py-1 rounded-full bg-white/[0.06] [html.light-theme_&]:bg-slate-100 hover:bg-white/15 border border-white/10 [html.light-theme_&]:border-slate-200 text-[11px] cursor-pointer transition-colors"
+              title="Edit Admin Profile & Avatar"
+            >
+              {user?.avatar ? (
+                <img src={user.avatar} alt={user.name} className="w-5 h-5 rounded-full object-cover border border-white/20" />
+              ) : (
+                <Crown className="w-3.5 h-3.5 text-rose-400 [html.light-theme_&]:text-rose-600" />
+              )}
               <span className="font-bold text-white [html.light-theme_&]:text-slate-900 max-w-[120px] truncate">{user?.name || 'Admin'}</span>
               <span className="px-1.5 py-0.2 rounded-full bg-rose-600/20 text-rose-400 [html.light-theme_&]:text-rose-600 font-black uppercase text-[9px]">{user?.role}</span>
-            </div>
+            </button>
 
             {/* Live Order Notification Bell */}
             {(() => {
@@ -2341,14 +2394,20 @@ export default function AdminPage() {
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex items-center gap-3 min-w-0">
-                          <div className={`w-10 h-10 rounded-full flex items-center justify-center text-sm font-black text-white flex-shrink-0 ${
+                          <div className={`w-10 h-10 rounded-full flex items-center justify-center text-sm font-black text-white flex-shrink-0 overflow-hidden ${
                             isTargetAdmin
                               ? 'bg-rose-600 shadow-md shadow-rose-950/40'
                               : isStaff
                               ? 'bg-cyan-600 shadow-md shadow-cyan-950/40'
                               : 'bg-white/10 [html.light-theme_&]:bg-black/10 text-white [html.light-theme_&]:text-slate-800'
                           }`}>
-                            {isTargetAdmin ? <Crown className="w-5 h-5 text-white" /> : targetUser.name.charAt(0).toUpperCase()}
+                            {targetUser.avatar ? (
+                              <img src={targetUser.avatar} alt={targetUser.name} className="w-full h-full object-cover" />
+                            ) : isTargetAdmin ? (
+                              <Crown className="w-5 h-5 text-white" />
+                            ) : (
+                              targetUser.name.charAt(0).toUpperCase()
+                            )}
                           </div>
                           <div className="min-w-0">
                             <h4 className="font-extrabold text-white [html.light-theme_&]:text-slate-900 text-sm truncate">
@@ -2472,10 +2531,18 @@ export default function AdminPage() {
               )}
             </Modal>
 
-            {/* Edit User Modal with All 4 RBAC Roles + Status */}
-            <Modal isOpen={Boolean(editingUser)} onClose={() => setEditingUser(null)} title="Edit User Role & Status">
+            {/* Edit User Modal with All 4 RBAC Roles + Status + Avatar */}
+            <Modal isOpen={Boolean(editingUser)} onClose={() => setEditingUser(null)} title="Edit User Profile, Avatar & Role">
               {editingUser && (
-                <div className="space-y-4">
+                <div className="space-y-4 max-h-[75vh] overflow-y-auto pr-1">
+                  <ImageUploader
+                    label="User Profile Picture / Avatar"
+                    value={editingUser.avatar || ''}
+                    onChange={url => setEditingUser({ ...editingUser, avatar: url })}
+                    aspect="h-28"
+                    hint="Upload avatar photo via ImgBB CDN or enter URL"
+                  />
+
                   <Input
                     label="User Full Name"
                     value={editingUser.name}
@@ -2807,15 +2874,24 @@ export default function AdminPage() {
                       <Card key={rev.id} variant="glass" className="p-4 flex flex-col justify-between space-y-3">
                         <div className="space-y-2">
                           <div className="flex items-start justify-between gap-2">
-                            <div>
-                              <div className="flex items-center gap-2">
-                                <span className="text-xs font-black text-white [html.light-theme_&]:text-slate-900">{rev.customerName}</span>
-                                {rev.verifiedPurchase && (
-                                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 font-bold">Verified</span>
+                            <div className="flex items-center gap-2.5 min-w-0">
+                              <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-rose-600 to-cyan-600 flex items-center justify-center text-white font-black text-xs flex-shrink-0 overflow-hidden border border-white/15">
+                                {rev.customerAvatar ? (
+                                  <img src={rev.customerAvatar} alt={rev.customerName} className="w-full h-full object-cover" />
+                                ) : (
+                                  rev.customerName.charAt(0).toUpperCase()
                                 )}
                               </div>
-                              <div className="text-[10px] text-gray-400 font-mono mt-0.5">
-                                {rev.dateStr}{rev.gameName ? ` • ${rev.gameName}` : ''}{rev.orderId ? ` • #${rev.orderId}` : ''}
+                              <div className="min-w-0">
+                                <div className="flex items-center gap-2">
+                                  <span className="text-xs font-black text-white [html.light-theme_&]:text-slate-900 truncate">{rev.customerName}</span>
+                                  {rev.verifiedPurchase && (
+                                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 font-bold">Verified</span>
+                                  )}
+                                </div>
+                                <div className="text-[10px] text-gray-400 font-mono mt-0.5 truncate">
+                                  {rev.dateStr}{rev.gameName ? ` • ${rev.gameName}` : ''}{rev.orderId ? ` • #${rev.orderId}` : ''}
+                                </div>
                               </div>
                             </div>
                             <div className="flex items-center gap-0.5 text-amber-400 flex-shrink-0">
@@ -2825,6 +2901,13 @@ export default function AdminPage() {
                             </div>
                           </div>
                           <p className="text-xs text-gray-300 [html.light-theme_&]:text-slate-700">&ldquo;{rev.comment}&rdquo;</p>
+                          {rev.reviewImage && (
+                            <img
+                              src={rev.reviewImage}
+                              alt={`Review by ${rev.customerName}`}
+                              className="w-full h-36 object-cover rounded-xl border border-white/10"
+                            />
+                          )}
                         </div>
 
                         <div className="flex items-center justify-between pt-2 border-t border-white/10">
@@ -2990,6 +3073,60 @@ export default function AdminPage() {
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start">
+              {/* My Admin Profile & Avatar Card */}
+              <Card variant="glass" className="p-4 sm:p-5 space-y-4 border-white/15 [html.light-theme_&]:border-slate-200/80 lg:col-span-2">
+                <div className="flex items-center gap-3 border-b border-white/10 [html.light-theme_&]:border-slate-200 pb-3">
+                  <div className="w-11 h-11 rounded-full bg-rose-600 flex items-center justify-center text-white font-black text-sm overflow-hidden border border-white/20 flex-shrink-0">
+                    {adminProfileAvatar ? (
+                      <img src={adminProfileAvatar} alt={adminProfileName} className="w-full h-full object-cover" />
+                    ) : (
+                      <Crown className="w-5 h-5" />
+                    )}
+                  </div>
+                  <div>
+                    <h3 className="text-sm font-black text-white [html.light-theme_&]:text-slate-900">
+                      My Admin Profile &amp; Avatar
+                    </h3>
+                    <p className="text-xs text-gray-400 [html.light-theme_&]:text-slate-600">
+                      Update your display name, contact number, and profile picture shown across Navbar &amp; Reviews
+                    </p>
+                  </div>
+                </div>
+                <form onSubmit={handleSaveAdminProfile} className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+                  <ImageUploader
+                    label="Admin Profile Picture / Avatar"
+                    value={adminProfileAvatar}
+                    onChange={setAdminProfileAvatar}
+                    aspect="h-32"
+                    hint="Upload avatar via ImgBB CDN"
+                  />
+                  <div className="space-y-3">
+                    <Input
+                      label="Display Name *"
+                      value={adminProfileName}
+                      onChange={e => setAdminProfileName(e.target.value)}
+                      required
+                    />
+                    <Input
+                      label="Phone / WhatsApp Number"
+                      value={adminProfilePhone}
+                      onChange={e => setAdminProfilePhone(e.target.value)}
+                      placeholder="017XXXXXXXX"
+                    />
+                    <Button
+                      type="submit"
+                      variant="primary"
+                      size="md"
+                      loading={savingAdminProfile}
+                      icon={<Save className="w-4 h-4" />}
+                      className="w-full"
+                    >
+                      Save Admin Profile &amp; Photo
+                    </Button>
+                  </div>
+                </form>
+              </Card>
+
               {/* Change Password Card */}
               <Card variant="glass" className="p-4 sm:p-5 space-y-4 border-white/15 [html.light-theme_&]:border-slate-200/80">
                 <div className="flex items-center gap-2">

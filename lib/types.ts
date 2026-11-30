@@ -214,11 +214,13 @@ export interface ReviewItem {
   orderId?: string;
   userId?: string;
   customerName: string;
+  customerAvatar?: string;
   gameId?: string;
   gameName?: string;
   packageName?: string;
   rating: number;
   comment: string;
+  reviewImage?: string;
   verifiedPurchase: boolean;
   approved: boolean;
   timestamp: number;

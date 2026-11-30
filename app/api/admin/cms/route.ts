@@ -242,6 +242,9 @@ export async function POST(req: NextRequest) {
         if (parsedUser.data.phone !== undefined && parsedUser.data.phone !== null) {
           cleanUpdates.phone = sanitizeString(parsedUser.data.phone);
         }
+        if (parsedUser.data.avatar !== undefined && parsedUser.data.avatar !== null) {
+          cleanUpdates.avatar = sanitizeString(parsedUser.data.avatar);
+        }
         if (requestedRole) cleanUpdates.role = requestedRole;
         if (parsedUser.data.status) cleanUpdates.status = parsedUser.data.status;
 

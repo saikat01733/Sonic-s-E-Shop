@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Star, X, CheckCircle2, Sparkles, ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { ImageUploader } from '@/components/common/ImageUploader';
 import { GameItem, OrderItem, ReviewItem } from '@/lib/types';
 import { useAuth } from '@/hooks/use-auth';
 
@@ -44,6 +45,7 @@ export default function ReviewModal({
   const [selectedGameId, setSelectedGameId] = useState('');
   const [orderIdInput, setOrderIdInput] = useState('');
   const [comment, setComment] = useState('');
+  const [reviewImage, setReviewImage] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [submittedReview, setSubmittedReview] = useState<ReviewItem | null>(null);
@@ -55,6 +57,7 @@ export default function ReviewModal({
     setError('');
     setSubmittedReview(null);
     setComment('');
+    setReviewImage('');
     setCustomerName(user?.name || '');
     setOrderIdInput(order?.id || '');
     setSelectedGameId(order?.gameId || '');
@@ -92,10 +95,12 @@ export default function ReviewModal({
         body: JSON.stringify({
           orderId: order?.id || orderIdInput.trim() || undefined,
           customerName: customerName.trim(),
+          customerAvatar: user?.avatar || '',
           gameId: order?.gameId || matchedGame?.id || undefined,
           gameName: order?.gameName || matchedGame?.name || undefined,
           rating,
           comment: comment.trim(),
+          reviewImage: reviewImage.trim(),
         }),
       });
       const json = await res.json();
@@ -142,6 +147,13 @@ export default function ReviewModal({
                 ))}
               </div>
               <p className="text-gray-200 [html.light-theme_&]:text-slate-700 italic">&ldquo;{submittedReview.comment}&rdquo;</p>
+              {submittedReview.reviewImage && (
+                <img
+                  src={submittedReview.reviewImage}
+                  alt="Uploaded review"
+                  className="mt-2 h-28 w-full object-cover rounded-xl border border-white/10"
+                />
+              )}
             </div>
             <div className="flex items-center gap-2 pt-1">
               <Button variant="ghost" size="md" onClick={onClose} className="flex-1">
@@ -285,6 +297,14 @@ export default function ReviewModal({
                   className="w-full py-2 px-3 rounded-xl bg-white/[0.06] [html.light-theme_&]:bg-slate-50 border border-white/15 [html.light-theme_&]:border-slate-300 text-xs text-white [html.light-theme_&]:text-slate-900 focus:outline-none focus:border-rose-500"
                 />
               </div>
+
+              <ImageUploader
+                label="Upload Photo / Top-Up Proof (Optional)"
+                value={reviewImage}
+                onChange={setReviewImage}
+                aspect="h-28"
+                hint="Upload screenshot or photo (PNG, JPG, WEBP)"
+              />
             </div>
 
             <div className="flex items-center gap-2 pt-1">

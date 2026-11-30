@@ -43,16 +43,18 @@ export async function POST(req: NextRequest) {
     }
 
     const currentUser = await getCurrentUser(req);
-    const { orderId, customerName, gameId, gameName, rating, comment } = parsed.data;
+    const { orderId, customerName, customerAvatar, gameId, gameName, rating, comment, reviewImage } = parsed.data;
 
     const saved = await createReview({
       orderId: orderId ? sanitizeString(orderId) : undefined,
       userId: currentUser?.id,
       customerName: sanitizeString(customerName),
+      customerAvatar: customerAvatar ? sanitizeString(customerAvatar) : currentUser?.avatar,
       gameId: gameId ? sanitizeString(gameId) : undefined,
       gameName: gameName ? sanitizeString(gameName) : undefined,
       rating,
       comment: sanitizeString(comment),
+      reviewImage: reviewImage ? sanitizeString(reviewImage) : undefined,
     });
 
     return NextResponse.json({

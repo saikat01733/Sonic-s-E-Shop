@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Pagination, paginateItems } from '@/components/ui/pagination';
 import { useSiteData } from '@/hooks/use-site-data';
 import { ReviewItem } from '@/lib/types';
-import { Star, ShieldCheck, MessageSquarePlus, RefreshCw } from 'lucide-react';
+import { Star, ShieldCheck, MessageSquarePlus, RefreshCw, X } from 'lucide-react';
 
 export default function ReviewsPage() {
   const { games, settings } = useSiteData();
@@ -19,6 +19,7 @@ export default function ReviewsPage() {
   const [gameFilter, setGameFilter] = useState<string>('all');
   const [page, setPage] = useState(1);
   const [isReviewModalOpen, setIsReviewModalOpen] = useState(false);
+  const [lightboxImage, setLightboxImage] = useState<string | null>(null);
 
   const loadReviews = async () => {
     try {
@@ -186,8 +187,16 @@ export default function ReviewsPage() {
                   <div className="space-y-2.5">
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex items-center gap-2.5 min-w-0">
-                        <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-rose-600 to-cyan-600 flex items-center justify-center text-white font-black text-xs flex-shrink-0">
-                          {rev.customerName.charAt(0).toUpperCase()}
+                        <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-rose-600 to-cyan-600 flex items-center justify-center text-white font-black text-xs flex-shrink-0 overflow-hidden border border-white/20">
+                          {rev.customerAvatar ? (
+                            <img
+                              src={rev.customerAvatar}
+                              alt={rev.customerName}
+                              className="w-full h-full object-cover"
+                            />
+                          ) : (
+                            rev.customerName.charAt(0).toUpperCase()
+                          )}
                         </div>
                         <div className="min-w-0">
                           <div className="text-xs font-extrabold text-white [html.light-theme_&]:text-slate-900 truncate">
@@ -217,6 +226,20 @@ export default function ReviewsPage() {
                     <p className="text-xs text-gray-200 [html.light-theme_&]:text-slate-700 leading-relaxed">
                       &ldquo;{rev.comment}&rdquo;
                     </p>
+
+                    {rev.reviewImage && (
+                      <button
+                        type="button"
+                        onClick={() => setLightboxImage(rev.reviewImage || null)}
+                        className="block w-full rounded-xl overflow-hidden border border-white/15 [html.light-theme_&]:border-slate-200 bg-black/30 hover:opacity-95 transition-opacity cursor-zoom-in"
+                      >
+                        <img
+                          src={rev.reviewImage}
+                          alt={`Review photo by ${rev.customerName}`}
+                          className="w-full h-40 object-cover"
+                        />
+                      </button>
+                    )}
                   </div>
 
                   {(rev.gameName || rev.orderId) && (
@@ -252,6 +275,27 @@ export default function ReviewsPage() {
           setReviews(prev => [newRev, ...prev]);
         }}
       />
+
+      {lightboxImage && (
+        <div
+          onClick={() => setLightboxImage(null)}
+          className="fixed inset-0 z-[130] bg-black/90 backdrop-blur-md flex items-center justify-center p-4 cursor-zoom-out"
+        >
+          <button
+            type="button"
+            onClick={() => setLightboxImage(null)}
+            className="absolute top-4 right-4 p-2 rounded-full bg-white/10 hover:bg-white/20 text-white cursor-pointer"
+            aria-label="Close photo"
+          >
+            <X className="w-5 h-5" />
+          </button>
+          <img
+            src={lightboxImage}
+            alt="Full size review"
+            className="max-w-full max-h-[85vh] rounded-2xl object-contain shadow-2xl"
+          />
+        </div>
+      )}
     </div>
   );
 }

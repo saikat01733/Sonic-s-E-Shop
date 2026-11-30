@@ -745,10 +745,12 @@ export async function createReview(input: {
   orderId?: string;
   userId?: string;
   customerName: string;
+  customerAvatar?: string;
   gameId?: string;
   gameName?: string;
   rating: number;
   comment: string;
+  reviewImage?: string;
 }): Promise<ReviewItem> {
   const mongo = await getRequiredMongoClient('createReview');
   const db = mongo.db();
@@ -757,7 +759,13 @@ export async function createReview(input: {
   let resolvedGameId = input.gameId;
   let resolvedGameName = input.gameName;
   let resolvedPackageName: string | undefined;
+  let resolvedAvatar = input.customerAvatar?.trim() || undefined;
   const cleanOrderId = input.orderId?.trim().toUpperCase();
+
+  if (!resolvedAvatar && input.userId) {
+    const reviewer = await db.collection<UserProfile>('users').findOne({ id: input.userId } as any);
+    if (reviewer?.avatar) resolvedAvatar = reviewer.avatar;
+  }
 
   if (cleanOrderId) {
     const order = await db.collection<OrderItem>('orders').findOne({ id: cleanOrderId } as any);
@@ -780,11 +788,13 @@ export async function createReview(input: {
     ...(cleanOrderId ? { orderId: cleanOrderId } : {}),
     ...(input.userId ? { userId: input.userId } : {}),
     customerName: input.customerName.trim(),
+    ...(resolvedAvatar ? { customerAvatar: resolvedAvatar } : {}),
     ...(resolvedGameId ? { gameId: resolvedGameId } : {}),
     ...(resolvedGameName ? { gameName: resolvedGameName } : {}),
     ...(resolvedPackageName ? { packageName: resolvedPackageName } : {}),
     rating: Math.min(5, Math.max(1, Math.round(input.rating))),
     comment: input.comment.trim(),
+    ...(input.reviewImage?.trim() ? { reviewImage: input.reviewImage.trim() } : {}),
     verifiedPurchase,
     approved: true,
     timestamp: now,

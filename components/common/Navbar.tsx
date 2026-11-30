@@ -189,8 +189,14 @@ export default function Navbar({ settings, games = [] }: NavbarProps) {
                       : 'bg-white/[0.08] [html.light-theme_&]:bg-black/[0.05] border-white/15 [html.light-theme_&]:border-black/10 text-white [html.light-theme_&]:text-slate-900'
                   }`}
                 >
-                  <div className="w-5 h-5 rounded-full bg-rose-600 flex items-center justify-center text-[10px] font-black text-white flex-shrink-0">
-                    {isAdmin ? <Crown className="w-3 h-3 text-white" /> : user?.name.charAt(0).toUpperCase()}
+                  <div className="w-5 h-5 rounded-full bg-rose-600 flex items-center justify-center text-[10px] font-black text-white flex-shrink-0 overflow-hidden">
+                    {user?.avatar ? (
+                      <img src={user.avatar} alt={user.name} className="w-full h-full object-cover" />
+                    ) : isAdmin ? (
+                      <Crown className="w-3 h-3 text-white" />
+                    ) : (
+                      user?.name.charAt(0).toUpperCase()
+                    )}
                   </div>
                   <span className="text-[11px] font-extrabold hidden sm:inline-block max-w-[70px] truncate">
                     {isAdmin ? 'Admin' : user?.name}
@@ -205,21 +211,32 @@ export default function Navbar({ settings, games = [] }: NavbarProps) {
                     style={{ position: 'absolute' }}
                   >
                     {/* User Profile Header */}
-                    <div className="p-2.5 border-b border-white/10 [html.light-theme_&]:border-slate-200 mb-1">
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="font-bold text-white [html.light-theme_&]:text-slate-900 truncate min-w-0 flex-1">
-                          {user?.name}
-                        </div>
-                        <span
-                          className={`px-2 py-0.5 rounded-full font-extrabold uppercase text-[9px] flex-shrink-0 ${
-                            isAdmin ? 'bg-rose-600/20 text-rose-400 [html.light-theme_&]:text-rose-600 border border-rose-500/30' : 'bg-white/10 text-white [html.light-theme_&]:text-slate-800'
-                          }`}
-                        >
-                          {user?.role}
-                        </span>
+                    <div className="p-2.5 border-b border-white/10 [html.light-theme_&]:border-slate-200 mb-1 flex items-center gap-2.5">
+                      <div className="w-9 h-9 rounded-full bg-rose-600 flex items-center justify-center text-xs font-black text-white flex-shrink-0 overflow-hidden border border-white/20">
+                        {user?.avatar ? (
+                          <img src={user.avatar} alt={user.name} className="w-full h-full object-cover" />
+                        ) : isAdmin ? (
+                          <Crown className="w-4 h-4 text-white" />
+                        ) : (
+                          user?.name.charAt(0).toUpperCase()
+                        )}
                       </div>
-                      <div className="text-[11px] text-gray-400 [html.light-theme_&]:text-slate-500 truncate mt-1">
-                        {user?.email || user?.phone}
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="font-bold text-white [html.light-theme_&]:text-slate-900 truncate min-w-0 flex-1">
+                            {user?.name}
+                          </div>
+                          <span
+                            className={`px-2 py-0.5 rounded-full font-extrabold uppercase text-[9px] flex-shrink-0 ${
+                              isAdmin ? 'bg-rose-600/20 text-rose-400 [html.light-theme_&]:text-rose-600 border border-rose-500/30' : 'bg-white/10 text-white [html.light-theme_&]:text-slate-800'
+                            }`}
+                          >
+                            {user?.role}
+                          </span>
+                        </div>
+                        <div className="text-[11px] text-gray-400 [html.light-theme_&]:text-slate-500 truncate mt-0.5">
+                          {user?.email || user?.phone}
+                        </div>
                       </div>
                     </div>
 
@@ -262,6 +279,15 @@ export default function Navbar({ settings, games = [] }: NavbarProps) {
                         </Link>
                       </>
                     )}
+
+                    <Link
+                      href="/account"
+                      onClick={() => setIsUserMenuOpen(false)}
+                      className="flex items-center gap-2 p-2 rounded-xl hover:bg-white/10 [html.light-theme_&]:hover:bg-black/5 text-gray-300 [html.light-theme_&]:text-slate-700 hover:text-white [html.light-theme_&]:hover:text-black transition-colors font-semibold"
+                    >
+                      <User className="w-4 h-4 text-cyan-400" />
+                      <span>Edit Profile &amp; Photo</span>
+                    </Link>
 
                     <div className="border-t border-white/10 [html.light-theme_&]:border-black/10 pt-1 mt-1">
                       <button
