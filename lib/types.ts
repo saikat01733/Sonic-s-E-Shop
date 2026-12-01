@@ -98,6 +98,12 @@ export interface WhyChooseUsSection {
   benefits: BenefitItem[];
 }
 
+export interface FooterCustomLink {
+  id: string;
+  label: string;
+  url: string;
+}
+
 export interface SiteSettings {
   siteName: string;
   logo: string;
@@ -108,6 +114,16 @@ export interface SiteSettings {
   supportPhone: string;
   whatsappUrl: string;
   facebookUrl: string;
+  youtubeUrl?: string;
+  telegramUrl?: string;
+  instagramUrl?: string;
+  tiktokUrl?: string;
+  discordUrl?: string;
+  footerDescription?: string;
+  footerCopyright?: string;
+  footerDeveloperText?: string;
+  footerPaymentLabel?: string;
+  footerCustomLinks?: FooterCustomLink[];
   bkashNumber: string;
   nagadNumber: string;
   adminPin?: string;

@@ -3,6 +3,8 @@ import { getStoreData } from '@/lib/db';
 import { isMongoConnected } from '@/lib/mongodb';
 import { isFirebaseConfigured } from '@/lib/firebase';
 
+export const dynamic = 'force-dynamic';
+
 export async function GET() {
   try {
     const data = await getStoreData();

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import {
   getStoreData,
   updateSiteSettings,
@@ -96,6 +97,7 @@ export async function POST(req: NextRequest) {
         }
 
         const updated = await updateSiteSettings(parsedSettings.data as any, validatedBadges, author);
+        revalidatePath('/', 'layout');
         return NextResponse.json({ success: true, data: updated });
       }
 

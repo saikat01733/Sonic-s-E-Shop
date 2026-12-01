@@ -10,6 +10,18 @@ export function formatCurrency(amount: number | null | undefined): string {
   return `৳${amount.toLocaleString('en-US')}`;
 }
 
+/**
+ * Normalize a user-supplied URL from Admin CMS so bare domains like
+ * "facebook.com/page" resolve as "https://facebook.com/page" instead of relative paths.
+ */
+export function normalizeExternalUrl(raw?: string | null): string {
+  const trimmed = (raw || '').trim();
+  if (!trimmed) return '';
+  if (/^(javascript|data|vbscript):/i.test(trimmed)) return '';
+  if (/^(https?:\/\/|mailto:|tel:|\/)/i.test(trimmed)) return trimmed;
+  return `https://${trimmed}`;
+}
+
 export function copyToClipboard(text: string): Promise<boolean> {
   if (typeof navigator !== 'undefined' && navigator.clipboard) {
     return navigator.clipboard

@@ -148,6 +148,8 @@ export default function AdminPage() {
   const [historySearch, setHistorySearch] = useState('');
   const [visitorSearch, setVisitorSearch] = useState('');
   const [visitorViewMode, setVisitorViewMode] = useState<'grouped' | 'recent'>('grouped');
+  const [newFooterLinkLabel, setNewFooterLinkLabel] = useState('');
+  const [newFooterLinkUrl, setNewFooterLinkUrl] = useState('');
 
   // Pagination States (10 items per page)
   const [gamesPage, setGamesPage] = useState(1);
@@ -383,13 +385,29 @@ export default function AdminPage() {
   const handleSaveSettings = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!storeData) return;
+
+    let settingsToSave = storeData.settings;
+    if (newFooterLinkLabel.trim() && newFooterLinkUrl.trim()) {
+      const appendedLink = {
+        id: `flink-${Date.now()}`,
+        label: newFooterLinkLabel.trim(),
+        url: newFooterLinkUrl.trim(),
+      };
+      settingsToSave = {
+        ...storeData.settings,
+        footerCustomLinks: [...(storeData.settings.footerCustomLinks || []), appendedLink],
+      };
+      setNewFooterLinkLabel('');
+      setNewFooterLinkUrl('');
+    }
+
     try {
       const res = await fetch('/api/admin/cms', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           action: 'update_settings',
-          payload: { settings: storeData.settings, trustBadges: storeData.trustBadges },
+          payload: { settings: settingsToSave, trustBadges: storeData.trustBadges },
           author: user?.name || 'Admin'
         })
       });
@@ -1257,10 +1275,16 @@ export default function AdminPage() {
             </Card>
 
             <Card variant="glass" className="p-5 space-y-4">
-              <h3 className="text-sm font-extrabold text-white [html.light-theme_&]:text-slate-900">Customer Support & Social Links</h3>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <h3 className="text-sm font-extrabold text-white [html.light-theme_&]:text-slate-900">Customer Support &amp; Social Links</h3>
+                <p className="text-[11px] text-gray-400 [html.light-theme_&]:text-slate-500 mt-0.5">
+                  All URLs added here are automatically displayed as live clickable buttons in the Navbar &amp; Footer. Leave blank to hide.
+                </p>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <Input
                   label="Support Phone Number"
+                  placeholder="01733185830"
                   value={storeData.settings.supportPhone || ''}
                   onChange={e =>
                     setStoreData({
@@ -1271,6 +1295,7 @@ export default function AdminPage() {
                 />
                 <Input
                   label="WhatsApp URL (wa.me)"
+                  placeholder="https://wa.me/8801733185830"
                   value={storeData.settings.whatsappUrl || ''}
                   onChange={e =>
                     setStoreData({
@@ -1281,6 +1306,7 @@ export default function AdminPage() {
                 />
                 <Input
                   label="Facebook Page URL"
+                  placeholder="https://facebook.com/yourpage"
                   value={storeData.settings.facebookUrl || ''}
                   onChange={e =>
                     setStoreData({
@@ -1289,6 +1315,218 @@ export default function AdminPage() {
                     })
                   }
                 />
+                <Input
+                  label="YouTube Channel URL"
+                  placeholder="https://youtube.com/@yourchannel"
+                  value={storeData.settings.youtubeUrl || ''}
+                  onChange={e =>
+                    setStoreData({
+                      ...storeData,
+                      settings: { ...storeData.settings, youtubeUrl: e.target.value }
+                    })
+                  }
+                />
+                <Input
+                  label="Telegram URL"
+                  placeholder="https://t.me/yourchannel"
+                  value={storeData.settings.telegramUrl || ''}
+                  onChange={e =>
+                    setStoreData({
+                      ...storeData,
+                      settings: { ...storeData.settings, telegramUrl: e.target.value }
+                    })
+                  }
+                />
+                <Input
+                  label="Instagram URL"
+                  placeholder="https://instagram.com/yourprofile"
+                  value={storeData.settings.instagramUrl || ''}
+                  onChange={e =>
+                    setStoreData({
+                      ...storeData,
+                      settings: { ...storeData.settings, instagramUrl: e.target.value }
+                    })
+                  }
+                />
+                <Input
+                  label="TikTok URL"
+                  placeholder="https://tiktok.com/@yourhandle"
+                  value={storeData.settings.tiktokUrl || ''}
+                  onChange={e =>
+                    setStoreData({
+                      ...storeData,
+                      settings: { ...storeData.settings, tiktokUrl: e.target.value }
+                    })
+                  }
+                />
+                <Input
+                  label="Discord Server URL"
+                  placeholder="https://discord.gg/invite"
+                  value={storeData.settings.discordUrl || ''}
+                  onChange={e =>
+                    setStoreData({
+                      ...storeData,
+                      settings: { ...storeData.settings, discordUrl: e.target.value }
+                    })
+                  }
+                />
+              </div>
+            </Card>
+
+            <Card variant="glass" className="p-5 space-y-4">
+              <div>
+                <h3 className="text-sm font-extrabold text-white [html.light-theme_&]:text-slate-900">Footer Text &amp; Custom Links CMS</h3>
+                <p className="text-[11px] text-gray-400 [html.light-theme_&]:text-slate-500 mt-0.5">
+                  Customize your footer description, copyright, payment text, developer credit, and add extra clickable URLs to Footer Quick Links.
+                </p>
+              </div>
+
+              <div className="space-y-3">
+                <div>
+                  <label className="text-xs font-bold text-gray-300 [html.light-theme_&]:text-slate-700 block mb-1.5">
+                    Footer Brand Description
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={storeData.settings.footerDescription || ''}
+                    onChange={e =>
+                      setStoreData({
+                        ...storeData,
+                        settings: { ...storeData.settings, footerDescription: e.target.value }
+                      })
+                    }
+                    className="w-full p-3 rounded-xl bg-white/[0.06] [html.light-theme_&]:bg-slate-100 border border-white/15 [html.light-theme_&]:border-slate-300 text-xs text-white [html.light-theme_&]:text-slate-900 focus:outline-none focus:border-rose-500"
+                    placeholder="Official eFootball Coins, PUBG Mobile UC, and Roblox Robux instant top-up in Bangladesh."
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <Input
+                    label="Footer Copyright Line"
+                    placeholder="© 2026 Sonic's E-Shop. All rights reserved."
+                    value={storeData.settings.footerCopyright || ''}
+                    onChange={e =>
+                      setStoreData({
+                        ...storeData,
+                        settings: { ...storeData.settings, footerCopyright: e.target.value }
+                      })
+                    }
+                  />
+                  <Input
+                    label="Payment Partners Text"
+                    placeholder="bKash • Nagad • Rocket • Instant Delivery"
+                    value={storeData.settings.footerPaymentLabel || ''}
+                    onChange={e =>
+                      setStoreData({
+                        ...storeData,
+                        settings: { ...storeData.settings, footerPaymentLabel: e.target.value }
+                      })
+                    }
+                  />
+                  <Input
+                    label="Developer Credit Name"
+                    placeholder="ASIF IQBAL"
+                    value={storeData.settings.footerDeveloperText || ''}
+                    onChange={e =>
+                      setStoreData({
+                        ...storeData,
+                        settings: { ...storeData.settings, footerDeveloperText: e.target.value }
+                      })
+                    }
+                  />
+                </div>
+              </div>
+
+              <div className="pt-3 border-t border-white/10 [html.light-theme_&]:border-slate-200 space-y-3">
+                <div className="text-xs font-bold text-white [html.light-theme_&]:text-slate-900">
+                  Custom Footer Links (Shown in Footer Quick Links)
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+                  <div className="sm:col-span-4">
+                    <Input
+                      label="Link Title"
+                      placeholder="e.g. Messenger Support"
+                      value={newFooterLinkLabel}
+                      onChange={e => setNewFooterLinkLabel(e.target.value)}
+                    />
+                  </div>
+                  <div className="sm:col-span-6">
+                    <Input
+                      label="Link URL"
+                      placeholder="https://m.me/yourpage or /games"
+                      value={newFooterLinkUrl}
+                      onChange={e => setNewFooterLinkUrl(e.target.value)}
+                    />
+                  </div>
+                  <div className="sm:col-span-2">
+                    <Button
+                      type="button"
+                      variant="glass"
+                      size="md"
+                      className="w-full"
+                      icon={<Plus className="w-4 h-4" />}
+                      onClick={() => {
+                        const label = newFooterLinkLabel.trim();
+                        const url = newFooterLinkUrl.trim();
+                        if (!label || !url) {
+                          showNotice('Enter both Link Title and Link URL before adding.', 'error');
+                          return;
+                        }
+                        const currentLinks = storeData.settings.footerCustomLinks || [];
+                        setStoreData({
+                          ...storeData,
+                          settings: {
+                            ...storeData.settings,
+                            footerCustomLinks: [
+                              ...currentLinks,
+                              { id: `flink-${Date.now()}`, label, url }
+                            ]
+                          }
+                        });
+                        setNewFooterLinkLabel('');
+                        setNewFooterLinkUrl('');
+                      }}
+                    >
+                      Add
+                    </Button>
+                  </div>
+                </div>
+
+                {(storeData.settings.footerCustomLinks || []).length > 0 && (
+                  <div className="space-y-1.5">
+                    {(storeData.settings.footerCustomLinks || []).map(link => (
+                      <div
+                        key={link.id}
+                        className="flex items-center justify-between gap-3 px-3 py-2 rounded-xl bg-white/[0.04] [html.light-theme_&]:bg-slate-100 border border-white/10 [html.light-theme_&]:border-slate-200 text-xs"
+                      >
+                        <div className="min-w-0 flex-1">
+                          <span className="font-bold text-white [html.light-theme_&]:text-slate-900">{link.label}</span>
+                          <span className="text-gray-400 mx-2">→</span>
+                          <span className="font-mono text-[11px] text-cyan-300 [html.light-theme_&]:text-cyan-700 break-all">{link.url}</span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setStoreData({
+                              ...storeData,
+                              settings: {
+                                ...storeData.settings,
+                                footerCustomLinks: (storeData.settings.footerCustomLinks || []).filter(
+                                  l => l.id !== link.id
+                                )
+                              }
+                            })
+                          }
+                          className="p-1.5 rounded-lg text-red-400 hover:bg-red-500/15 transition-colors cursor-pointer flex-shrink-0"
+                          aria-label={`Remove ${link.label}`}
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             </Card>
 

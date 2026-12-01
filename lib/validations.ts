@@ -69,6 +69,24 @@ export const SiteSettingsSchema = z.object({
   supportPhone: z.string().max(30).nullish(),
   whatsappUrl: z.string().max(250).nullish(),
   facebookUrl: z.string().max(250).nullish(),
+  youtubeUrl: z.string().max(250).nullish(),
+  telegramUrl: z.string().max(250).nullish(),
+  instagramUrl: z.string().max(250).nullish(),
+  tiktokUrl: z.string().max(250).nullish(),
+  discordUrl: z.string().max(250).nullish(),
+  footerDescription: z.string().max(500).nullish(),
+  footerCopyright: z.string().max(250).nullish(),
+  footerDeveloperText: z.string().max(120).nullish(),
+  footerPaymentLabel: z.string().max(250).nullish(),
+  footerCustomLinks: z
+    .array(
+      z.object({
+        id: z.string().min(1),
+        label: z.string().min(1).max(80),
+        url: z.string().min(1).max(500),
+      })
+    )
+    .nullish(),
   slides: z.array(HeroSlideSchema).nullish(),
   whyChooseUs: z.any().optional(),
 }).passthrough();

@@ -24,6 +24,7 @@ import { useLanguage } from '@/hooks/use-language';
 import { useAuth } from '@/hooks/use-auth';
 import SearchModal from '@/components/common/SearchModal';
 import { WhatsAppIcon, WHATSAPP_NUMBER_DISPLAY, WHATSAPP_URL } from '@/components/common/WhatsAppFloat';
+import { normalizeExternalUrl } from '@/lib/utils';
 
 interface NavbarProps {
   settings?: SiteSettings;
@@ -120,7 +121,7 @@ export default function Navbar({ settings, games = [] }: NavbarProps) {
           <div className="flex items-center gap-1 sm:gap-1.5 whitespace-nowrap flex-shrink-0">
             {/* WhatsApp Talk Icon (+880 1733-185830) */}
             <a
-              href={settings?.whatsappUrl || WHATSAPP_URL}
+              href={normalizeExternalUrl(settings?.whatsappUrl) || WHATSAPP_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center gap-1 p-1.5 sm:px-2 sm:py-1.5 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-400 [html.light-theme_&]:text-emerald-700 transition-all cursor-pointer flex-shrink-0 hover:scale-105 active:scale-95 shadow-sm"
