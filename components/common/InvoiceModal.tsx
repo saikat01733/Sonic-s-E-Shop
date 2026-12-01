@@ -115,7 +115,7 @@ export default function InvoiceModal({ order, settings, onClose, onOpenReview }:
           </button>
         </div>
 
-        {onOpenReview && !order.reviewed && (order.status === 'Completed' || order.status === 'Delivered') && (
+        {onOpenReview && !order.reviewed && (
           <button
             type="button"
             onClick={onOpenReview}

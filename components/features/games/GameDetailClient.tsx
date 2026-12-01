@@ -204,6 +204,7 @@ export default function GameDetailClient({
       if (res.ok && json.success) {
         showToast('Order Placed Successfully!', `Order ID: ${json.order.id}. Delivery in 1-10 mins.`, '✅');
         setViewingOrder(json.order);
+        setReviewingOrder(json.order);
         setSelectedPackages([]);
       } else {
         showToast('Order Failed', json.error || 'Failed to place order.', '❌');
@@ -394,18 +395,9 @@ export default function GameDetailClient({
         <InvoiceModal
           order={viewingOrder}
           settings={settings}
-          onClose={() => {
-            const finishedOrder = viewingOrder;
-            setViewingOrder(null);
-            const isCompleted = finishedOrder.status === 'Completed' || finishedOrder.status === 'Delivered';
-            if (isCompleted && !finishedOrder.reviewed) {
-              setReviewingOrder(finishedOrder);
-            }
-          }}
+          onClose={() => setViewingOrder(null)}
           onOpenReview={() => {
-            const finishedOrder = viewingOrder;
-            setViewingOrder(null);
-            setReviewingOrder(finishedOrder);
+            setReviewingOrder(viewingOrder);
           }}
         />
       )}
@@ -416,7 +408,18 @@ export default function GameDetailClient({
         onClose={() => setReviewingOrder(null)}
         order={reviewingOrder}
         games={allGames}
-        onSubmitted={() => {
+        onSubmitted={rev => {
+          setViewingOrder(prev => (prev ? { ...prev, reviewed: true } : null));
+          if (rev?.orderId) {
+            try {
+              localStorage.setItem(`sonic_review_prompted_${rev.orderId}`, '1');
+            } catch {
+              // ignore storage errors
+            }
+          }
+          if (typeof window !== 'undefined') {
+            window.dispatchEvent(new CustomEvent('sonic:review-submitted', { detail: rev }));
+          }
           showToast('Review Submitted!', 'Thank you for rating your order ⭐', '⭐');
         }}
       />

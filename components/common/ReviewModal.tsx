@@ -76,12 +76,11 @@ export default function ReviewModal({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!customerName.trim() || customerName.trim().length < 2) {
+    const resolvedName = customerName.trim() || user?.name || 'Verified Gamer';
+    const finalComment =
+      comment.trim() || `${rating}★ ${RATING_LABELS[rating]} — Fast & Trusted Top-Up!`;
+    if (resolvedName.length < 2) {
       setError('Please enter your name (min 2 characters).');
-      return;
-    }
-    if (!comment.trim() || comment.trim().length < 4) {
-      setError('Please write a short review (min 4 characters).');
       return;
     }
 
@@ -94,12 +93,12 @@ export default function ReviewModal({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           orderId: order?.id || orderIdInput.trim() || undefined,
-          customerName: customerName.trim(),
+          customerName: resolvedName,
           customerAvatar: user?.avatar || '',
           gameId: order?.gameId || matchedGame?.id || undefined,
           gameName: order?.gameName || matchedGame?.name || undefined,
           rating,
-          comment: comment.trim(),
+          comment: finalComment,
           reviewImage: reviewImage.trim(),
         }),
       });
@@ -177,7 +176,11 @@ export default function ReviewModal({
                 <span>Rate Your Experience</span>
               </div>
               <h3 className="text-lg font-black">
-                {order ? 'Order Completed! Share a Review' : 'Write a Customer Review'}
+                {order
+                  ? order.status === 'Completed' || order.status === 'Delivered'
+                    ? 'Order Completed! Share a Review'
+                    : 'Order Placed! Share a Quick Review ⭐'
+                  : 'Write a Customer Review'}
               </h3>
               <p className="text-xs text-gray-400 [html.light-theme_&]:text-slate-600">
                 {order
@@ -286,14 +289,13 @@ export default function ReviewModal({
 
               <div>
                 <label className="text-xs font-bold text-gray-300 [html.light-theme_&]:text-slate-700 block mb-1">
-                  Your Review *
+                  Your Review (Optional)
                 </label>
                 <textarea
                   rows={3}
                   value={comment}
                   onChange={e => setComment(e.target.value)}
-                  placeholder="আপনার ডেলিভারি ও সার্ভিস অভিজ্ঞতা লিখুন..."
-                  required
+                  placeholder="লিখতে না চাইলে শুধু স্টার বা উপরের যেকোনো ট্যাগ সিলেক্ট করে Submit চাপুন..."
                   className="w-full py-2 px-3 rounded-xl bg-white/[0.06] [html.light-theme_&]:bg-slate-50 border border-white/15 [html.light-theme_&]:border-slate-300 text-xs text-white [html.light-theme_&]:text-slate-900 focus:outline-none focus:border-rose-500"
                 />
               </div>
