@@ -44,10 +44,12 @@ import {
   MessageSquare,
   Globe,
   Activity,
-  Star
+  Star,
+  FileDown
 } from 'lucide-react';
 import { StoreData, GameItem, PackageItem, CouponItem, OrderItem, HeroSlide, TrustBadge, UserProfile, AdminNotification, NotificationChannelStatus, VisitorLogItem, ReviewItem } from '@/lib/types';
 import { formatCurrency } from '@/lib/utils';
+import { downloadAdminOrdersPdf, downloadOrderInvoicePdf } from '@/lib/pdf';
 import { ImageUploader } from '@/components/common/ImageUploader';
 import { Pagination, paginateItems } from '@/components/ui/pagination';
 import { useAuth } from '@/hooks/use-auth';
@@ -301,28 +303,48 @@ export default function AdminPage() {
     setTimeout(() => setSaveMessage(null), 3500);
   };
 
-  const exportOrdersCSV = () => {
+  const exportOrdersCSV = (ordersList?: OrderItem[]) => {
     if (!storeData) return;
-    const headers = ['Order ID', 'Game', 'Packages', 'Total (BDT)', 'Payment Method', 'Last Digits / TrxID', 'Status', 'Date', 'Customer Details'];
-    const rows = storeData.orders.map(o => [
-      o.id,
-      `"${(o.gameName || '').replace(/"/g, '""')}"`,
-      `"${o.packages.map(p => p.name).join('; ').replace(/"/g, '""')}"`,
+    const source = ordersList ?? storeData.orders;
+    const escapeCsv = (val: unknown) => `"${String(val ?? '').replace(/\r?\n/g, ' ').replace(/"/g, '""')}"`;
+    const headers = [
+      'Order ID',
+      'Date',
+      'Game',
+      'Packages',
+      'Total (BDT)',
+      'Coupon',
+      'Discount (BDT)',
+      'Payment Method',
+      'Last Digits / TrxID',
+      'Status',
+      'Customer Details',
+      'Admin Notes',
+    ];
+    const rows = source.map(o => [
+      escapeCsv(o.id),
+      escapeCsv(o.date),
+      escapeCsv(o.gameName || ''),
+      escapeCsv((o.packages || []).map(p => p.name).join('; ')),
       o.totalAmount,
-      o.paymentMethod,
-      `"${o.senderLastDigits}"`,
-      o.status,
-      `"${o.date}"`,
-      `"${Object.entries(o.customData || {}).map(([k, v]) => `${k}:${v}`).join('; ').replace(/"/g, '""')}"`
+      escapeCsv(o.couponCode || ''),
+      o.discountAmount || 0,
+      escapeCsv(o.paymentMethod),
+      escapeCsv(o.senderLastDigits),
+      escapeCsv(o.status),
+      escapeCsv(Object.entries(o.customData || {}).map(([k, v]) => `${k}: ${v}`).join('; ')),
+      escapeCsv(o.adminNotes || ''),
     ]);
-    const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
-    const encodedUri = encodeURI(csvContent);
+    const csvString = '\uFEFF' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+    const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
-    link.setAttribute('href', encodedUri);
-    link.setAttribute('download', `sonic_orders_${new Date().toISOString().slice(0, 10)}.csv`);
+    link.href = url;
+    link.download = `sonic_orders_${new Date().toISOString().slice(0, 10)}.csv`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    URL.revokeObjectURL(url);
   };
 
   const exportAuditCSV = () => {
@@ -2325,12 +2347,27 @@ export default function AdminPage() {
         )}
 
         {/* ORDERS TAB */}
-        {activeTab === 'orders' && (
+        {activeTab === 'orders' && (() => {
+          const filteredOrders = storeData.orders.filter(o => {
+            const q = orderSearch.toLowerCase();
+            const customVals = Object.values(o.customData || {}).map(v => String(v).toLowerCase());
+            const matchSearch =
+              !q ||
+              o.id.toLowerCase().includes(q) ||
+              (o.gameName || '').toLowerCase().includes(q) ||
+              (o.senderLastDigits || '').toLowerCase().includes(q) ||
+              customVals.some(val => val.includes(q));
+            const matchFilter = orderFilter === 'all' || o.status === orderFilter;
+            return matchSearch && matchFilter;
+          });
+          const paginatedOrders = paginateItems(filteredOrders, ordersPage, 10);
+
+          return (
           <div className="space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h2 className="text-xl font-black text-white [html.light-theme_&]:text-slate-900">Live Orders Hub & Delivery</h2>
-                <p className="text-xs text-gray-400 [html.light-theme_&]:text-slate-600">Review player details, payment last 4 digits, and update order statuses</p>
+                <h2 className="text-xl font-black text-white [html.light-theme_&]:text-slate-900">Live Orders Hub &amp; Delivery</h2>
+                <p className="text-xs text-gray-400 [html.light-theme_&]:text-slate-600">Review player details, payment last 4 digits, export CSV/PDF, and update order statuses</p>
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
@@ -2345,12 +2382,27 @@ export default function AdminPage() {
                 </button>
                 <button
                   type="button"
-                  onClick={exportOrdersCSV}
-                  className="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs text-white [html.light-theme_&]:text-slate-800 [html.light-theme_&]:bg-black/5 font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
-                  title="Export Orders to CSV"
+                  onClick={() => exportOrdersCSV(filteredOrders)}
+                  className="px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-xs text-emerald-300 [html.light-theme_&]:text-emerald-700 font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                  title="Export Filtered Orders to CSV"
                 >
                   <Download className="w-3.5 h-3.5" />
                   <span>Export CSV</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    downloadAdminOrdersPdf(
+                      filteredOrders,
+                      storeData.settings,
+                      orderFilter === 'all' ? 'All Orders' : orderFilter
+                    )
+                  }
+                  className="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-xs text-white font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer shadow-md shadow-rose-900/30"
+                  title="Download Branded Orders PDF Report"
+                >
+                  <FileDown className="w-3.5 h-3.5" />
+                  <span>Download PDF</span>
                 </button>
                 <input
                   type="text"
@@ -2376,23 +2428,6 @@ export default function AdminPage() {
               </div>
             </div>
 
-            {(() => {
-              const filteredOrders = storeData.orders.filter(o => {
-                const q = orderSearch.toLowerCase();
-                const customVals = Object.values(o.customData || {}).map(v => String(v).toLowerCase());
-                const matchSearch =
-                  !q ||
-                  o.id.toLowerCase().includes(q) ||
-                  (o.gameName || '').toLowerCase().includes(q) ||
-                  (o.senderLastDigits || '').toLowerCase().includes(q) ||
-                  customVals.some(val => val.includes(q));
-                const matchFilter = orderFilter === 'all' || o.status === orderFilter;
-                return matchSearch && matchFilter;
-              });
-              const paginatedOrders = paginateItems(filteredOrders, ordersPage, 10);
-
-              return (
-                <>
                   <div className="space-y-3">
                     {paginatedOrders.map(order => (
                   <Card key={order.id} variant="glass" className="p-4 space-y-3">
@@ -2428,6 +2463,15 @@ export default function AdminPage() {
                           <option value="Refunded" className="bg-black text-white">Refunded 💳</option>
                           <option value="Cancelled" className="bg-black text-white">Cancelled ❌</option>
                         </select>
+                        <Button
+                          variant="glass"
+                          size="sm"
+                          icon={<FileDown className="w-3.5 h-3.5 text-rose-400" />}
+                          onClick={() => downloadOrderInvoicePdf(order, storeData.settings)}
+                          title="Download Order Invoice PDF"
+                        >
+                          PDF
+                        </Button>
                         <Button
                           variant="ghost"
                           size="sm"
@@ -2503,9 +2547,6 @@ export default function AdminPage() {
                     onPageChange={setOrdersPage}
                     itemLabel="orders"
                   />
-                </>
-              );
-            })()}
 
             {/* Order Note Modal */}
             <Modal isOpen={Boolean(editingOrderNote)} onClose={() => setEditingOrderNote(null)} title="Update Order Admin Note">
@@ -2531,7 +2572,8 @@ export default function AdminPage() {
               )}
             </Modal>
           </div>
-        )}
+          );
+        })()}
 
         {/* USERS & ROLES TAB */}
         {activeTab === 'users' && (

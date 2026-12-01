@@ -11,6 +11,7 @@ import { Pagination, paginateItems } from '@/components/ui/pagination';
 import { useSiteData } from '@/hooks/use-site-data';
 import { useLanguage } from '@/hooks/use-language';
 import { OrderItem } from '@/lib/types';
+import { downloadOrderInvoicePdf } from '@/lib/pdf';
 import { Package, Search, RefreshCw } from 'lucide-react';
 
 export default function OrdersPage() {
@@ -113,6 +114,7 @@ export default function OrdersPage() {
                   key={order.id}
                   order={order}
                   onViewInvoice={ord => setViewingOrder(ord)}
+                  onDownloadPdf={ord => downloadOrderInvoicePdf(ord, settings)}
                   onLeaveReview={ord => setReviewingOrder(ord)}
                 />
               ))}

@@ -2,8 +2,9 @@
 
 import React from 'react';
 import { OrderItem, SiteSettings } from '@/lib/types';
-import { X, CheckCircle2, Printer, Star } from 'lucide-react';
+import { X, CheckCircle2, Printer, Star, FileDown } from 'lucide-react';
 import { WhatsAppIcon, WHATSAPP_NUMBER_DISPLAY } from '@/components/common/WhatsAppFloat';
+import { downloadOrderInvoicePdf } from '@/lib/pdf';
 
 interface InvoiceModalProps {
   order: OrderItem | null;
@@ -97,21 +98,32 @@ export default function InvoiceModal({ order, settings, onClose, onOpenReview }:
         </div>
 
         {/* Action Buttons */}
-        <div className="grid grid-cols-2 gap-2 pt-2">
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-2">
           <button
+            type="button"
+            onClick={() => downloadOrderInvoicePdf(order, settings)}
+            className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition-colors cursor-pointer"
+          >
+            <FileDown className="w-3.5 h-3.5" />
+            <span>Download PDF</span>
+          </button>
+
+          <button
+            type="button"
             onClick={handlePrint}
-            className="flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white text-xs font-bold transition-colors"
+            className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-white/10 hover:bg-white/15 text-white text-xs font-bold transition-colors cursor-pointer"
           >
             <Printer className="w-3.5 h-3.5 text-gray-300" />
             <span>প্রিন্ট রসিদ</span>
           </button>
 
           <button
+            type="button"
             onClick={handleWhatsAppHelp}
-            className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-[#25D366] hover:bg-[#1ebe5d] text-white text-xs font-bold transition-colors cursor-pointer"
+            className="col-span-2 sm:col-span-1 flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-[#25D366] hover:bg-[#1ebe5d] text-white text-xs font-bold transition-colors cursor-pointer"
           >
             <WhatsAppIcon className="w-4 h-4 flex-shrink-0" />
-            <span>WhatsApp ({WHATSAPP_NUMBER_DISPLAY})</span>
+            <span>WhatsApp</span>
           </button>
         </div>
 

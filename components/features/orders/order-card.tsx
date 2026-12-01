@@ -6,15 +6,16 @@ import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { formatCurrency } from '@/lib/utils';
 import { useLanguage } from '@/hooks/use-language';
-import { Clock, CheckCircle2, XCircle, FileText, Star } from 'lucide-react';
+import { Clock, CheckCircle2, XCircle, FileText, Star, FileDown } from 'lucide-react';
 
 interface OrderCardProps {
   order: OrderItem;
   onViewInvoice: (order: OrderItem) => void;
+  onDownloadPdf?: (order: OrderItem) => void;
   onLeaveReview?: (order: OrderItem) => void;
 }
 
-export function OrderCard({ order, onViewInvoice, onLeaveReview }: OrderCardProps) {
+export function OrderCard({ order, onViewInvoice, onDownloadPdf, onLeaveReview }: OrderCardProps) {
   const { t } = useLanguage();
   const isCompleted = order.status === 'Completed' || order.status === 'Delivered';
 
@@ -98,6 +99,17 @@ export function OrderCard({ order, onViewInvoice, onLeaveReview }: OrderCardProp
             <span className="px-2 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-[10px] font-bold text-emerald-300">
               ✓ Reviewed
             </span>
+          )}
+          {onDownloadPdf && (
+            <Button
+              variant="glass"
+              size="sm"
+              onClick={() => onDownloadPdf(order)}
+              icon={<FileDown className="w-3.5 h-3.5 text-rose-400" />}
+              title="Download Invoice PDF"
+            >
+              PDF
+            </Button>
           )}
           <Button
             variant="glass"
