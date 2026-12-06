@@ -39,7 +39,7 @@ export default function Navbar({ settings, games = [] }: NavbarProps) {
   const userMenuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    document.documentElement.className = 'light-theme';
+    document.documentElement.className = 'dark-theme';
     try {
       localStorage.removeItem('sonic_theme');
     } catch {
@@ -105,7 +105,7 @@ export default function Navbar({ settings, games = [] }: NavbarProps) {
                   className={`flex items-center gap-1.5 px-2.5 xl:px-3 py-1.5 rounded-full text-[11px] xl:text-xs font-bold transition-all whitespace-nowrap flex-shrink-0 ${
                     isActive
                       ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/30 border border-blue-500/40'
-                      : 'text-slate-700 hover:text-blue-700 hover:bg-blue-50'
+                      : 'text-gray-300 [html.light-theme_&]:text-slate-700 hover:text-white [html.light-theme_&]:hover:text-blue-700 hover:bg-white/10 [html.light-theme_&]:hover:bg-blue-50'
                   }`}
                 >
                   <Icon className="w-3.5 h-3.5 flex-shrink-0" />
@@ -122,7 +122,7 @@ export default function Navbar({ settings, games = [] }: NavbarProps) {
               href={normalizeExternalUrl(settings?.whatsappUrl) || WHATSAPP_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center justify-center p-1.5 sm:p-2 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-700 transition-all cursor-pointer flex-shrink-0 hover:scale-105 active:scale-95 shadow-sm"
+              className="flex items-center justify-center p-1.5 sm:p-2 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-400 [html.light-theme_&]:text-emerald-700 transition-all cursor-pointer flex-shrink-0 hover:scale-105 active:scale-95 shadow-sm"
               title={`Talk on WhatsApp (${WHATSAPP_NUMBER_DISPLAY})`}
               aria-label={`Talk on WhatsApp ${WHATSAPP_NUMBER_DISPLAY}`}
             >
@@ -132,12 +132,12 @@ export default function Navbar({ settings, games = [] }: NavbarProps) {
             {/* Search Trigger */}
             <button
               onClick={() => setIsSearchModalOpen(true)}
-              className="flex items-center gap-1.5 px-2.5 xl:px-3.5 py-1.5 rounded-full bg-blue-50/90 hover:bg-blue-100 border border-blue-200 text-blue-700 transition-all cursor-pointer flex-shrink-0 shadow-sm"
+              className="flex items-center gap-1.5 px-2.5 xl:px-3.5 py-1.5 rounded-full bg-white/[0.08] [html.light-theme_&]:bg-blue-50/90 hover:bg-white/[0.16] [html.light-theme_&]:hover:bg-blue-100 border border-white/10 [html.light-theme_&]:border-blue-200 text-sky-400 [html.light-theme_&]:text-blue-700 transition-all cursor-pointer flex-shrink-0 shadow-sm"
               title="Search Games (⌘K / Ctrl+K)"
               aria-label="Open Search Modal"
             >
               <Search className="w-3.5 h-3.5 flex-shrink-0" />
-              <span className="hidden xl:inline text-[11px] font-semibold text-slate-600">
+              <span className="hidden xl:inline text-[11px] font-semibold text-gray-300 [html.light-theme_&]:text-slate-600">
                 {locale === 'bn' ? 'খুঁজুন...' : 'Search...'}
               </span>
             </button>
@@ -145,13 +145,13 @@ export default function Navbar({ settings, games = [] }: NavbarProps) {
             {/* Bilingual Switcher (EN | বাং) - Desktop & Tablet */}
             <button
               onClick={toggleLocale}
-              className="hidden sm:flex items-center gap-0.5 px-2 py-1 rounded-full bg-blue-50/80 hover:bg-blue-100 border border-blue-200 text-slate-800 text-[9px] sm:text-[11px] font-extrabold transition-all cursor-pointer shadow-sm flex-shrink-0"
+              className="hidden sm:flex items-center gap-0.5 px-2 py-1 rounded-full bg-white/[0.08] [html.light-theme_&]:bg-blue-50/80 hover:bg-white/[0.16] [html.light-theme_&]:hover:bg-blue-100 border border-white/10 [html.light-theme_&]:border-blue-200 text-white [html.light-theme_&]:text-slate-800 text-[9px] sm:text-[11px] font-extrabold transition-all cursor-pointer shadow-sm flex-shrink-0"
               title="Switch Language / ভাষা পরিবর্তন"
             >
-              <Globe className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-blue-600 flex-shrink-0" />
-              <span className={locale === 'en' ? 'text-blue-700 font-black' : 'text-slate-500'}>EN</span>
-              <span className="text-slate-400 text-[8px] sm:text-[10px]">|</span>
-              <span className={locale === 'bn' ? 'text-blue-700 font-black' : 'text-slate-500'}>বাং</span>
+              <Globe className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-sky-400 [html.light-theme_&]:text-blue-600 flex-shrink-0" />
+              <span className={locale === 'en' ? 'text-sky-400 [html.light-theme_&]:text-blue-700 font-black' : 'text-gray-400 [html.light-theme_&]:text-slate-500'}>EN</span>
+              <span className="text-gray-500 [html.light-theme_&]:text-slate-400 text-[8px] sm:text-[10px]">|</span>
+              <span className={locale === 'bn' ? 'text-sky-400 [html.light-theme_&]:text-blue-700 font-black' : 'text-gray-400 [html.light-theme_&]:text-slate-500'}>বাং</span>
             </button>
 
             {/* RBAC Authentication Button & Dropdown */}

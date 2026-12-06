@@ -85,7 +85,7 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: '#2563eb',
+  themeColor: '#020617',
 };
 
 export default function RootLayout({
@@ -137,7 +137,7 @@ export default function RootLayout({
   };
 
   return (
-    <html lang="en" className="light-theme" suppressHydrationWarning>
+    <html lang="en" className="dark-theme" suppressHydrationWarning>
       <head>
         <script
           type="application/ld+json"
