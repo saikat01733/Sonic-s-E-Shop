@@ -435,8 +435,15 @@ export default function AdminPage() {
       });
       const json = await res.json();
       if (json.success) {
+        if (json.data) {
+          setStoreData(json.data);
+        } else {
+          fetchStoreData();
+        }
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(new Event('sonic:site-data-updated'));
+        }
         showNotice('Site branding and settings updated successfully!');
-        fetchStoreData();
       } else {
         showNotice(json.error || 'Failed to update settings', 'error');
       }
@@ -1749,20 +1756,20 @@ export default function AdminPage() {
               </Button>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
               {(storeData.trustBadges || []).map((badge, idx) => {
                 const iconKey = (badge.icon || '').toLowerCase();
                 const emoji = iconKey.includes('shield') ? '🛡️' : iconKey.includes('zap') ? '⚡' : iconKey.includes('head') ? '🎧' : '👥';
                 return (
-                  <Card key={badge.id || idx} variant="glass" className="p-5 flex flex-col justify-between space-y-4 border-white/15">
+                  <Card key={badge.id || idx} variant="glass" className="p-3.5 flex flex-col justify-between space-y-2.5 border-white/15">
                     <div className="flex items-center justify-between">
-                      <span className="text-2xl font-black">{emoji}</span>
+                      <span className="text-lg font-black">{emoji}</span>
                       <span className="text-[10px] font-mono text-gray-400">#{badge.id}</span>
                     </div>
 
                     <div>
-                      <h4 className="text-sm font-black text-white [html.light-theme_&]:text-slate-900">{badge.title}</h4>
-                      <p className="text-xs text-gray-300 [html.light-theme_&]:text-slate-600 mt-1">{badge.sub || (badge as any).subtitle}</p>
+                      <h4 className="text-xs font-black text-white [html.light-theme_&]:text-slate-900 line-clamp-1">{badge.title}</h4>
+                      <p className="text-[11px] text-gray-300 [html.light-theme_&]:text-slate-600 mt-0.5 line-clamp-2">{badge.sub || (badge as any).subtitle}</p>
                     </div>
 
                     <div className="pt-2 border-t border-white/10 flex justify-end gap-1.5">

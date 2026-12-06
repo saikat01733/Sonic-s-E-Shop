@@ -1,9 +1,9 @@
 'use client';
 
-import React from 'react';
+import React, { useMemo } from 'react';
 import Link from 'next/link';
 import { GameItem } from '@/lib/types';
-import { Zap, ArrowRight } from 'lucide-react';
+import { Star } from 'lucide-react';
 import { useLanguage } from '@/hooks/use-language';
 
 interface GameCardProps {
@@ -11,69 +11,106 @@ interface GameCardProps {
 }
 
 export function GameCard({ game }: GameCardProps) {
-  const { locale, t } = useLanguage();
+  const { locale } = useLanguage();
 
   const imageUrl = game.poster || (game as any).image || '/assets/efootball.jpg';
-  const categoryTag = game.category_name || (game as any).publisher || game.category || 'Gaming Top-Up';
   const gameTitle = locale === 'bn' && game.name_bn ? game.name_bn : game.name;
+
+  const { priceLabel, maxDiscountPct, allOutOfStock } = useMemo(() => {
+    const pkgs = game.packages || [];
+    const outOfStock = pkgs.length > 0 && pkgs.every(p => p.stock === false);
+
+    const numericPrices = pkgs
+      .map(p => (typeof p.price === 'number' && p.price > 0 ? p.price : null))
+      .filter((p): p is number => p !== null);
+
+    let label = game.delivery_time || 'Top-Up Now';
+    if (numericPrices.length > 0) {
+      const min = Math.min(...numericPrices);
+      const max = Math.max(...numericPrices);
+      label =
+        min === max
+          ? `৳${min.toLocaleString('en-US')}`
+          : `৳${min.toLocaleString('en-US')} - ৳${max.toLocaleString('en-US')}`;
+    }
+
+    let bestPct = 0;
+    for (const p of pkgs) {
+      if (p.originalPrice && p.price && p.originalPrice > p.price) {
+        const pct = Math.round(((p.originalPrice - p.price) / p.originalPrice) * 100);
+        if (pct > bestPct) bestPct = pct;
+      }
+    }
+
+    return { priceLabel: label, maxDiscountPct: bestPct, allOutOfStock: outOfStock };
+  }, [game.packages, game.delivery_time]);
 
   return (
     <Link
       href={`/games/${game.slug}`}
-      className="group relative block w-full overflow-hidden rounded-3xl border border-white/15 [html.light-theme_&]:border-slate-300/80 bg-[#07090e] shadow-xl hover:border-rose-500/60 hover:shadow-2xl hover:shadow-rose-950/40 transition-all duration-500 cursor-pointer"
+      className="group block w-full overflow-hidden rounded-2xl border border-slate-200/90 [html.dark-theme_&]:border-white/15 bg-white [html.dark-theme_&]:bg-[#0c162b] shadow-sm hover:shadow-xl hover:shadow-blue-600/15 hover:border-blue-500/70 transition-all duration-300 cursor-pointer flex flex-col justify-between"
     >
-      {/* Full-bleed Artwork Container */}
-      <div className="relative aspect-[16/11] sm:aspect-[4/3] w-full overflow-hidden">
-        {/* Background Full Image */}
+      {/* Top Square/Landscape Artwork Container */}
+      <div className="relative aspect-square sm:aspect-[4/3] w-full overflow-hidden bg-slate-100 [html.dark-theme_&]:bg-slate-900">
         <img
           src={imageUrl}
           alt={game.name}
-          className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
+          className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
           onError={(e: any) => (e.target.src = '/banner.webp')}
         />
 
-        {/* Ambient Glass Darkening Overlay */}
-        <div className="absolute inset-0 bg-gradient-to-t from-[#06080d] via-[#06080d]/40 to-transparent transition-opacity duration-500 group-hover:from-[#06080d]/95 group-hover:via-[#06080d]/60" />
+        {/* Top-Left Compact Badges (Blue Discount/Speed + Badge Tag) */}
+        <div className="absolute top-2 left-2 flex flex-col items-start gap-1 pointer-events-none z-10">
+          {maxDiscountPct > 0 ? (
+            <span className="px-2 py-0.5 rounded-full text-[10px] font-black text-white bg-blue-600 shadow-md">
+              -{maxDiscountPct}%
+            </span>
+          ) : game.delivery_time ? (
+            <span className="px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-black text-white bg-blue-600 shadow-md">
+              {game.delivery_time}
+            </span>
+          ) : null}
 
-        {/* Top Badges (Hot Deal & Delivery Time) */}
-        <div className="absolute top-3 left-3 right-3 flex items-center justify-between pointer-events-none z-10">
           {game.badge && (
             <span
-              className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase text-white shadow-md backdrop-blur-md"
+              className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase text-white shadow-md"
               style={{
-                backgroundColor: game.badge_color ? `${game.badge_color}99` : 'rgba(225, 29, 72, 0.85)',
-                border: `1px solid ${game.badge_color || '#e11d48'}`,
+                backgroundColor: game.badge_color || '#dc2626',
               }}
             >
               {game.badge}
             </span>
           )}
+        </div>
+      </div>
 
-          {game.delivery_time && (
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black text-cyan-300 bg-black/60 border border-cyan-500/30 backdrop-blur-md shadow-md">
-              <Zap className="w-3 h-3 text-cyan-400 animate-pulse" />
-              <span>{game.delivery_time}</span>
-            </span>
-          )}
+      {/* Bottom Clean Centered Product Info */}
+      <div className="p-2.5 sm:p-3.5 text-center space-y-1 flex-1 flex flex-col justify-center bg-white [html.dark-theme_&]:bg-[#0c162b]">
+        <h3 className="text-xs sm:text-sm font-extrabold text-slate-900 [html.dark-theme_&]:text-white group-hover:text-blue-600 [html.dark-theme_&]:group-hover:text-sky-400 transition-colors line-clamp-1">
+          {gameTitle}
+        </h3>
+
+        {allOutOfStock && (
+          <div className="text-[10px] font-bold text-red-500">Out of stock</div>
+        )}
+
+        {/* Star Rating Row */}
+        <div className="flex items-center justify-center gap-0.5 pt-0.5">
+          {[1, 2, 3, 4, 5].map(star => (
+            <Star
+              key={star}
+              className={`w-2.5 h-2.5 sm:w-3 sm:h-3 ${
+                allOutOfStock
+                  ? 'text-slate-300 [html.dark-theme_&]:text-slate-600'
+                  : 'fill-amber-400 text-amber-400'
+              }`}
+            />
+          ))}
         </div>
 
-        {/* Hover / Bottom Details Container (Shows Category, Name, and Top-Up Button) */}
-        <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5 flex flex-col justify-end z-10 transition-all duration-300">
-          {/* 1. Category Tag (e.g. eFootball / PUBG Mobile / Roblox) */}
-          <span className="text-[11px] font-extrabold uppercase tracking-widest text-rose-400 [html.light-theme_&]:text-rose-500 drop-shadow-md mb-0.5 transition-transform duration-300">
-            {categoryTag}
-          </span>
-
-          {/* 2. Game Title (e.g. eFootball™ Coins) */}
-          <h3 className="text-base sm:text-lg font-black text-white [html.light-theme_&]:text-white group-hover:text-rose-300 transition-colors drop-shadow-lg leading-snug line-clamp-1 mb-3">
-            {gameTitle}
-          </h3>
-
-          {/* 3. Top-Up Button */}
-          <div className="w-full py-2.5 px-4 rounded-2xl bg-rose-600 hover:bg-rose-500 group-hover:bg-rose-600 text-white font-black text-xs flex items-center justify-center gap-1.5 shadow-lg shadow-rose-950/60 border border-rose-500/50 group-hover:border-rose-400/80 group-hover:shadow-rose-600/30 transition-all duration-300">
-            <span>{t('topUpBtn') || 'Top-Up'}</span>
-            <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-          </div>
+        {/* Blue Price Range */}
+        <div className="text-[11px] sm:text-sm font-black text-blue-600 [html.dark-theme_&]:text-sky-400 pt-0.5">
+          {priceLabel}
         </div>
       </div>
     </Link>

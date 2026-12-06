@@ -31,7 +31,7 @@ export function useSiteData(initialData?: {
     try {
       if (!initialData) setLoading(true);
       setError(null);
-      const res = await fetch('/api/site-data');
+      const res = await fetch('/api/site-data', { cache: 'no-store' });
       const json = await res.json();
       if (json.success) {
         setSettings(json.data.settings || DEFAULT_SETTINGS);
@@ -50,6 +50,9 @@ export function useSiteData(initialData?: {
 
   useEffect(() => {
     fetchSiteData();
+    const onUpdated = () => fetchSiteData();
+    window.addEventListener('sonic:site-data-updated', onUpdated);
+    return () => window.removeEventListener('sonic:site-data-updated', onUpdated);
   }, [fetchSiteData]);
 
   return {

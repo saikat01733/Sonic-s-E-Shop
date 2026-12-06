@@ -78,18 +78,18 @@ export default function SearchModal({ isOpen, onClose, games }: SearchModalProps
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: -20 }}
             transition={{ type: 'spring', damping: 28, stiffness: 320 }}
-            className="relative w-full max-w-xl rounded-3xl bg-[#071322]/95 [html.light-theme_&]:bg-white/95 border border-white/15 [html.light-theme_&]:border-black/10 shadow-[0_25px_70px_rgba(0,0,0,0.85)] backdrop-blur-3xl overflow-hidden z-10"
+            className="relative w-full max-w-2xl rounded-3xl bg-[#071322]/95 [html.light-theme_&]:bg-white border border-white/15 [html.light-theme_&]:border-blue-200 shadow-[0_25px_70px_rgba(0,0,0,0.85)] [html.light-theme_&]:shadow-2xl backdrop-blur-3xl overflow-hidden z-10"
           >
             {/* Top Search Bar */}
-            <div className="relative flex items-center px-4 py-3.5 border-b border-white/10 [html.light-theme_&]:border-black/10">
-              <Search className="w-5 h-5 text-rose-400 mr-3 flex-shrink-0" />
+            <div className="relative flex items-center px-5 py-4 border-b border-white/10 [html.light-theme_&]:border-blue-100">
+              <Search className="w-5 h-5 text-blue-500 mr-3 flex-shrink-0" />
               <input
                 ref={inputRef}
                 type="text"
                 value={query}
                 onChange={e => setQuery(e.target.value)}
                 placeholder={t('searchPlaceholder')}
-                className="w-full bg-transparent text-sm sm:text-base text-white [html.light-theme_&]:text-slate-900 placeholder-gray-400 [html.light-theme_&]:placeholder-slate-400 focus:outline-none"
+                className="w-full bg-transparent text-base sm:text-lg text-white [html.light-theme_&]:text-slate-900 placeholder-gray-400 [html.light-theme_&]:placeholder-slate-400 focus:outline-none"
               />
               {query ? (
                 <button

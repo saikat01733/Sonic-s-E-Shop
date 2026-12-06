@@ -2,7 +2,6 @@
 
 import React from 'react';
 import Navbar from '@/components/common/Navbar';
-import Footer from '@/components/common/Footer';
 import FloatingToast from '@/components/common/FloatingToast';
 import { CouponTicket } from '@/components/features/coupons/coupon-ticket';
 import { Card } from '@/components/ui/card';
@@ -63,8 +62,6 @@ export default function CouponsClient({ initialData }: CouponsClientProps) {
           </div>
         )}
       </main>
-
-      <Footer settings={settings} />
 
       <FloatingToast
         toast={toast}

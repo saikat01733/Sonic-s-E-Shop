@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import Navbar from '@/components/common/Navbar';
 import Footer from '@/components/common/Footer';
@@ -21,7 +21,8 @@ import {
   Users,
   ArrowRight,
   Tag,
-  Trophy,
+  Search,
+  X,
 } from 'lucide-react';
 
 interface HomeClientProps {
@@ -37,37 +38,50 @@ interface HomeClientProps {
 export default function HomeClient({ initialData }: HomeClientProps) {
   const { settings, trustBadges, games, coupons } = useSiteData(initialData);
   const { toast, showToast, dismissToast } = useToast();
-  const { t } = useLanguage();
+  const { locale, t } = useLanguage();
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const filteredGames = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return games;
+    return games.filter(
+      g =>
+        g.name.toLowerCase().includes(q) ||
+        (g.name_bn && g.name_bn.toLowerCase().includes(q)) ||
+        (g.category_name && g.category_name.toLowerCase().includes(q)) ||
+        g.slug.toLowerCase().includes(q)
+    );
+  }, [games, searchQuery]);
 
   const getTrustIcon = (iconName: string) => {
     switch ((iconName || '').toLowerCase()) {
       case 'shield':
-        return <ShieldCheck className="w-5 h-5 text-emerald-400" />;
+        return <ShieldCheck className="w-4 h-4 text-blue-600 [html.dark-theme_&]:text-sky-400" />;
       case 'zap':
-        return <Zap className="w-5 h-5 text-rose-400" />;
+        return <Zap className="w-4 h-4 text-blue-600 [html.dark-theme_&]:text-sky-400" />;
       case 'headset':
-        return <Headphones className="w-5 h-5 text-cyan-400" />;
+        return <Headphones className="w-4 h-4 text-blue-600 [html.dark-theme_&]:text-sky-400" />;
       case 'users':
-        return <Users className="w-5 h-5 text-purple-400" />;
+        return <Users className="w-4 h-4 text-blue-600 [html.dark-theme_&]:text-sky-400" />;
       default:
-        return <ShieldCheck className="w-5 h-5 text-emerald-400" />;
+        return <ShieldCheck className="w-4 h-4 text-blue-600 [html.dark-theme_&]:text-sky-400" />;
     }
   };
 
   return (
     <div className="min-h-screen flex flex-col justify-between w-full max-w-full">
-      {/* Floating Apple Liquid Glass Pill Navbar */}
+      {/* Floating Pill Navbar */}
       <Navbar settings={settings} games={games} />
 
-      <main className="flex-1 w-full space-y-10 pb-12 max-w-full">
-        {/* 1. HIGH-CONTRAST LIVE NOTICE TICKER */}
+      <main className="flex-1 w-full space-y-8 sm:space-y-10 pb-12 max-w-full">
+        {/* 1. LIVE NOTICE TICKER */}
         <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-3.5 sm:pt-4">
           <div className="live-notice-capsule rounded-full overflow-hidden py-1.5 px-3 sm:px-4 flex items-center justify-between gap-3 text-xs">
-            <div className="flex items-center gap-1.5 font-extrabold text-[11px] sm:text-xs bg-rose-600/20 border border-rose-500/40 text-rose-400 [html.light-theme_&]:text-rose-600 px-2.5 py-0.5 rounded-full flex-shrink-0 uppercase shadow-sm">
-              <Zap className="w-3.5 h-3.5 text-rose-400 [html.light-theme_&]:text-rose-600 animate-pulse" />
+            <div className="flex items-center gap-1.5 font-extrabold text-[11px] sm:text-xs bg-blue-600/15 border border-blue-500/35 text-blue-700 [html.dark-theme_&]:text-sky-300 px-2.5 py-0.5 rounded-full flex-shrink-0 uppercase shadow-sm">
+              <Zap className="w-3.5 h-3.5 text-blue-600 [html.dark-theme_&]:text-sky-400 animate-pulse" />
               <span>{t('liveNotice')}:</span>
             </div>
-            <div className="overflow-hidden relative w-full text-xs font-bold text-white [html.light-theme_&]:text-slate-900 tracking-wide min-w-0 flex-1">
+            <div className="overflow-hidden relative w-full text-xs font-bold text-slate-900 [html.dark-theme_&]:text-white tracking-wide min-w-0 flex-1">
               <div className="animate-marquee">
                 <span className="mr-12">{settings.tickerText}</span>
                 <span className="mr-12">{settings.tickerText}</span>
@@ -76,63 +90,98 @@ export default function HomeClient({ initialData }: HomeClientProps) {
           </div>
         </div>
 
-        {/* 2. INTERACTIVE HERO SLIDER */}
+        {/* 2. INTERACTIVE HERO SLIDER (Connected to CMS heroBanner + slides) */}
         <section className="max-w-6xl mx-auto px-4 sm:px-6">
-          <HeroSlider slides={settings?.slides} />
+          <HeroSlider
+            slides={settings?.slides}
+            heroBanner={settings?.heroBanner}
+            heroTitle={settings?.heroTitle}
+            heroSubtitle={settings?.heroSubtitle}
+          />
         </section>
 
-        {/* 3. TRENDING GAMES SHOWCASE */}
-        <section className="max-w-6xl mx-auto px-4 sm:px-6 space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-white/10 [html.light-theme_&]:border-black/10 pb-4">
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="p-1 rounded-lg bg-rose-500/20 text-rose-400 [html.light-theme_&]:text-rose-600">
-                  <Trophy className="w-4 h-4" />
-                </span>
-                <h2 className="text-xl sm:text-2xl font-black text-white [html.light-theme_&]:text-slate-900 tracking-wide">
-                  {t('trendingGames')}
-                </h2>
-              </div>
-              <p className="text-xs text-gray-300 [html.light-theme_&]:text-slate-600 mt-0.5">
-                Instant delivery with 100% account guarantee via bKash & Nagad
+        {/* 3. LARGE PROMINENT SEARCH BAR */}
+        <section className="max-w-4xl mx-auto px-4 sm:px-6">
+          <div className="relative group">
+            <Search className="w-5 h-5 text-blue-600 [html.dark-theme_&]:text-sky-400 absolute left-4 sm:left-5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={e => setSearchQuery(e.target.value)}
+              placeholder={
+                locale === 'bn'
+                  ? 'আপনার পছন্দের গেম খুঁজুন (যেমন: eFootball, PUBG UC, Roblox)...'
+                  : 'Search games, UC, coins, Robux (e.g. eFootball, PUBG, Roblox)...'
+              }
+              className="w-full py-3.5 sm:py-4 pl-12 sm:pl-14 pr-11 rounded-2xl bg-white [html.dark-theme_&]:bg-white/[0.07] border-2 border-blue-200 [html.dark-theme_&]:border-white/15 focus:border-blue-600 [html.dark-theme_&]:focus:border-sky-400 text-sm sm:text-base font-medium text-slate-900 [html.dark-theme_&]:text-white placeholder:text-slate-400 shadow-lg shadow-blue-600/10 focus:outline-none transition-all"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                className="absolute right-3.5 top-1/2 -translate-y-1/2 p-1.5 rounded-full bg-slate-100 [html.dark-theme_&]:bg-white/10 text-slate-600 [html.dark-theme_&]:text-gray-300 hover:bg-blue-100 cursor-pointer"
+                aria-label="Clear search"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
+          </div>
+        </section>
+
+        {/* 4. GAMES RECHARGE CATALOG (2-col mobile, White & Blue clean cards) */}
+        <section className="max-w-6xl mx-auto px-4 sm:px-6 space-y-5">
+          <div className="flex flex-col items-center text-center space-y-2 pb-2">
+            <h2 className="text-xl sm:text-2xl font-black uppercase tracking-wider text-slate-900 [html.dark-theme_&]:text-white">
+              {locale === 'bn' ? 'গেমস টপ-আপ ক্যাটালগ' : 'GAMES RECHARGE'}
+            </h2>
+            <div className="w-24 h-1 rounded-full bg-blue-600" />
+            <div className="flex items-center justify-center gap-3 pt-1">
+              <p className="text-xs text-slate-600 [html.dark-theme_&]:text-gray-300">
+                Instant delivery with 100% account guarantee via bKash &amp; Nagad
               </p>
+              <Link
+                href="/games"
+                className="text-xs font-extrabold text-blue-600 hover:text-blue-700 [html.dark-theme_&]:text-sky-400 flex items-center gap-1 group transition-colors flex-shrink-0"
+              >
+                <span>All ({games.length})</span>
+                <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+              </Link>
             </div>
-            <Link
-              href="/games"
-              className="text-xs font-extrabold text-rose-400 hover:text-rose-300 [html.light-theme_&]:text-rose-600 flex items-center gap-1 group transition-colors"
-            >
-              <span>{t('navGames')} ({games.length})</span>
-              <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-            </Link>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {games.map(game => (
-              <GameCard key={game.id} game={game} />
-            ))}
-          </div>
+          {filteredGames.length === 0 ? (
+            <Card variant="glass" className="p-8 text-center text-sm text-slate-500">
+              No games matched &ldquo;{searchQuery}&rdquo;.
+            </Card>
+          ) : (
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
+              {filteredGames.map(game => (
+                <GameCard key={game.id} game={game} />
+              ))}
+            </div>
+          )}
         </section>
 
-        {/* 4. PERFORATED LIQUID GLASS VOUCHERS */}
+        {/* 5. PERFORATED LIQUID GLASS VOUCHERS */}
         {coupons.length > 0 && (
-          <section className="max-w-6xl mx-auto px-4 sm:px-6 space-y-6">
-            <div className="flex items-center justify-between border-b border-white/10 [html.light-theme_&]:border-black/10 pb-4">
+          <section className="max-w-6xl mx-auto px-4 sm:px-6 space-y-5">
+            <div className="flex items-center justify-between border-b border-blue-100 [html.dark-theme_&]:border-white/10 pb-3">
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="p-1 rounded-lg bg-rose-500/20 text-rose-400 [html.light-theme_&]:text-rose-600">
+                  <span className="p-1.5 rounded-lg bg-blue-600/15 text-blue-600 [html.dark-theme_&]:text-sky-400">
                     <Tag className="w-4 h-4" />
                   </span>
-                  <h2 className="text-xl sm:text-2xl font-black text-white [html.light-theme_&]:text-slate-900 tracking-wide">
+                  <h2 className="text-lg sm:text-xl font-black text-slate-900 [html.dark-theme_&]:text-white tracking-wide">
                     {t('couponTitle')}
                   </h2>
                 </div>
-                <p className="text-xs text-gray-300 [html.light-theme_&]:text-slate-600 mt-0.5">
+                <p className="text-xs text-slate-600 [html.dark-theme_&]:text-gray-300 mt-0.5">
                   {t('couponSubtitle')}
                 </p>
               </div>
               <Link
                 href="/coupons"
-                className="text-xs font-extrabold text-rose-400 hover:text-rose-300 [html.light-theme_&]:text-rose-600 flex items-center gap-1 group transition-colors"
+                className="text-xs font-extrabold text-blue-600 hover:text-blue-700 [html.dark-theme_&]:text-sky-400 flex items-center gap-1 group transition-colors"
               >
                 <span>{t('viewOffers')}</span>
                 <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
@@ -151,63 +200,64 @@ export default function HomeClient({ initialData }: HomeClientProps) {
           </section>
         )}
 
-        {/* 5. APPLE-STYLE BENTO GRID: WHY CHOOSE US */}
-        <section className="max-w-6xl mx-auto px-4 sm:px-6 space-y-6">
-          <div className="border-b border-white/10 [html.light-theme_&]:border-black/10 pb-4">
-            <h2 className="text-xl sm:text-2xl font-black text-white [html.light-theme_&]:text-slate-900 tracking-wide">
+        {/* 6. CUSTOMER REVIEWS SLIDER (Placed BEFORE Trust Badges & Perks) */}
+        <ReviewsSliderSection initialReviews={initialData?.reviews} />
+
+        {/* 7. COMPACT TRUST BADGES & PERKS (4 small compact cards) */}
+        <section className="max-w-6xl mx-auto px-4 sm:px-6 space-y-4">
+          <div className="border-b border-blue-100 [html.dark-theme_&]:border-white/10 pb-3">
+            <h2 className="text-lg sm:text-xl font-black text-slate-900 [html.dark-theme_&]:text-white tracking-wide">
               {t('whyChooseUs')}
             </h2>
-            <p className="text-xs text-gray-300 [html.light-theme_&]:text-slate-600 mt-0.5">
-              Built on transparency, speed, and dedicated gamer security
-            </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5">
             {trustBadges.map((badge, idx) => (
               <Card
                 key={badge.id || idx}
                 variant="glass"
                 hoverable
-                className="p-5 flex flex-col justify-between space-y-3 border-white/20 [html.light-theme_&]:border-black/10"
+                className="p-3 sm:p-3.5 flex flex-col justify-start gap-2 border-blue-100 [html.dark-theme_&]:border-white/15"
               >
-                <div className="w-10 h-10 rounded-2xl bg-white/[0.08] [html.light-theme_&]:bg-black/[0.05] border border-white/20 [html.light-theme_&]:border-black/10 flex items-center justify-center shadow-lg shadow-black/40">
+                <div className="w-8 h-8 rounded-xl bg-blue-50 [html.dark-theme_&]:bg-white/[0.08] border border-blue-200/80 [html.dark-theme_&]:border-white/15 flex items-center justify-center flex-shrink-0">
                   {getTrustIcon(badge.icon)}
                 </div>
                 <div>
-                  <h3 className="text-sm font-black text-white [html.light-theme_&]:text-slate-900">{badge.title}</h3>
-                  <p className="text-xs text-gray-300 [html.light-theme_&]:text-slate-600 mt-1 leading-relaxed">{badge.sub}</p>
+                  <h3 className="text-xs font-extrabold text-slate-900 [html.dark-theme_&]:text-white leading-snug line-clamp-1">
+                    {badge.title}
+                  </h3>
+                  <p className="text-[11px] text-slate-600 [html.dark-theme_&]:text-gray-300 mt-0.5 leading-snug line-clamp-2">
+                    {badge.sub}
+                  </p>
                 </div>
               </Card>
             ))}
           </div>
         </section>
 
-        {/* 6. CONTINUOUSLY MOVING CUSTOMER REVIEWS SLIDER */}
-        <ReviewsSliderSection initialReviews={initialData?.reviews} />
-
-        {/* 7. BILINGUAL SEO & POPULAR SEARCH TERMS (BANGLADESH) */}
-        <section className="max-w-6xl mx-auto px-4 sm:px-6 pt-4 border-t border-white/10 [html.light-theme_&]:border-black/10">
-          <div className="p-4 rounded-2xl liquid-glass bg-white/[0.03] text-[11px] text-gray-400 space-y-2">
-            <h3 className="font-bold text-white text-xs">
-              Bangladesh Gamer Top-Up Services & Verified Payment Channels
+        {/* 8. BILINGUAL SEO & POPULAR SEARCH TERMS (BANGLADESH) */}
+        <section className="max-w-6xl mx-auto px-4 sm:px-6 pt-2">
+          <div className="p-4 rounded-2xl liquid-glass text-[11px] text-slate-600 [html.dark-theme_&]:text-gray-300 space-y-2">
+            <h3 className="font-bold text-slate-900 [html.dark-theme_&]:text-white text-xs">
+              Bangladesh Gamer Top-Up Services &amp; Verified Payment Channels
             </h3>
             <p className="leading-relaxed">
               Sonic&apos;s E-Shop is Bangladesh&apos;s trusted platform for automated in-game credits top-up. We provide instant delivery for eFootball 2026 Coins (Konami ID), PUBG Mobile Unknown Cash (Player UID Top-Up), and Roblox Robux with 100% account guarantee via bKash Personal &amp; Nagad Personal send-money.
             </p>
             <div className="flex flex-wrap gap-1.5 pt-1 text-[10px]">
-              <span className="bg-white/5 px-2 py-0.5 rounded-md">eFootball Coins bd</span>
-              <span className="bg-white/5 px-2 py-0.5 rounded-md">PUBG Mobile UC bKash</span>
-              <span className="bg-white/5 px-2 py-0.5 rounded-md">Roblox Robux Bangladesh</span>
-              <span className="bg-white/5 px-2 py-0.5 rounded-md">bKash Game Recharge</span>
-              <span className="bg-white/5 px-2 py-0.5 rounded-md">Nagad Gaming Store</span>
-              <span className="bg-white/5 px-2 py-0.5 rounded-md">ইফুটবল কয়েন বাংলাদেশ</span>
-              <span className="bg-white/5 px-2 py-0.5 rounded-md">পাবজি ইউসি টপ আপ</span>
+              <span className="bg-blue-50 [html.dark-theme_&]:bg-white/5 text-blue-700 [html.dark-theme_&]:text-gray-300 px-2 py-0.5 rounded-md font-semibold">eFootball Coins bd</span>
+              <span className="bg-blue-50 [html.dark-theme_&]:bg-white/5 text-blue-700 [html.dark-theme_&]:text-gray-300 px-2 py-0.5 rounded-md font-semibold">PUBG Mobile UC bKash</span>
+              <span className="bg-blue-50 [html.dark-theme_&]:bg-white/5 text-blue-700 [html.dark-theme_&]:text-gray-300 px-2 py-0.5 rounded-md font-semibold">Roblox Robux Bangladesh</span>
+              <span className="bg-blue-50 [html.dark-theme_&]:bg-white/5 text-blue-700 [html.dark-theme_&]:text-gray-300 px-2 py-0.5 rounded-md font-semibold">bKash Game Recharge</span>
+              <span className="bg-blue-50 [html.dark-theme_&]:bg-white/5 text-blue-700 [html.dark-theme_&]:text-gray-300 px-2 py-0.5 rounded-md font-semibold">Nagad Gaming Store</span>
+              <span className="bg-blue-50 [html.dark-theme_&]:bg-white/5 text-blue-700 [html.dark-theme_&]:text-gray-300 px-2 py-0.5 rounded-md font-semibold">ইফুটবল কয়েন বাংলাদেশ</span>
+              <span className="bg-blue-50 [html.dark-theme_&]:bg-white/5 text-blue-700 [html.dark-theme_&]:text-gray-300 px-2 py-0.5 rounded-md font-semibold">পাবজি ইউসি টপ আপ</span>
             </div>
           </div>
         </section>
       </main>
 
-      {/* Modern Liquid Glass Footer */}
+      {/* Footer shown ONLY on Home Page */}
       <Footer settings={settings} />
 
       {/* Dynamic Toast Notification */}

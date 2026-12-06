@@ -4,7 +4,6 @@ import React, { useState, useRef, useMemo, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter, usePathname } from 'next/navigation';
 import Navbar from '@/components/common/Navbar';
-import Footer from '@/components/common/Footer';
 import InvoiceModal from '@/components/common/InvoiceModal';
 import ReviewModal from '@/components/common/ReviewModal';
 import FloatingToast from '@/components/common/FloatingToast';
@@ -387,8 +386,6 @@ export default function GameDetailClient({
           </div>
         </div>
       </main>
-
-      <Footer settings={settings} />
 
       {/* Digital Receipt Modal */}
       {viewingOrder && settings && (

@@ -3,51 +3,99 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, Gamepad2, Tag, Package } from 'lucide-react';
-import { useLanguage } from '@/hooks/use-language';
+import { Home, Gamepad2, Tag, Search, Package } from 'lucide-react';
+import { useAuth } from '@/hooks/use-auth';
 
 export default function BottomDock() {
   const pathname = usePathname();
-  const { t } = useLanguage();
+  const { user, isAuthenticated } = useAuth();
 
   if (pathname?.startsWith('/admin')) {
     return null;
   }
 
-  const navItems = [
-    { href: '/', label: t('navHome'), icon: Home },
-    { href: '/games', label: t('navGames'), icon: Gamepad2 },
-    { href: '/coupons', label: t('navCoupons'), icon: Tag },
-    { href: '/orders', label: t('navOrders'), icon: Package },
-  ];
-
   return (
-    <nav className="fixed bottom-2.5 inset-x-0 mx-auto z-40 max-w-lg px-1 sm:px-3 pointer-events-none md:hidden">
-      <div className="liquid-glass-dock pointer-events-auto py-1 sm:py-1.5 px-1 sm:px-4 flex items-center justify-around gap-0 sm:gap-1 shadow-2xl border-white/10 [html.light-theme_&]:border-black/10">
-        {navItems.map((item) => {
-          const isActive = pathname === item.href;
-          const Icon = item.icon;
+    <nav
+      aria-label="Mobile Navigation Dock"
+      className="fixed bottom-3 inset-x-0 z-40 flex justify-center px-3 pointer-events-none md:hidden"
+    >
+      <div className="pointer-events-auto liquid-glass-dock px-3 py-1.5 flex items-center justify-center gap-2 sm:gap-3 rounded-full shadow-2xl">
+        {/* 1. Home */}
+        <Link
+          href="/"
+          aria-label="Home"
+          className={`w-10 h-10 rounded-full flex items-center justify-center transition-all duration-200 ${
+            pathname === '/'
+              ? 'bg-white text-slate-900 shadow-md scale-105'
+              : 'text-gray-300 hover:text-white hover:bg-white/10 active:scale-95'
+          }`}
+        >
+          <Home className="w-5 h-5" />
+          <span className="sr-only">Home</span>
+        </Link>
 
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={`flex flex-col items-center justify-center py-0.5 sm:py-1 px-1 sm:px-3 rounded-full transition-all duration-300 relative group cursor-pointer ${
-                isActive
-                  ? 'bg-rose-600 text-white shadow-lg shadow-rose-950/40 scale-105 border border-rose-500/40'
-                  : 'text-gray-300 [html.light-theme_&]:text-slate-700 hover:text-white [html.light-theme_&]:hover:text-slate-950 hover:bg-white/10 [html.light-theme_&]:hover:bg-black/5 active:scale-95'
-              }`}
-            >
-              <Icon className={`w-3.5 h-3.5 sm:w-4 sm:h-4 transition-transform duration-300 ${isActive ? 'scale-110' : 'group-hover:scale-110'}`} />
-              <span className="text-[7.5px] sm:text-[10px] font-bold tracking-tight mt-0.5 truncate max-w-[42px] sm:max-w-none">
-                {item.label}
-              </span>
-              {isActive && (
-                <span className="absolute -bottom-0.5 w-1.5 h-1.5 rounded-full bg-rose-400 shadow-sm shadow-rose-400" />
-              )}
-            </Link>
-          );
-        })}
+        {/* 2. All Games */}
+        <Link
+          href="/games"
+          aria-label="Games"
+          className={`w-10 h-10 rounded-full flex items-center justify-center transition-all duration-200 ${
+            pathname?.startsWith('/games')
+              ? 'bg-white text-slate-900 shadow-md scale-105'
+              : 'text-gray-300 hover:text-white hover:bg-white/10 active:scale-95'
+          }`}
+        >
+          <Gamepad2 className="w-5 h-5" />
+          <span className="sr-only">Games</span>
+        </Link>
+
+        {/* 3. Offers & Coupons */}
+        <Link
+          href="/coupons"
+          aria-label="Offers & Coupons"
+          className={`relative w-10 h-10 rounded-full flex items-center justify-center transition-all duration-200 ${
+            pathname?.startsWith('/coupons')
+              ? 'bg-white text-slate-900 shadow-md scale-105'
+              : 'text-gray-300 hover:text-white hover:bg-white/10 active:scale-95'
+          }`}
+        >
+          <Tag className="w-5 h-5" />
+          <span className="absolute top-2 right-2 w-1.5 h-1.5 rounded-full bg-rose-500" />
+          <span className="sr-only">Offers &amp; Coupons</span>
+        </Link>
+
+        {/* 4. Search Trigger */}
+        <button
+          type="button"
+          onClick={() => window.dispatchEvent(new Event('sonic:open-search'))}
+          aria-label="Search Games"
+          className="w-10 h-10 rounded-full flex items-center justify-center text-gray-300 hover:text-white hover:bg-white/10 active:scale-95 transition-all duration-200 cursor-pointer"
+        >
+          <Search className="w-5 h-5" />
+          <span className="sr-only">Search</span>
+        </button>
+
+        {/* 5. Orders / User Avatar */}
+        <Link
+          href="/orders"
+          aria-label="My Orders"
+          className={`relative w-10 h-10 rounded-full flex items-center justify-center transition-all duration-200 ${
+            pathname?.startsWith('/orders') || pathname?.startsWith('/account')
+              ? 'ring-2 ring-white bg-blue-600 text-white shadow-md scale-105'
+              : 'text-gray-300 hover:text-white hover:bg-white/10 active:scale-95'
+          }`}
+        >
+          {isAuthenticated && user?.avatar ? (
+            <img
+              src={user.avatar}
+              alt={user.name || 'Account'}
+              className="w-7 h-7 rounded-full object-cover border border-white/30"
+            />
+          ) : (
+            <Package className="w-5 h-5" />
+          )}
+          <span className="absolute bottom-1.5 right-1.5 w-2 h-2 rounded-full bg-emerald-400 border border-[#0f172a]" />
+          <span className="sr-only">Orders</span>
+        </Link>
       </div>
     </nav>
   );

@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
 import Navbar from '@/components/common/Navbar';
-import Footer from '@/components/common/Footer';
 import ReviewModal from '@/components/common/ReviewModal';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -266,8 +265,6 @@ export default function ReviewsClient({ initialReviews = [], initialData }: Revi
           </div>
         )}
       </main>
-
-      <Footer settings={settings} />
 
       <ReviewModal
         isOpen={isReviewModalOpen}

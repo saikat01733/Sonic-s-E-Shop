@@ -34,13 +34,62 @@ export function ImageUploader({
     await uploadFile(file);
   };
 
+  const compressLargeImage = (file: File): Promise<File> => {
+    // Keep SVGs, GIFs, or files under 900KB untouched
+    if (file.size <= 900 * 1024 || file.type === 'image/gif' || file.type === 'image/svg+xml') {
+      return Promise.resolve(file);
+    }
+
+    return new Promise(resolve => {
+      const img = new Image();
+      const objectUrl = URL.createObjectURL(file);
+      img.onload = () => {
+        URL.revokeObjectURL(objectUrl);
+        const maxDim = 1920;
+        let { width, height } = img;
+        if (width > maxDim || height > maxDim) {
+          const ratio = Math.min(maxDim / width, maxDim / height);
+          width = Math.round(width * ratio);
+          height = Math.round(height * ratio);
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          resolve(file);
+          return;
+        }
+        ctx.drawImage(img, 0, 0, width, height);
+        const outputType = file.type === 'image/png' ? 'image/png' : 'image/jpeg';
+        canvas.toBlob(
+          blob => {
+            if (!blob) {
+              resolve(file);
+              return;
+            }
+            resolve(new File([blob], file.name, { type: blob.type }));
+          },
+          outputType,
+          0.85
+        );
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(objectUrl);
+        resolve(file);
+      };
+      img.src = objectUrl;
+    });
+  };
+
   const uploadFile = async (file: File) => {
     setError('');
     setUploading(true);
 
     try {
+      const prepared = await compressLargeImage(file);
       const formData = new FormData();
-      formData.append('image', file);
+      formData.append('image', prepared);
 
       const res = await fetch('/api/upload', {
         method: 'POST',
@@ -114,14 +163,15 @@ export function ImageUploader({
                 className={`w-full h-full ${fit === 'contain' ? 'object-contain p-3' : 'object-cover'}`}
                 onError={(e: any) => (e.target.src = '/banner.webp')}
               />
-              <div className="absolute inset-0 bg-black/65 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
+              <div className="absolute inset-x-0 bottom-0 sm:inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent sm:bg-black/65 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2 p-2.5">
                 <button
                   type="button"
+                  disabled={uploading}
                   onClick={() => fileInputRef.current?.click()}
-                  className="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold transition-all flex items-center gap-1 cursor-pointer shadow-lg"
+                  className="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition-all flex items-center gap-1 cursor-pointer shadow-lg disabled:opacity-60"
                 >
-                  <RefreshCw className="w-3.5 h-3.5" />
-                  <span>Replace</span>
+                  <RefreshCw className={`w-3.5 h-3.5 ${uploading ? 'animate-spin' : ''}`} />
+                  <span>{uploading ? 'Uploading...' : 'Replace'}</span>
                 </button>
                 <button
                   type="button"

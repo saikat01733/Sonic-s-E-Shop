@@ -58,13 +58,42 @@ const slides: SlideItem[] = [
 
 interface HeroSliderProps {
   slides?: SlideItem[];
+  heroBanner?: string;
+  heroTitle?: string;
+  heroSubtitle?: string;
 }
 
-export function HeroSlider({ slides: propSlides }: HeroSliderProps = {}) {
-  const activeSlides = propSlides && propSlides.length > 0 ? propSlides : slides;
+export function HeroSlider({ slides: propSlides, heroBanner, heroTitle, heroSubtitle }: HeroSliderProps = {}) {
+  const baseSlides = propSlides && propSlides.length > 0 ? propSlides : slides;
+  const trimmedBanner = (heroBanner || '').trim();
+  const hasCustomBanner = Boolean(trimmedBanner && trimmedBanner !== '/banner.webp');
+  const alreadyInSlides = baseSlides.some(s => s.image === trimmedBanner);
+
+  const activeSlides: SlideItem[] =
+    hasCustomBanner && !alreadyInSlides
+      ? [
+          {
+            id: 'cms-hero-banner',
+            gameId: baseSlides[0]?.gameId || 'efootball',
+            slug: baseSlides[0]?.slug || 'efootball-coin',
+            title: heroTitle?.trim() || "SONIC'S E-SHOP",
+            subtitle: heroSubtitle?.trim() || 'Instant Automated Game Top-Up Store in Bangladesh',
+            badge: 'FEATURED',
+            deliveryTime: '1-10 MINS',
+            image: trimmedBanner,
+            color: '#2563eb',
+          },
+          ...baseSlides,
+        ]
+      : baseSlides;
+
   const [current, setCurrent] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const { t } = useLanguage();
+
+  useEffect(() => {
+    setCurrent(0);
+  }, [trimmedBanner]);
 
   useEffect(() => {
     if (isPaused) return;

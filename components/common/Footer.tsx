@@ -217,7 +217,7 @@ export default function Footer({ settings }: FooterProps) {
                   href={`tel:${phoneDigits}`}
                   className="inline-flex items-center gap-1.5 text-[11px] text-gray-300 [html.light-theme_&]:text-slate-600 hover:text-rose-400 [html.light-theme_&]:hover:text-rose-600 transition-colors"
                 >
-                  <Phone className="w-3.5 h-3.5 text-rose-400" />
+                  <Phone className="w-3.5 h-3.5 text-blue-400 [html.light-theme_&]:text-blue-600" />
                   <span>Helpline: {displayPhone}</span>
                 </a>
               )}
@@ -236,9 +236,9 @@ export default function Footer({ settings }: FooterProps) {
           </div>
           <div className="inline-flex items-center gap-1.5 text-gray-300 [html.light-theme_&]:text-slate-600">
             <span>Developed by</span>
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-gradient-to-r from-rose-600/20 to-cyan-500/20 border border-rose-500/35 [html.light-theme_&]:border-rose-400/40 font-black tracking-wider shadow-sm">
-              <span className="text-rose-400 [html.light-theme_&]:text-rose-600">⚡</span>
-              <span className="bg-gradient-to-r from-rose-400 via-pink-300 to-cyan-300 [html.light-theme_&]:from-rose-600 [html.light-theme_&]:via-pink-600 [html.light-theme_&]:to-cyan-600 bg-clip-text text-transparent">
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-gradient-to-r from-blue-600/20 to-cyan-500/20 border border-blue-500/35 font-black tracking-wider shadow-sm">
+              <span className="text-blue-400 [html.light-theme_&]:text-blue-600">⚡</span>
+              <span className="bg-gradient-to-r from-blue-400 via-sky-300 to-cyan-300 [html.light-theme_&]:from-blue-700 [html.light-theme_&]:via-blue-600 [html.light-theme_&]:to-cyan-600 bg-clip-text text-transparent">
                 {settings?.footerDeveloperText?.trim() || 'ASIF IQBAL'}
               </span>
             </span>

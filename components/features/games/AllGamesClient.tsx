@@ -2,7 +2,6 @@
 
 import React, { useState } from 'react';
 import Navbar from '@/components/common/Navbar';
-import Footer from '@/components/common/Footer';
 import { GameCard } from '@/components/features/games/game-card';
 import { Card } from '@/components/ui/card';
 import { useSiteData } from '@/hooks/use-site-data';
@@ -78,14 +77,14 @@ export default function AllGamesClient({ initialData }: AllGamesClientProps) {
               ))}
             </div>
 
-            <div className="relative w-full sm:w-72">
-              <Search className="w-3.5 h-3.5 text-gray-400 absolute left-3.5 top-3" />
+            <div className="relative w-full sm:w-96">
+              <Search className="w-4 h-4 text-blue-500 absolute left-4 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={search}
                 onChange={e => setSearch(e.target.value)}
                 placeholder={t('searchPlaceholder')}
-                className="w-full pl-9 pr-3.5 py-2 rounded-2xl bg-white/[0.08] border border-white/20 text-xs text-white placeholder:text-gray-400 focus:outline-none focus:border-rose-500/70 backdrop-blur-xl"
+                className="w-full pl-11 pr-4 py-2.5 sm:py-3 rounded-2xl bg-white/[0.08] [html.light-theme_&]:bg-white border border-white/20 [html.light-theme_&]:border-blue-200 text-xs sm:text-sm text-white [html.light-theme_&]:text-slate-900 placeholder:text-gray-400 focus:outline-none focus:border-blue-500 backdrop-blur-xl shadow-sm"
               />
             </div>
           </div>
@@ -96,15 +95,13 @@ export default function AllGamesClient({ initialData }: AllGamesClientProps) {
             {t('noResults')}
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 pb-12">
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5 pb-12">
             {filteredGames.map(game => (
               <GameCard key={game.id} game={game} />
             ))}
           </div>
         )}
       </main>
-
-      <Footer settings={settings} />
     </div>
   );
 }

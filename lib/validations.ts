@@ -59,10 +59,10 @@ export const HeroSlideSchema = z.object({
  */
 export const SiteSettingsSchema = z.object({
   siteName: z.string().min(1).max(100),
-  logo: z.string().max(500).nullish(),
+  logo: z.string().max(1000).nullish(),
   heroTitle: z.string().min(1).max(150),
   heroSubtitle: z.string().min(1).max(250),
-  heroBanner: z.string().min(1).max(500),
+  heroBanner: z.string().max(1000).nullish(),
   tickerText: z.string().min(1).max(500),
   bkashNumber: z.string().min(5).max(30),
   nagadNumber: z.string().min(5).max(30),

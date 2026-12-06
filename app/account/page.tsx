@@ -4,7 +4,6 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import Navbar from '@/components/common/Navbar';
-import Footer from '@/components/common/Footer';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -288,8 +287,6 @@ export default function AccountPage() {
           </Card>
         </div>
       </main>
-
-      <Footer settings={settings} />
     </div>
   );
 }

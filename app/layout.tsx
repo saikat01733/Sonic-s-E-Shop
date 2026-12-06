@@ -85,7 +85,7 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: '#020617',
+  themeColor: '#2563eb',
 };
 
 export default function RootLayout({
@@ -137,14 +137,14 @@ export default function RootLayout({
   };
 
   return (
-    <html lang="en" className="dark-theme">
+    <html lang="en" className="light-theme" suppressHydrationWarning>
       <head>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(schemaData) }}
         />
       </head>
-      <body className="antialiased selection:bg-rose-600 selection:text-white relative min-h-screen">
+      <body className="antialiased selection:bg-blue-600 selection:text-white relative min-h-screen">
         <AuthProvider>
           <LanguageProvider>
             {/* Deep Ocean Blue Ambient Lighting Engine */}
