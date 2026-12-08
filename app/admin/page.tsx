@@ -1913,51 +1913,63 @@ export default function AdminPage() {
           </div>
         )}
 
-        {/* GAMES TAB */}
-        {activeTab === 'games' && (
+        {/* GAMES & GAMING GADGETS TAB */}
+        {(activeTab === 'games' || activeTab === 'gadgets') && (() => {
+          const isGadgetsTab = activeTab === 'gadgets';
+          const catalogItems = isGadgetsTab
+            ? storeData.games.filter(g => g.product_type === 'physical_gadget')
+            : storeData.games;
+          const openNewGadgetModal = () =>
+            setEditingGame({
+              id: `gadget-${Date.now()}`,
+              slug: `new-gadget-${Date.now()}`,
+              name: 'New Gaming Gadget',
+              name_bn: 'নতুন গেমিং গ্যাজেট',
+              category: 'gadgets',
+              category_name: 'Gaming Gadgets',
+              brand: 'Sonic Gear',
+              warranty: '7 Days Replacement',
+              badge: 'NEW GEAR',
+              badge_color: '#E11D48',
+              poster: '/banner.webp',
+              gallery: [],
+              icon: '🎧',
+              product_type: 'physical_gadget',
+              delivery_time: '1-3 Days',
+              trust_tag: 'Genuine Product',
+              description: '## Key Highlights\n- **Ultra-low latency** pro gaming performance\n- **7 Days** official replacement warranty',
+              specs: [
+                { label: 'Connectivity', value: 'Wireless 2.4GHz / USB-C' },
+                { label: 'Warranty', value: '7 Days Replacement' },
+              ],
+              active: true,
+              rules: [],
+              custom_fields: [],
+              packages: []
+            });
+          return (
           <div className="space-y-6">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h2 className="text-xl font-black text-white [html.light-theme_&]:text-slate-900">Game Catalog Management (CRUD)</h2>
-                <p className="text-xs text-gray-400 [html.light-theme_&]:text-slate-600">Add new game titles, upload posters via ImgBB CDN, or edit details</p>
+                <h2 className="text-lg sm:text-xl font-black text-white [html.light-theme_&]:text-slate-900">
+                  {isGadgetsTab ? 'Gaming Gadgets Manager (Add / Edit / Update)' : 'Game Catalog Management (CRUD)'}
+                </h2>
+                <p className="text-xs text-gray-400 [html.light-theme_&]:text-slate-600">
+                  {isGadgetsTab
+                    ? 'Add, edit, or update physical gaming gear (mouse, keyboard, headset, controller, etc.) with rich details & specs'
+                    : 'Add new game titles, upload posters via ImgBB CDN, or edit details'}
+                </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <Button
-                  variant="glass"
+                  variant={isGadgetsTab ? 'primary' : 'glass'}
                   size="sm"
                   icon={<Plus className="w-4 h-4" />}
-                  onClick={() =>
-                    setEditingGame({
-                      id: `gadget-${Date.now()}`,
-                      slug: `new-gadget-${Date.now()}`,
-                      name: 'New Gaming Gadget',
-                      name_bn: 'নতুন গেমিং গ্যাজেট',
-                      category: 'gadgets',
-                      category_name: 'Gaming Gadgets',
-                      brand: 'Sonic Gear',
-                      warranty: '7 Days Replacement',
-                      badge: 'NEW GEAR',
-                      badge_color: '#E11D48',
-                      poster: '/banner.webp',
-                      gallery: [],
-                      icon: '🎧',
-                      product_type: 'physical_gadget',
-                      delivery_time: '1-3 Days',
-                      trust_tag: 'Genuine Product',
-                      description: '## Key Highlights\n- **Ultra-low latency** pro gaming performance\n- **7 Days** official replacement warranty',
-                      specs: [
-                        { label: 'Connectivity', value: 'Wireless 2.4GHz / USB-C' },
-                        { label: 'Warranty', value: '7 Days Replacement' },
-                      ],
-                      active: true,
-                      rules: [],
-                      custom_fields: [],
-                      packages: []
-                    })
-                  }
+                  onClick={openNewGadgetModal}
                 >
                   Add Gaming Gadget
                 </Button>
+                {!isGadgetsTab && (
                 <Button
                   variant="primary"
                   size="sm"
@@ -1990,11 +2002,24 @@ export default function AdminPage() {
                 >
                   Add New Game
                 </Button>
+                )}
               </div>
             </div>
 
+            {catalogItems.length === 0 ? (
+              <Card variant="glass" className="p-8 text-center space-y-3">
+                <p className="text-sm font-bold text-[#0F172A]">
+                  {isGadgetsTab ? 'No gaming gadgets added yet.' : 'No games found in catalog.'}
+                </p>
+                {isGadgetsTab && (
+                  <Button variant="primary" size="sm" icon={<Plus className="w-4 h-4" />} onClick={openNewGadgetModal}>
+                    Add First Gaming Gadget
+                  </Button>
+                )}
+              </Card>
+            ) : (
             <div className="grid grid-cols-1 gap-4">
-              {paginateItems(storeData.games, gamesPage, 10).map(game => (
+              {paginateItems(catalogItems, gamesPage, 10).map(game => (
                 <Card
                   key={game.id}
                   variant="glass"
@@ -2030,13 +2055,14 @@ export default function AdminPage() {
                 </Card>
               ))}
             </div>
+            )}
 
             <Pagination
               currentPage={gamesPage}
-              totalItems={storeData.games.length}
+              totalItems={catalogItems.length}
               pageSize={10}
               onPageChange={setGamesPage}
-              itemLabel="games"
+              itemLabel={isGadgetsTab ? 'gadgets' : 'games'}
             />
 
             {/* Game Edit Modal */}
@@ -2221,14 +2247,15 @@ export default function AdminPage() {
                       Cancel
                     </Button>
                     <Button variant="primary" size="sm" onClick={() => handleSaveGame(editingGame)}>
-                      Save Game
+                      {editingGame.product_type === 'physical_gadget' ? 'Save Gadget' : 'Save Game'}
                     </Button>
                   </div>
                 </div>
               )}
             </Modal>
           </div>
-        )}
+          );
+        })()}
 
         {/* PACKAGES TAB */}
         {activeTab === 'packages' && (

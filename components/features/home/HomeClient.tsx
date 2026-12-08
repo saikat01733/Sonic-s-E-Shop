@@ -80,15 +80,15 @@ export default function HomeClient({ initialData }: HomeClientProps) {
       {/* Floating Pill Navbar */}
       <Navbar settings={settings} games={games} />
 
-      <main className="flex-1 w-full space-y-8 sm:space-y-10 pb-12 max-w-full">
+      <main className="flex-1 w-full space-y-8 sm:space-y-10 pb-24 md:pb-12 max-w-full">
         {/* 1. LIVE NOTICE TICKER */}
         <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-3.5 sm:pt-4">
           <div className="live-notice-capsule rounded-full overflow-hidden py-1.5 px-3 sm:px-4 flex items-center justify-between gap-3 text-xs">
-            <div className="flex items-center gap-1.5 font-extrabold text-[11px] sm:text-xs bg-blue-600/15 border border-blue-500/35 text-blue-700 [html.dark-theme_&]:text-sky-300 px-2.5 py-0.5 rounded-full flex-shrink-0 uppercase shadow-sm">
-              <Zap className="w-3.5 h-3.5 text-blue-600 [html.dark-theme_&]:text-sky-400 animate-pulse" />
+            <div className="flex items-center gap-1.5 font-extrabold text-[11px] sm:text-xs bg-rose-50 border border-rose-200 text-[#E11D48] px-2.5 py-0.5 rounded-full flex-shrink-0 uppercase shadow-sm">
+              <Zap className="w-3.5 h-3.5 text-[#E11D48] animate-pulse" />
               <span>{t('liveNotice')}:</span>
             </div>
-            <div className="overflow-hidden relative w-full text-xs font-bold text-slate-900 [html.dark-theme_&]:text-white tracking-wide min-w-0 flex-1">
+            <div className="overflow-hidden relative w-full text-xs font-bold text-[#0F172A] tracking-wide min-w-0 flex-1">
               <div className="animate-marquee">
                 <span className="mr-12">{settings.tickerText}</span>
                 <span className="mr-12">{settings.tickerText}</span>
@@ -172,8 +172,12 @@ export default function HomeClient({ initialData }: HomeClientProps) {
           </div>
 
           {filteredGames.length === 0 ? (
-            <Card variant="glass" className="p-8 text-center text-sm text-slate-500">
-              No games matched &ldquo;{searchQuery}&rdquo;.
+            <Card variant="glass" className="p-8 text-center text-sm text-[#334155] font-medium">
+              {searchQuery.trim()
+                ? `No products matched "${searchQuery}".`
+                : activeCategory === 'gadgets'
+                  ? 'No gaming gadgets added yet — check back soon!'
+                  : 'No products available right now.'}
             </Card>
           ) : (
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
@@ -187,13 +191,13 @@ export default function HomeClient({ initialData }: HomeClientProps) {
         {/* 5. PERFORATED LIQUID GLASS VOUCHERS */}
         {coupons.length > 0 && (
           <section className="max-w-6xl mx-auto px-4 sm:px-6 space-y-5">
-            <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3">
-              <div>
+            <div className="flex items-center justify-between gap-3 border-b border-[#E2E8F0] pb-3">
+              <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
-                  <span className="p-1.5 rounded-lg bg-[#E11D48]/10 text-[#E11D48]">
+                  <span className="p-1.5 rounded-lg bg-[#E11D48]/10 text-[#E11D48] flex-shrink-0">
                     <Tag className="w-4 h-4" />
                   </span>
-                  <h2 className="text-lg sm:text-xl font-black text-[#0F172A] tracking-wide">
+                  <h2 className="text-base sm:text-xl font-black text-[#0F172A] tracking-wide truncate">
                     {t('couponTitle')}
                   </h2>
                 </div>
@@ -203,7 +207,7 @@ export default function HomeClient({ initialData }: HomeClientProps) {
               </div>
               <Link
                 href="/coupons"
-                className="text-xs font-extrabold text-[#E11D48] hover:text-[#FF2D55] flex items-center gap-1 group transition-colors"
+                className="text-xs font-extrabold text-[#E11D48] hover:text-[#FF2D55] flex items-center gap-1 group transition-colors whitespace-nowrap flex-shrink-0"
               >
                 <span>{t('viewOffers')}</span>
                 <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />

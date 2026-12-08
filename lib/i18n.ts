@@ -69,7 +69,7 @@ export const translations = {
 
     // Coupons Page
     couponTitle: "Special Coupons & Promo Vouchers",
-    couponSubtitle: "",
+    couponSubtitle: "Apply exclusive discount codes at checkout for instant savings.",
     copyCode: "Copy Code",
     minSpendText: "Min spend:",
     validUntil: "Valid until:",

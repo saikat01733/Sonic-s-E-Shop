@@ -8,6 +8,7 @@ import {
   Flame,
   ShieldCheck,
   Gamepad2,
+  Headphones,
   Package,
   Tag,
   ShoppingBag,
@@ -27,6 +28,7 @@ export type AdminTab =
   | 'hero_slides'
   | 'trust_badges'
   | 'games'
+  | 'gadgets'
   | 'packages'
   | 'coupons'
   | 'orders'
@@ -59,6 +61,7 @@ export function AdminSidebar({
     { id: 'hero_slides', label: 'Hero Carousel Slides', icon: Flame },
     { id: 'trust_badges', label: 'Trust Badges & Perks', icon: ShieldCheck },
     { id: 'games', label: 'Game Catalog (CRUD)', icon: Gamepad2 },
+    { id: 'gadgets', label: 'Gaming Gadgets (CRUD)', icon: Headphones },
     { id: 'packages', label: 'Packages & Prices', icon: Package },
     { id: 'coupons', label: 'Discount Coupons', icon: Tag },
   ];

@@ -40,7 +40,7 @@ export default function Navbar({ settings, games = [] }: NavbarProps) {
   const userMenuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    document.documentElement.className = 'dark-theme';
+    document.documentElement.className = 'light-theme';
     try {
       localStorage.removeItem('sonic_theme');
     } catch {
