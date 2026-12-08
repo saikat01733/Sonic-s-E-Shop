@@ -24,19 +24,19 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 
     const variantStyles = {
       primary:
-        'bg-blue-600 hover:bg-blue-700 text-white shadow-lg shadow-blue-600/25 border border-blue-500/40 hover:shadow-blue-600/40',
+        'bg-[#E11D48] hover:bg-[#FF2D55] text-white shadow-md shadow-[#E11D48]/25 border border-[#E11D48]',
       glass:
-        'bg-white/[0.07] [html.light-theme_&]:bg-blue-50/90 hover:bg-white/[0.16] [html.light-theme_&]:hover:bg-blue-100 text-white [html.light-theme_&]:text-slate-900 border border-white/20 [html.light-theme_&]:border-blue-200/80 backdrop-blur-2xl shadow-sm hover:border-blue-400/50',
+        'bg-white/80 hover:bg-white text-[#0F172A] border border-[#E2E8F0] backdrop-blur-md shadow-sm hover:border-[#0F172A]/20',
       pill:
-        'bg-white/[0.07] [html.light-theme_&]:bg-white/90 hover:bg-white/[0.16] [html.light-theme_&]:hover:bg-blue-50 text-white [html.light-theme_&]:text-slate-900 border border-white/20 [html.light-theme_&]:border-blue-200 backdrop-blur-2xl shadow-md rounded-full hover:border-blue-500/60',
+        'bg-white/80 hover:bg-white text-[#0F172A] border border-[#E2E8F0] backdrop-blur-md shadow-sm rounded-full hover:border-[#E11D48]/40',
       danger:
-        'bg-red-500/20 hover:bg-red-500 text-red-300 [html.light-theme_&]:text-red-700 hover:text-white border border-red-500/35 shadow-md shadow-red-500/15',
+        'bg-red-50 hover:bg-red-600 text-red-600 hover:text-white border border-red-200 shadow-sm',
       success:
-        'bg-emerald-500/20 hover:bg-emerald-500 text-emerald-300 [html.light-theme_&]:text-emerald-700 hover:text-white border border-emerald-500/35 shadow-md shadow-emerald-500/15',
+        'bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-200 shadow-sm',
       ghost:
-        'bg-transparent hover:bg-white/10 [html.light-theme_&]:hover:bg-blue-50 text-gray-200 [html.light-theme_&]:text-slate-700 hover:text-white [html.light-theme_&]:hover:text-blue-700',
+        'bg-transparent hover:bg-slate-100 text-[#1E293B] hover:text-[#0F172A]',
       outline:
-        'border border-blue-500/45 hover:border-blue-600 text-white [html.light-theme_&]:text-blue-700 hover:bg-blue-600/10 backdrop-blur-md',
+        'border border-[#E11D48]/40 hover:border-[#E11D48] text-[#E11D48] hover:bg-[#E11D48]/5',
     };
 
     return (

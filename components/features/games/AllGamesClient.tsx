@@ -22,15 +22,30 @@ export default function AllGamesClient({ initialData }: AllGamesClientProps) {
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('all');
 
+  React.useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const typeParam = new URLSearchParams(window.location.search).get('type');
+    if (typeParam === 'gadgets' || typeParam === 'topups') {
+      setCategory(typeParam);
+    }
+  }, []);
+
   const categories = [
     { id: 'all', name: t('allCategories') },
+    { id: 'gadgets', name: 'Gaming Gadgets' },
+    { id: 'topups', name: 'Game Top-Ups' },
     { id: 'efootball', name: 'eFootball™' },
     { id: 'pubg', name: 'PUBG Mobile' },
     { id: 'roblox', name: 'Roblox' },
   ];
 
   const filteredGames = games.filter(g => {
-    const matchCat = category === 'all' || g.category === category || g.id === category;
+    const matchCat =
+      category === 'all' ||
+      (category === 'gadgets' && g.product_type === 'physical_gadget') ||
+      (category === 'topups' && g.product_type !== 'physical_gadget') ||
+      g.category === category ||
+      g.id === category;
     const matchSearch =
       !search ||
       g.name.toLowerCase().includes(search.toLowerCase()) ||

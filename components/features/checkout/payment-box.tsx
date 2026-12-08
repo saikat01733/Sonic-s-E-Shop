@@ -15,13 +15,16 @@ interface PaymentBoxProps {
   subtotal: number;
   appliedCoupon: CouponItem | null;
   isAuthenticated?: boolean;
-  initialMethod?: 'bKash' | 'Nagad';
+  isPhysical?: boolean;
+  shippingFee?: number;
+  enableCod?: boolean;
+  initialMethod?: 'bKash' | 'Nagad' | 'COD';
   initialLastDigits?: string;
   initialCouponCode?: string;
   isAccountInfoValid?: boolean;
   missingAccountFields?: string[];
   onApplyCoupon: (code: string) => void;
-  onSubmitOrder: (method: 'bKash' | 'Nagad', lastDigits: string) => void;
+  onSubmitOrder: (method: 'bKash' | 'Nagad' | 'COD', lastDigits: string) => void;
   isSubmitting: boolean;
 }
 
@@ -30,6 +33,9 @@ export function PaymentBox({
   subtotal,
   appliedCoupon,
   isAuthenticated = false,
+  isPhysical = false,
+  shippingFee = 0,
+  enableCod = true,
   initialMethod,
   initialLastDigits,
   initialCouponCode,
@@ -39,7 +45,7 @@ export function PaymentBox({
   onSubmitOrder,
   isSubmitting,
 }: PaymentBoxProps) {
-  const [method, setMethod] = useState<'bKash' | 'Nagad'>('bKash');
+  const [method, setMethod] = useState<'bKash' | 'Nagad' | 'COD'>(isPhysical && enableCod ? 'COD' : 'bKash');
   const [lastDigits, setLastDigits] = useState('');
   const [couponCode, setCouponCode] = useState('');
   const { copy, hasCopied } = useClipboard();
@@ -53,9 +59,10 @@ export function PaymentBox({
 
   const num = method === 'bKash' ? settings.bkashNumber : settings.nagadNumber;
   const discount = appliedCoupon ? appliedCoupon.discount : 0;
-  const grandTotal = Math.max(0, subtotal - discount);
+  const effectiveShipping = isPhysical && subtotal > 0 ? shippingFee : 0;
+  const grandTotal = Math.max(0, subtotal - discount + effectiveShipping);
 
-  const hasValidDigits = Boolean(lastDigits && lastDigits.trim().length >= 4);
+  const hasValidDigits = method === 'COD' || Boolean(lastDigits && lastDigits.trim().length >= 4);
   const canSubmit = !isSubmitting && (!isAuthenticated || (subtotal > 0 && hasValidDigits));
 
   return (
@@ -70,8 +77,21 @@ export function PaymentBox({
         </div>
       </div>
 
-      {/* Payment Tabs: bKash, Nagad */}
-      <div className="grid grid-cols-2 gap-2">
+      {/* Payment Tabs: COD (Physical only), bKash, Nagad */}
+      <div className={`grid ${isPhysical && enableCod ? 'grid-cols-3' : 'grid-cols-2'} gap-2`}>
+        {isPhysical && enableCod && (
+          <button
+            type="button"
+            onClick={() => setMethod('COD')}
+            className={`py-2 px-2 rounded-2xl border font-bold text-xs flex items-center justify-center transition-all cursor-pointer backdrop-blur-xl ${
+              method === 'COD'
+                ? 'bg-white text-black border-white shadow-xl'
+                : 'bg-white/[0.06] border-white/15 text-gray-300 hover:bg-white/[0.12]'
+            }`}
+          >
+            Cash (COD)
+          </button>
+        )}
         <button
           type="button"
           onClick={() => setMethod('bKash')}
@@ -96,33 +116,44 @@ export function PaymentBox({
         </button>
       </div>
 
-      {/* Send Money Number Card */}
-      <div className="p-3.5 rounded-2xl bg-white/[0.06] [html.light-theme_&]:bg-slate-100 border border-white/20 [html.light-theme_&]:border-slate-200 space-y-2 backdrop-blur-2xl">
-        <div className="text-[11px] text-gray-300 [html.light-theme_&]:text-slate-600">
-          {t('sendMoneyInstruction')}
+      {method === 'COD' ? (
+        <div className="p-3.5 rounded-2xl bg-white/[0.05] border border-white/15 text-xs text-gray-300 space-y-1">
+          <div className="font-bold text-white">Cash on Delivery (Pay to Rider)</div>
+          <p className="text-[11px] text-gray-400">
+            Pay {formatCurrency(grandTotal)} in cash when your gaming gadget arrives at your doorstep.
+          </p>
         </div>
-        <div className="flex items-center justify-between">
-          <span className="text-base font-black text-white [html.light-theme_&]:text-slate-900 tracking-widest font-mono">{num}</span>
-          <button
-            type="button"
-            onClick={() => copy(num)}
-            className="px-3 py-1 rounded-xl bg-white/15 [html.light-theme_&]:bg-white hover:bg-white/25 border border-white/20 [html.light-theme_&]:border-slate-300 text-white [html.light-theme_&]:text-slate-800 text-[11px] font-bold flex items-center gap-1 transition-all cursor-pointer"
-          >
-            {hasCopied ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
-            <span>{hasCopied ? t('copiedBtn') : t('copyBtn')}</span>
-          </button>
-        </div>
-      </div>
+      ) : (
+        <>
+          {/* Send Money Number Card */}
+          <div className="p-3.5 rounded-2xl bg-white/[0.06] [html.light-theme_&]:bg-slate-100 border border-white/20 [html.light-theme_&]:border-slate-200 space-y-2 backdrop-blur-2xl">
+            <div className="text-[11px] text-gray-300 [html.light-theme_&]:text-slate-600">
+              {t('sendMoneyInstruction')}
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-base font-black text-white [html.light-theme_&]:text-slate-900 tracking-widest font-mono">{num}</span>
+              <button
+                type="button"
+                onClick={() => copy(num)}
+                className="px-3 py-1 rounded-xl bg-white/15 [html.light-theme_&]:bg-white hover:bg-white/25 border border-white/20 [html.light-theme_&]:border-slate-300 text-white [html.light-theme_&]:text-slate-800 text-[11px] font-bold flex items-center gap-1 transition-all cursor-pointer"
+              >
+                {hasCopied ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
+                <span>{hasCopied ? t('copiedBtn') : t('copyBtn')}</span>
+              </button>
+            </div>
+          </div>
 
-      {/* Last Digits / TrxID Input */}
-      <Input
-        label={t('senderNumberLabel')}
-        value={lastDigits}
-        onChange={e => setLastDigits(e.target.value)}
-        placeholder={t('senderNumberPlaceholder')}
-        className="font-mono"
-        required
-      />
+          {/* Last Digits / TrxID Input */}
+          <Input
+            label={t('senderNumberLabel')}
+            value={lastDigits}
+            onChange={e => setLastDigits(e.target.value)}
+            placeholder={t('senderNumberPlaceholder')}
+            className="font-mono"
+            required
+          />
+        </>
+      )}
 
       {/* Coupon Box */}
       <div className="space-y-1.5">
@@ -161,6 +192,14 @@ export function PaymentBox({
           <div className="flex justify-between text-emerald-300 [html.light-theme_&]:text-emerald-700">
             <span>{t('discount')}</span>
             <span className="font-bold">-{formatCurrency(discount)}</span>
+          </div>
+        )}
+        {isPhysical && subtotal > 0 && (
+          <div className="flex justify-between text-gray-300 [html.light-theme_&]:text-slate-600">
+            <span>Delivery Fee</span>
+            <span className="font-bold text-white [html.light-theme_&]:text-slate-900">
+              {effectiveShipping === 0 ? 'FREE' : formatCurrency(effectiveShipping)}
+            </span>
           </div>
         )}
         <div className="flex justify-between text-sm font-black text-white [html.light-theme_&]:text-slate-900 border-t border-white/15 [html.light-theme_&]:border-slate-200 pt-2">

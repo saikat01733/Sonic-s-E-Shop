@@ -15,14 +15,14 @@ import {
   ChevronDown,
   LogOut,
   Crown,
-  LayoutDashboard
+  LayoutDashboard,
+  ShoppingBag
 } from 'lucide-react';
 import { GameItem, SiteSettings } from '@/lib/types';
 import { useLanguage } from '@/hooks/use-language';
 import { useAuth } from '@/hooks/use-auth';
+import { useCart } from '@/hooks/use-cart';
 import SearchModal from '@/components/common/SearchModal';
-import { WhatsAppIcon, WHATSAPP_NUMBER_DISPLAY, WHATSAPP_URL } from '@/components/common/WhatsAppFloat';
-import { normalizeExternalUrl } from '@/lib/utils';
 
 interface NavbarProps {
   settings?: SiteSettings;
@@ -33,6 +33,7 @@ export default function Navbar({ settings, games = [] }: NavbarProps) {
   const pathname = usePathname();
   const { locale, toggleLocale, t } = useLanguage();
   const { user, isAuthenticated, isAdmin, logout } = useAuth();
+  const { totalCount, openCart } = useCart();
 
   const [isSearchModalOpen, setIsSearchModalOpen] = useState(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
@@ -63,16 +64,17 @@ export default function Navbar({ settings, games = [] }: NavbarProps) {
 
   const navLinks = [
     { href: '/', label: t('navHome'), icon: Home },
-    { href: '/games', label: t('navGames'), icon: Gamepad2 },
-    { href: '/coupons', label: t('navCoupons'), icon: Tag },
-    { href: '/orders', label: t('navOrders'), icon: Package },
+    { href: '/games?type=topups', label: locale === 'bn' ? 'টপ-আপ' : 'Top-Up', icon: Zap },
+    { href: '/games?type=gadgets', label: locale === 'bn' ? 'গ্যাজেট' : 'Gadgets', icon: Gamepad2 },
+    { href: '/coupons', label: locale === 'bn' ? 'অফার' : 'Offers', icon: Tag },
+    { href: '/orders', label: locale === 'bn' ? 'ট্র্যাক অর্ডার' : 'Track Order', icon: Package },
   ];
 
   return (
     <>
-      <header className="sticky top-0 z-[100] w-full pt-2 pb-2 px-2 sm:px-4 md:px-6 backdrop-blur-xl bg-[#030712]/80 [html.light-theme_&]:bg-white/90 border-b border-white/5 [html.light-theme_&]:border-blue-100 transition-all">
-        <div className="w-full max-w-6xl mx-auto liquid-glass-pill py-1.5 sm:py-2 px-2.5 sm:px-4 flex items-center justify-between gap-1.5 sm:gap-2.5 shadow-2xl flex-nowrap min-h-[44px]">
-          {/* Brand Logo - STRICT 1-LINE HORIZONTAL ALIGNMENT (320px-1440px) */}
+      <header className="sticky top-0 z-[100] w-full pt-2 pb-2 px-2 sm:px-4 md:px-6 glass-nav transition-all">
+        <div className="w-full max-w-6xl mx-auto liquid-glass-pill py-1.5 sm:py-2 px-2.5 sm:px-4 flex items-center justify-between gap-1.5 sm:gap-2.5 flex-nowrap min-h-[44px]">
+          {/* Brand Logo */}
           <Link href="/" className="flex items-center gap-1.5 sm:gap-2 group flex-shrink-0 min-w-0">
             <img
               key={settings?.logo || '/logo.png'}
@@ -84,10 +86,10 @@ export default function Navbar({ settings, games = [] }: NavbarProps) {
                 if (e.target.nextElementSibling) e.target.nextElementSibling.classList.remove('hidden');
               }}
             />
-            <div className="hidden w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-blue-600 flex items-center justify-center text-white font-black text-xs sm:text-sm shadow-md shadow-blue-900/40 group-hover:scale-105 transition-transform flex-shrink-0">
+            <div className="hidden w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#E11D48] flex items-center justify-center text-white font-black text-xs sm:text-sm shadow-md group-hover:scale-105 transition-transform flex-shrink-0">
               ⚡
             </div>
-            <span className="font-extrabold tracking-tight text-xs sm:text-sm text-white [html.light-theme_&]:text-slate-900 whitespace-nowrap flex-shrink-0 hidden xl:inline">
+            <span className="font-extrabold tracking-tight text-xs sm:text-sm text-[#0F172A] whitespace-nowrap flex-shrink-0 hidden xl:inline">
               {settings?.siteName || t('siteName')}
             </span>
           </Link>
@@ -95,7 +97,8 @@ export default function Navbar({ settings, games = [] }: NavbarProps) {
           {/* Desktop Navigation Links */}
           <nav className="hidden lg:flex items-center gap-1 whitespace-nowrap flex-shrink-0">
             {navLinks.map(link => {
-              const isActive = pathname === link.href;
+              const baseHref = link.href.split('?')[0];
+              const isActive = link.href === '/' ? pathname === '/' : pathname === baseHref && !link.href.includes('?');
               const Icon = link.icon;
 
               return (
@@ -104,8 +107,8 @@ export default function Navbar({ settings, games = [] }: NavbarProps) {
                   href={link.href}
                   className={`flex items-center gap-1.5 px-2.5 xl:px-3 py-1.5 rounded-full text-[11px] xl:text-xs font-bold transition-all whitespace-nowrap flex-shrink-0 ${
                     isActive
-                      ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/30 border border-blue-500/40'
-                      : 'text-gray-300 [html.light-theme_&]:text-slate-700 hover:text-white [html.light-theme_&]:hover:text-blue-700 hover:bg-white/10 [html.light-theme_&]:hover:bg-blue-50'
+                      ? 'bg-[#E11D48] text-white shadow-md shadow-[#E11D48]/25'
+                      : 'text-[#1E293B] hover:text-[#E11D48] hover:bg-slate-100/80'
                   }`}
                 >
                   <Icon className="w-3.5 h-3.5 flex-shrink-0" />
@@ -115,50 +118,50 @@ export default function Navbar({ settings, games = [] }: NavbarProps) {
             })}
           </nav>
 
-          {/* Right Action Controls: WhatsApp + Search + Language Toggle + Auth */}
+          {/* Right Action Controls: Search + Bag + Language + Auth */}
           <div className="flex items-center gap-1.5 whitespace-nowrap flex-shrink-0">
-            {/* WhatsApp Talk Icon */}
-            <a
-              href={normalizeExternalUrl(settings?.whatsappUrl) || WHATSAPP_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center justify-center p-1.5 sm:p-2 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-400 [html.light-theme_&]:text-emerald-700 transition-all cursor-pointer flex-shrink-0 hover:scale-105 active:scale-95 shadow-sm"
-              title={`Talk on WhatsApp (${WHATSAPP_NUMBER_DISPLAY})`}
-              aria-label={`Talk on WhatsApp ${WHATSAPP_NUMBER_DISPLAY}`}
-            >
-              <WhatsAppIcon className="w-4 h-4 flex-shrink-0" />
-            </a>
-
-            {/* Search Trigger */}
             <button
               onClick={() => setIsSearchModalOpen(true)}
-              className="flex items-center gap-1.5 px-2.5 xl:px-3.5 py-1.5 rounded-full bg-white/[0.08] [html.light-theme_&]:bg-blue-50/90 hover:bg-white/[0.16] [html.light-theme_&]:hover:bg-blue-100 border border-white/10 [html.light-theme_&]:border-blue-200 text-sky-400 [html.light-theme_&]:text-blue-700 transition-all cursor-pointer flex-shrink-0 shadow-sm"
-              title="Search Games (⌘K / Ctrl+K)"
+              className="flex items-center gap-1.5 px-2.5 xl:px-3 py-1.5 rounded-full bg-[#F7F8FA] hover:bg-slate-100 border border-[#E2E8F0] text-[#0F172A] transition-all cursor-pointer flex-shrink-0"
+              title="Search Products (⌘K / Ctrl+K)"
               aria-label="Open Search Modal"
             >
-              <Search className="w-3.5 h-3.5 flex-shrink-0" />
-              <span className="hidden xl:inline text-[11px] font-semibold text-gray-300 [html.light-theme_&]:text-slate-600">
+              <Search className="w-3.5 h-3.5 text-[#E11D48] flex-shrink-0" />
+              <span className="hidden 2xl:inline text-[11px] font-semibold text-[#64748B]">
                 {locale === 'bn' ? 'খুঁজুন...' : 'Search...'}
               </span>
             </button>
 
-            {/* Bilingual Switcher (EN | বাং) - Desktop & Tablet */}
             <button
-              onClick={toggleLocale}
-              className="hidden sm:flex items-center gap-0.5 px-2 py-1 rounded-full bg-white/[0.08] [html.light-theme_&]:bg-blue-50/80 hover:bg-white/[0.16] [html.light-theme_&]:hover:bg-blue-100 border border-white/10 [html.light-theme_&]:border-blue-200 text-white [html.light-theme_&]:text-slate-800 text-[9px] sm:text-[11px] font-extrabold transition-all cursor-pointer shadow-sm flex-shrink-0"
-              title="Switch Language / ভাষা পরিবর্তন"
+              type="button"
+              onClick={openCart}
+              className="relative flex items-center justify-center p-1.5 sm:p-2 rounded-full bg-[#F7F8FA] hover:bg-slate-100 border border-[#E2E8F0] text-[#0F172A] transition-all cursor-pointer flex-shrink-0"
+              title="Shopping Bag"
+              aria-label="Open Shopping Bag"
             >
-              <Globe className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-sky-400 [html.light-theme_&]:text-blue-600 flex-shrink-0" />
-              <span className={locale === 'en' ? 'text-sky-400 [html.light-theme_&]:text-blue-700 font-black' : 'text-gray-400 [html.light-theme_&]:text-slate-500'}>EN</span>
-              <span className="text-gray-500 [html.light-theme_&]:text-slate-400 text-[8px] sm:text-[10px]">|</span>
-              <span className={locale === 'bn' ? 'text-sky-400 [html.light-theme_&]:text-blue-700 font-black' : 'text-gray-400 [html.light-theme_&]:text-slate-500'}>বাং</span>
+              <ShoppingBag className="w-4 h-4 flex-shrink-0" />
+              {totalCount > 0 && (
+                <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-[#E11D48] text-white text-[9px] font-black flex items-center justify-center shadow">
+                  {totalCount}
+                </span>
+              )}
             </button>
 
-            {/* RBAC Authentication Button & Dropdown */}
+            <button
+              onClick={toggleLocale}
+              className="hidden sm:flex items-center gap-0.5 px-2 py-1 rounded-full bg-[#F7F8FA] hover:bg-slate-100 border border-[#E2E8F0] text-[#0F172A] text-[9px] sm:text-[11px] font-extrabold transition-all cursor-pointer flex-shrink-0"
+              title="Switch Language / ভাষা পরিবর্তন"
+            >
+              <Globe className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-[#E11D48] flex-shrink-0" />
+              <span className={locale === 'en' ? 'text-[#E11D48] font-black' : 'text-[#64748B]'}>EN</span>
+              <span className="text-slate-300 text-[8px] sm:text-[10px]">|</span>
+              <span className={locale === 'bn' ? 'text-[#E11D48] font-black' : 'text-[#64748B]'}>বাং</span>
+            </button>
+
             {!isAuthenticated ? (
               <Link
                 href="/login"
-                className="flex items-center gap-1 sm:gap-1.5 px-3 sm:px-3.5 py-1 sm:py-1.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-[10px] sm:text-xs font-black transition-all cursor-pointer shadow-md shadow-blue-600/30 border border-blue-500/40 flex-shrink-0 hover:scale-105 active:scale-95"
+                className="flex items-center gap-1 sm:gap-1.5 px-3 sm:px-3.5 py-1 sm:py-1.5 rounded-full bg-[#E11D48] hover:bg-[#FF2D55] text-white text-[10px] sm:text-xs font-black transition-all cursor-pointer shadow-md shadow-[#E11D48]/25 flex-shrink-0"
                 title="Login / লগইন"
               >
                 <User className="w-3 h-3 sm:w-3.5 sm:h-3.5" />

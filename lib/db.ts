@@ -375,46 +375,134 @@ export async function deleteCoupon(couponId: string, author: string = 'admin'): 
 export async function createOrder(orderPayload: {
   gameId: string;
   packageIds: string[];
-  paymentMethod: 'bKash' | 'Nagad';
+  cartItems?: { gameId: string; packageId: string; quantity: number; customData?: Record<string, any> }[];
+  orderType?: 'digital' | 'physical';
+  paymentMethod: 'bKash' | 'Nagad' | 'COD';
   senderLastDigits: string;
+  shippingAddress?: {
+    fullName: string;
+    phone: string;
+    zone: 'inside_dhaka' | 'outside_dhaka';
+    city: string;
+    address: string;
+    note?: string;
+  };
   customData: Record<string, any>;
   couponCode?: string;
   userId?: string;
   userEmail?: string;
 }): Promise<OrderItem> {
   const mongo = await getRequiredMongoClient('createOrder');
-
   const db = mongo.db();
 
-  // 1. Fetch real game and package details from database
-  const game = await db.collection<GameItem>('games').findOne({ id: orderPayload.gameId } as any);
-  if (!game || game.isArchived || game.active === false) {
-    throw new Error('Selected game is currently unavailable');
-  }
-
-  // 1b. Enforce required Step 1 Account ID & Customer WhatsApp Number server-side
-  const accountCheck = validateAccountFields(game, orderPayload.customData);
-  if (!accountCheck.valid) {
-    throw new Error(`Account info incomplete: ${accountCheck.missingFields.join(', ')}`);
-  }
-
-  const verifiedPackages: { id: string; name: string; price: number }[] = [];
+  const verifiedPackages: { id: string; name: string; price: number; quantity?: number }[] = [];
   let calculatedSubtotal = 0;
+  let primaryGameName = '';
+  let isPhysicalOrder = orderPayload.orderType === 'physical';
+  let hasDigitalItems = false;
+  let hasPhysicalItems = false;
+  const mergedCustomData: Record<string, string> = {};
 
-  for (const pkgId of orderPayload.packageIds) {
-    const pkg = game.packages?.find(p => p.id === pkgId);
-    if (!pkg) {
-      throw new Error(`Package ${pkgId} not found in game catalog`);
+  if (Array.isArray(orderPayload.cartItems) && orderPayload.cartItems.length > 0) {
+    // Multi-item cart checkout (supports Only Digital, Only Physical, or Mixed Cart)
+    const uniqueGameIds = Array.from(new Set(orderPayload.cartItems.map(ci => ci.gameId)));
+    const cartGames = await db.collection<GameItem>('games').find({ id: { $in: uniqueGameIds } } as any).toArray();
+    const gameMap = new Map(cartGames.map(g => [g.id, g]));
+
+    for (const item of orderPayload.cartItems) {
+      const g = gameMap.get(item.gameId);
+      if (!g || g.isArchived || g.active === false) {
+        throw new Error(`Product ${item.gameId} is currently unavailable`);
+      }
+      if (g.product_type === 'physical_gadget') {
+        hasPhysicalItems = true;
+        isPhysicalOrder = true;
+      } else {
+        hasDigitalItems = true;
+        const itemInput = item.customData || orderPayload.customData || {};
+        const check = validateAccountFields(g, itemInput);
+        if (!check.valid) {
+          throw new Error(`${g.name}: ${check.missingFields.join(', ')} required`);
+        }
+        for (const [k, v] of Object.entries(check.normalizedCustomData)) {
+          mergedCustomData[uniqueGameIds.length > 1 ? `${g.id}_${k}` : k] = v;
+        }
+      }
+
+      const pkg = g.packages?.find(p => p.id === item.packageId);
+      if (!pkg) throw new Error(`Option ${item.packageId} not found in ${g.name}`);
+      if (!pkg.stock) throw new Error(`${g.name} (${pkg.name}) is currently out of stock`);
+      const price = Number(pkg.price);
+      if (isNaN(price) || price <= 0) throw new Error(`Invalid price configured for ${g.name}`);
+      const qty = Math.max(1, Math.min(20, Number(item.quantity || 1)));
+      verifiedPackages.push({
+        id: pkg.id,
+        name: `${g.name} — ${pkg.name}${qty > 1 ? ` x${qty}` : ''}`,
+        price: price * qty,
+        quantity: qty,
+      });
+      calculatedSubtotal += price * qty;
     }
-    if (!pkg.stock) {
-      throw new Error(`Package ${pkg.name} is currently out of stock`);
+    primaryGameName =
+      uniqueGameIds.length === 1
+        ? (gameMap.get(uniqueGameIds[0])?.name || 'Order')
+        : `${uniqueGameIds.length} Store Items`;
+  } else {
+    // Single-product checkout (Digital Top-Up or Single Physical Gadget)
+    const game = await db.collection<GameItem>('games').findOne({ id: orderPayload.gameId } as any);
+    if (!game || game.isArchived || game.active === false) {
+      throw new Error('Selected product is currently unavailable');
     }
-    const price = Number(pkg.price);
-    if (isNaN(price) || price <= 0) {
-      throw new Error(`Invalid price configured for package ${pkg.name}`);
+    primaryGameName = game.name;
+    if (game.product_type === 'physical_gadget') {
+      hasPhysicalItems = true;
+      isPhysicalOrder = true;
+    } else {
+      hasDigitalItems = true;
+      const accountCheck = validateAccountFields(game, orderPayload.customData);
+      if (!accountCheck.valid) {
+        throw new Error(`Account info incomplete: ${accountCheck.missingFields.join(', ')}`);
+      }
+      orderPayload.customData = accountCheck.normalizedCustomData;
     }
-    verifiedPackages.push({ id: pkg.id, name: pkg.name, price });
-    calculatedSubtotal += price;
+
+    for (const pkgId of orderPayload.packageIds) {
+      const pkg = game.packages?.find(p => p.id === pkgId);
+      if (!pkg) throw new Error(`Package ${pkgId} not found in catalog`);
+      if (!pkg.stock) throw new Error(`Package ${pkg.name} is currently out of stock`);
+      const price = Number(pkg.price);
+      if (isNaN(price) || price <= 0) throw new Error(`Invalid price configured for package ${pkg.name}`);
+      verifiedPackages.push({ id: pkg.id, name: pkg.name, price, quantity: 1 });
+      calculatedSubtotal += price;
+    }
+  }
+
+  // Strict Mixed Cart Rules:
+  // - COD is ONLY permitted on pure physical-gadget carts (never when any digital item is present)
+  // - Shipping address is required whenever physical gadgets are present
+  if (hasDigitalItems && orderPayload.paymentMethod === 'COD') {
+    throw new Error('Cash on Delivery is hidden and disabled when digital top-up items are in your order.');
+  }
+  if (!hasPhysicalItems && orderPayload.paymentMethod === 'COD') {
+    throw new Error('Cash on Delivery is only available for physical gaming gadgets.');
+  }
+  if (hasPhysicalItems && !orderPayload.shippingAddress) {
+    throw new Error('Shipping address is required for physical gadget delivery.');
+  }
+
+  // Load delivery fee settings (charged only when physical items exist)
+  let shippingFee = 0;
+  if (hasPhysicalItems && orderPayload.shippingAddress) {
+    const settingsDoc = await db.collection('settings').findOne({ _id: 'main' as any });
+    const s = settingsDoc?.settings || {};
+    const insideFee = Number(s.insideDhakaDeliveryFee ?? 70);
+    const outsideFee = Number(s.outsideDhakaDeliveryFee ?? 130);
+    const freeMin = Number(s.freeDeliveryMinOrder ?? 0);
+    if (freeMin > 0 && calculatedSubtotal >= freeMin) {
+      shippingFee = 0;
+    } else {
+      shippingFee = orderPayload.shippingAddress.zone === 'inside_dhaka' ? insideFee : outsideFee;
+    }
   }
 
   // 2. Server-side coupon verification
@@ -430,58 +518,78 @@ export async function createOrder(orderPayload: {
         if (!coupon.maxUsage || (coupon.usageCount || 0) < coupon.maxUsage) {
           discount = Math.min(coupon.discount, calculatedSubtotal);
           appliedCouponCode = coupon.code;
-          // Increment coupon usage count
           await db.collection('coupons').updateOne({ code: cleanCode }, { $inc: { usageCount: 1 } });
         }
       }
     }
   }
 
-  const finalTotal = Math.max(0, calculatedSubtotal - discount);
+  const finalTotal = Math.max(0, calculatedSubtotal - discount + shippingFee);
 
-  // 3. For bKash / Nagad: Duplicate TrxID & Anti-Double-Submit Prevention
-  const trimmedDigits = orderPayload.senderLastDigits.trim();
-  if (trimmedDigits.length < 4) {
-    throw new Error('Please enter a valid TrxID or sender last digits');
-  }
+  // 3. Payment verification (bKash / Nagad require TrxID; COD uses 'COD')
+  const trimmedDigits =
+    orderPayload.paymentMethod === 'COD'
+      ? 'COD'
+      : (orderPayload.senderLastDigits || '').trim();
 
-  // Block already processed TrxIDs
-  const duplicateProcessed = await db.collection<OrderItem>('orders').findOne({
-    senderLastDigits: trimmedDigits,
-    paymentMethod: orderPayload.paymentMethod,
-    status: { $in: ['Completed', 'Delivered'] }
-  } as any);
+  if (orderPayload.paymentMethod !== 'COD') {
+    if (trimmedDigits.length < 4) {
+      throw new Error('Please enter a valid TrxID or sender last digits');
+    }
 
-  if (duplicateProcessed) {
-    throw new Error(`Transaction ID '${trimmedDigits}' has already been processed for order ${duplicateProcessed.id}`);
-  }
+    const duplicateProcessed = await db.collection<OrderItem>('orders').findOne({
+      senderLastDigits: trimmedDigits,
+      paymentMethod: orderPayload.paymentMethod,
+      status: { $in: ['Completed', 'Delivered'] }
+    } as any);
 
-  // Block accidental double-submit of identical Pending order within 2 minutes
-  const recentDuplicate = await db.collection<OrderItem>('orders').findOne({
-    gameId: game.id,
-    totalAmount: finalTotal,
-    senderLastDigits: trimmedDigits,
-    paymentMethod: orderPayload.paymentMethod,
-    status: { $in: ['Pending', 'Processing'] },
-    timestamp: { $gte: Date.now() - 120000 }
-  } as any);
+    if (duplicateProcessed) {
+      throw new Error(`Transaction ID '${trimmedDigits}' has already been processed for order ${duplicateProcessed.id}`);
+    }
 
-  if (recentDuplicate) {
-    throw new Error(`Duplicate submission detected. Order #${recentDuplicate.id} was just received.`);
+    const recentDuplicate = await db.collection<OrderItem>('orders').findOne({
+      gameId: orderPayload.gameId,
+      totalAmount: finalTotal,
+      senderLastDigits: trimmedDigits,
+      paymentMethod: orderPayload.paymentMethod,
+      status: { $in: ['Pending', 'Processing'] },
+      timestamp: { $gte: Date.now() - 120000 }
+    } as any);
+
+    if (recentDuplicate) {
+      throw new Error(`Duplicate submission detected. Order #${recentDuplicate.id} was just received.`);
+    }
   }
 
   // 4. Generate unique Order ID
   const orderId = 'SONIC-' + Math.floor(100000 + Math.random() * 900000);
+  const resolvedCustomData: Record<string, string> = {
+    ...mergedCustomData,
+    ...(orderPayload.customData || {}),
+    ...(orderPayload.shippingAddress
+      ? {
+          customer_name: orderPayload.shippingAddress.fullName,
+          phone: orderPayload.shippingAddress.phone,
+          delivery_zone:
+            orderPayload.shippingAddress.zone === 'inside_dhaka' ? 'Inside Dhaka' : 'Outside Dhaka',
+          city: orderPayload.shippingAddress.city,
+          address: orderPayload.shippingAddress.address,
+        }
+      : {}),
+  };
+
   const newOrder: OrderItem = {
     id: orderId,
     userId: orderPayload.userId,
-    gameId: game.id,
-    gameName: game.name,
+    orderType: isPhysicalOrder ? 'physical' : 'digital',
+    gameId: orderPayload.gameId,
+    gameName: primaryGameName,
     packages: verifiedPackages,
     totalAmount: finalTotal,
+    ...(isPhysicalOrder ? { shippingFee, shippingAddress: orderPayload.shippingAddress } : {}),
     paymentMethod: orderPayload.paymentMethod,
     senderLastDigits: trimmedDigits,
-    customData: accountCheck.normalizedCustomData,
+    customData: resolvedCustomData,
     status: 'Pending',
     date: getFormattedDate(),
     timestamp: Date.now(),
@@ -498,7 +606,7 @@ export async function createOrder(orderPayload: {
     type: 'NEW_ORDER',
     orderId,
     title: `New Order #${orderId}`,
-    message: `${game.name} (${pkgSummary}) — ৳${finalTotal} via ${orderPayload.paymentMethod}`,
+    message: `${primaryGameName} (${pkgSummary}) — ৳${finalTotal} via ${orderPayload.paymentMethod}`,
     amount: finalTotal,
     paymentMethod: orderPayload.paymentMethod,
     read: false,
@@ -510,7 +618,7 @@ export async function createOrder(orderPayload: {
   await addAuditLog(
     'CREATED',
     `Order: ${orderId}`,
-    `New order submitted for ${game.name} (৳${finalTotal}) via ${orderPayload.paymentMethod}`,
+    `New order submitted for ${primaryGameName} (৳${finalTotal}) via ${orderPayload.paymentMethod}`,
     orderPayload.userEmail || orderPayload.userId || 'Customer'
   );
 
@@ -544,7 +652,9 @@ export async function updateOrderStatus(
   orderId: string,
   newStatus: OrderStatus,
   author: string = 'admin',
-  adminNotes?: string
+  adminNotes?: string,
+  courierName?: string,
+  trackingCode?: string
 ): Promise<OrderItem> {
   const mongo = await getRequiredMongoClient('updateOrderStatus');
 
@@ -555,6 +665,8 @@ export async function updateOrderStatus(
   const oldStatus = order.status;
   const updateFields: any = { status: newStatus };
   if (adminNotes !== undefined) updateFields.adminNotes = adminNotes;
+  if (courierName !== undefined) updateFields.courierName = courierName;
+  if (trackingCode !== undefined) updateFields.trackingCode = trackingCode;
 
   await db.collection('orders').updateOne({ id: orderId } as any, { $set: updateFields });
 

@@ -134,7 +134,7 @@ export function ReviewsSliderSection({ initialReviews = [] }: ReviewsSliderSecti
 
       {(rev.gameName || rev.orderId) && (
         <div className="pt-2.5 border-t border-white/10 [html.light-theme_&]:border-slate-200 flex items-center justify-between gap-2 text-[10px] text-gray-400">
-          <span className="font-bold text-blue-600 [html.dark-theme_&]:text-sky-400 truncate">
+          <span className="font-bold text-[#E11D48] truncate">
             {rev.gameName}
             {rev.packageName ? ` • ${rev.packageName}` : ''}
           </span>
@@ -170,7 +170,7 @@ export function ReviewsSliderSection({ initialReviews = [] }: ReviewsSliderSecti
 
         <Link
           href="/reviews"
-          className="text-xs font-extrabold text-blue-600 hover:text-blue-700 [html.dark-theme_&]:text-sky-400 flex items-center gap-1 group transition-colors self-start sm:self-auto"
+          className="text-xs font-extrabold text-[#E11D48] hover:text-[#FF2D55] flex items-center gap-1 group transition-colors self-start sm:self-auto"
         >
           <span>View All Reviews</span>
           <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />

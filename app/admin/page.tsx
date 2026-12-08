@@ -70,11 +70,10 @@ export default function AdminPage() {
   const lastTopOrderIdRef = React.useRef<string | null>(null);
 
   useEffect(() => {
-    const savedTheme = localStorage.getItem('sonic_theme') as 'dark' | 'light';
-    if (savedTheme) {
-      setTheme(savedTheme);
-      document.documentElement.className = `${savedTheme}-theme`;
-    }
+    const savedTheme = localStorage.getItem('sonic_theme') as 'dark' | 'light' | null;
+    const active = savedTheme === 'dark' ? 'dark' : 'light';
+    setTheme(active);
+    document.documentElement.className = `${active}-theme`;
   }, []);
 
   const toggleTheme = () => {
@@ -142,7 +141,14 @@ export default function AdminPage() {
   const [editingTrustBadge, setEditingTrustBadge] = useState<TrustBadge | null>(null);
   const [editingUser, setEditingUser] = useState<UserProfile | null>(null);
   const [creatingUser, setCreatingUser] = useState<{ name: string; email: string; phone: string; password: string; role: UserProfile['role'] } | null>(null);
-  const [editingOrderNote, setEditingOrderNote] = useState<{ orderId: string; status: OrderItem['status']; note: string } | null>(null);
+  const [editingOrderNote, setEditingOrderNote] = useState<{
+    orderId: string;
+    status: OrderItem['status'];
+    note: string;
+    courierName?: string;
+    trackingCode?: string;
+  } | null>(null);
+  const [orderTypeFilter, setOrderTypeFilter] = useState<'all' | 'digital' | 'physical'>('all');
   const [healthCheck, setHealthCheck] = useState<{ status: string; category?: string; message?: string } | null>(null);
   const [userSearch, setUserSearch] = useState('');
   const [orderSearch, setOrderSearch] = useState('');
@@ -695,7 +701,13 @@ export default function AdminPage() {
     }
   };
 
-  const handleUpdateOrderStatus = async (orderId: string, status: OrderItem['status'], adminNote?: string) => {
+  const handleUpdateOrderStatus = async (
+    orderId: string,
+    status: OrderItem['status'],
+    adminNote?: string,
+    courierName?: string,
+    trackingCode?: string
+  ) => {
     try {
       const res = await fetch('/api/admin/orders', {
         method: 'PUT',
@@ -704,6 +716,8 @@ export default function AdminPage() {
           orderId,
           status,
           ...(adminNote !== undefined ? { adminNote } : {}),
+          ...(courierName !== undefined ? { courierName } : {}),
+          ...(trackingCode !== undefined ? { trackingCode } : {}),
           author: user?.name || 'Admin',
         }),
       });
@@ -1301,6 +1315,64 @@ export default function AdminPage() {
                   }
                 />
               </div>
+            </Card>
+
+            <Card variant="glass" className="p-5 space-y-4">
+              <div>
+                <h3 className="text-sm font-extrabold text-white [html.light-theme_&]:text-slate-900">Delivery Fees &amp; Cash on Delivery (Gaming Gadgets)</h3>
+                <p className="text-[11px] text-gray-400 [html.light-theme_&]:text-slate-500 mt-0.5">
+                  Configure district delivery charges and COD availability for physical gaming gadgets (COD is always hidden for UC/digital orders).
+                </p>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <Input
+                  label="Inside Dhaka Fee (BDT)"
+                  type="number"
+                  value={String(storeData.settings.insideDhakaDeliveryFee ?? 70)}
+                  onChange={e =>
+                    setStoreData({
+                      ...storeData,
+                      settings: { ...storeData.settings, insideDhakaDeliveryFee: Number(e.target.value) || 0 }
+                    })
+                  }
+                />
+                <Input
+                  label="Outside Dhaka Fee (BDT)"
+                  type="number"
+                  value={String(storeData.settings.outsideDhakaDeliveryFee ?? 130)}
+                  onChange={e =>
+                    setStoreData({
+                      ...storeData,
+                      settings: { ...storeData.settings, outsideDhakaDeliveryFee: Number(e.target.value) || 0 }
+                    })
+                  }
+                />
+                <Input
+                  label="Free Delivery Min Order (0 = Off)"
+                  type="number"
+                  value={String(storeData.settings.freeDeliveryMinOrder ?? 0)}
+                  onChange={e =>
+                    setStoreData({
+                      ...storeData,
+                      settings: { ...storeData.settings, freeDeliveryMinOrder: Number(e.target.value) || 0 }
+                    })
+                  }
+                />
+              </div>
+              <label className="flex items-center gap-2 text-xs font-bold text-white [html.light-theme_&]:text-slate-900 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={storeData.settings.enableCodForGadgets !== false}
+                  onChange={e =>
+                    setStoreData({
+                      ...storeData,
+                      settings: { ...storeData.settings, enableCodForGadgets: e.target.checked }
+                    })
+                  }
+                  className="rounded accent-rose-600"
+                />
+                <span>Enable Cash on Delivery (COD) for Pure Physical Gadget Carts</span>
+              </label>
             </Card>
 
             <Card variant="glass" className="p-5 space-y-4">
@@ -1977,17 +2049,74 @@ export default function AdminPage() {
                       onChange={e => setEditingGame({ ...editingGame, delivery_time: e.target.value })}
                     />
                     <div>
-                      <label className="block text-xs font-bold text-gray-300 [html.light-theme_&]:text-slate-800 mb-1.5">Order Type</label>
+                      <label className="block text-xs font-bold text-gray-300 [html.light-theme_&]:text-slate-800 mb-1.5">Product Type</label>
                       <select
                         value={editingGame.product_type}
-                        onChange={e => setEditingGame({ ...editingGame, product_type: e.target.value as 'in_game_id' | 'login_purchase' })}
+                        onChange={e => setEditingGame({ ...editingGame, product_type: e.target.value as 'in_game_id' | 'login_purchase' | 'physical_gadget' })}
                         className="w-full px-3 py-2 rounded-xl bg-white/10 [html.light-theme_&]:bg-black/5 border border-white/15 text-xs text-white [html.light-theme_&]:text-slate-900 font-bold"
                       >
-                        <option value="in_game_id" className="bg-black text-white">Player ID / Username</option>
-                        <option value="login_purchase" className="bg-black text-white">Account Login</option>
+                        <option value="in_game_id" className="bg-black text-white">Digital Top-Up (Player ID)</option>
+                        <option value="login_purchase" className="bg-black text-white">Digital Top-Up (Account Login)</option>
+                        <option value="physical_gadget" className="bg-black text-white">Physical Gaming Gadget</option>
                       </select>
                     </div>
                   </div>
+
+                  {editingGame.product_type === 'physical_gadget' && (
+                    <div className="p-3 rounded-xl bg-white/[0.04] [html.light-theme_&]:bg-slate-50 border border-white/10 [html.light-theme_&]:border-slate-200 space-y-3">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <Input
+                          label="Brand (e.g. Razer, Aula, KZ)"
+                          value={editingGame.brand || ''}
+                          onChange={e => setEditingGame({ ...editingGame, brand: e.target.value })}
+                        />
+                        <Input
+                          label="Warranty (e.g. 6 Months Official)"
+                          value={editingGame.warranty || ''}
+                          onChange={e => setEditingGame({ ...editingGame, warranty: e.target.value })}
+                        />
+                      </div>
+                      <Input
+                        label="Gallery Image URLs (comma-separated)"
+                        value={(editingGame.gallery || []).join(', ')}
+                        onChange={e =>
+                          setEditingGame({
+                            ...editingGame,
+                            gallery: e.target.value
+                              .split(',')
+                              .map(s => s.trim())
+                              .filter(Boolean),
+                          })
+                        }
+                        placeholder="https://i.ibb.co/..., https://i.ibb.co/..."
+                      />
+                      <div>
+                        <label className="block text-xs font-bold text-gray-300 [html.light-theme_&]:text-slate-800 mb-1">
+                          Technical Specs (one per line as Label: Value)
+                        </label>
+                        <textarea
+                          rows={3}
+                          value={(editingGame.specs || []).map(s => `${s.label}: ${s.value}`).join('\n')}
+                          onChange={e => {
+                            const specs = e.target.value
+                              .split('\n')
+                              .map(line => {
+                                const idx = line.indexOf(':');
+                                if (idx === -1) return null;
+                                return {
+                                  label: line.slice(0, idx).trim(),
+                                  value: line.slice(idx + 1).trim(),
+                                };
+                              })
+                              .filter((x): x is { label: string; value: string } => Boolean(x && x.label && x.value));
+                            setEditingGame({ ...editingGame, specs });
+                          }}
+                          placeholder={'Sensor: PixArt PAW3395\nPolling Rate: 4000Hz\nWeight: 54g'}
+                          className="w-full p-2.5 rounded-xl bg-white/5 border border-white/10 text-xs text-white [html.light-theme_&]:text-slate-900 [html.light-theme_&]:bg-white focus:outline-none focus:border-rose-500 font-mono"
+                        />
+                      </div>
+                    </div>
+                  )}
                   <div>
                     <label className="block text-xs font-bold text-gray-300 [html.light-theme_&]:text-slate-800 mb-1">Description</label>
                     <textarea
@@ -2365,7 +2494,12 @@ export default function AdminPage() {
               (o.senderLastDigits || '').toLowerCase().includes(q) ||
               customVals.some(val => val.includes(q));
             const matchFilter = orderFilter === 'all' || o.status === orderFilter;
-            return matchSearch && matchFilter;
+            const isPhysical = o.orderType === 'physical' || Boolean(o.shippingAddress);
+            const matchType =
+              orderTypeFilter === 'all' ||
+              (orderTypeFilter === 'physical' && isPhysical) ||
+              (orderTypeFilter === 'digital' && !isPhysical);
+            return matchSearch && matchFilter && matchType;
           });
           const paginatedOrders = paginateItems(filteredOrders, ordersPage, 10);
 
@@ -2419,13 +2553,24 @@ export default function AdminPage() {
                   className="w-full sm:w-52 px-3 py-1.5 rounded-xl bg-white/[0.06] [html.light-theme_&]:bg-slate-100 border border-white/15 [html.light-theme_&]:border-slate-300 text-xs text-white [html.light-theme_&]:text-slate-900 placeholder:text-gray-500 focus:outline-none focus:border-rose-500"
                 />
                 <select
+                  value={orderTypeFilter}
+                  onChange={e => { setOrderTypeFilter(e.target.value as any); setOrdersPage(1); }}
+                  className="w-full sm:w-auto px-3 py-1.5 rounded-xl bg-white/[0.08] [html.light-theme_&]:bg-slate-100 border border-white/15 [html.light-theme_&]:border-slate-300 text-xs text-white [html.light-theme_&]:text-slate-900 font-bold"
+                >
+                  <option value="all" className="bg-black text-white">All Types</option>
+                  <option value="digital" className="bg-black text-white">Digital Top-Ups</option>
+                  <option value="physical" className="bg-black text-white">Physical Gadgets</option>
+                </select>
+                <select
                   value={orderFilter}
                   onChange={e => { setOrderFilter(e.target.value); setOrdersPage(1); }}
                   className="w-full sm:w-auto px-3 py-1.5 rounded-xl bg-white/[0.08] [html.light-theme_&]:bg-slate-100 border border-white/15 [html.light-theme_&]:border-slate-300 text-xs text-white [html.light-theme_&]:text-slate-900 font-bold"
                 >
-                  <option value="all" className="bg-black text-white">All Orders</option>
+                  <option value="all" className="bg-black text-white">All Statuses</option>
                   <option value="Pending" className="bg-black text-white">Pending ⏳</option>
                   <option value="Processing" className="bg-black text-white">Processing ⚙️</option>
+                  <option value="Packed" className="bg-black text-white">Packed 📦</option>
+                  <option value="Shipped" className="bg-black text-white">Shipped 🚚</option>
                   <option value="Delivered" className="bg-black text-white">Delivered 🚀</option>
                   <option value="Completed" className="bg-black text-white">Completed ✅</option>
                   <option value="Failed" className="bg-black text-white">Failed ⚠️</option>
@@ -2457,13 +2602,15 @@ export default function AdminPage() {
                               ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
                               : order.status === 'Pending'
                               ? 'bg-rose-500/20 text-rose-400 border border-rose-500/30'
-                              : order.status === 'Processing'
+                              : order.status === 'Processing' || order.status === 'Packed' || order.status === 'Shipped'
                               ? 'bg-blue-500/20 text-cyan-400 border border-cyan-500/30'
                               : 'bg-white/10 text-white'
                           }`}
                         >
                           <option value="Pending" className="bg-black text-white">Pending ⏳</option>
                           <option value="Processing" className="bg-black text-white">Processing ⚙️</option>
+                          <option value="Packed" className="bg-black text-white">Packed 📦</option>
+                          <option value="Shipped" className="bg-black text-white">Shipped 🚚</option>
                           <option value="Delivered" className="bg-black text-white">Delivered 🚀</option>
                           <option value="Completed" className="bg-black text-white">Completed ✅</option>
                           <option value="Failed" className="bg-black text-white">Failed ⚠️</option>
@@ -2483,8 +2630,16 @@ export default function AdminPage() {
                           variant="ghost"
                           size="sm"
                           icon={<Edit2 className="w-3.5 h-3.5" />}
-                          onClick={() => setEditingOrderNote({ orderId: order.id, status: order.status, note: order.adminNotes || '' })}
-                          title="Add/Edit Admin Note"
+                          onClick={() =>
+                            setEditingOrderNote({
+                              orderId: order.id,
+                              status: order.status,
+                              note: order.adminNotes || '',
+                              courierName: order.courierName || '',
+                              trackingCode: order.trackingCode || '',
+                            })
+                          }
+                          title="Add/Edit Admin Note & Courier"
                         >
                           Note
                         </Button>
@@ -2555,12 +2710,26 @@ export default function AdminPage() {
                     itemLabel="orders"
                   />
 
-            {/* Order Note Modal */}
-            <Modal isOpen={Boolean(editingOrderNote)} onClose={() => setEditingOrderNote(null)} title="Update Order Admin Note">
+            {/* Order Note & Courier Modal */}
+            <Modal isOpen={Boolean(editingOrderNote)} onClose={() => setEditingOrderNote(null)} title="Update Order Note &amp; Courier Tracking">
               {editingOrderNote && (
                 <div className="space-y-3">
                   <div className="text-xs text-gray-400">
-                    Order ID: <strong className="text-white font-mono">{editingOrderNote.orderId}</strong>
+                    Order ID: <strong className="text-white [html.light-theme_&]:text-slate-900 font-mono">{editingOrderNote.orderId}</strong>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <Input
+                      label="Courier (Pathao / Steadfast / RedX)"
+                      value={editingOrderNote.courierName || ''}
+                      onChange={e => setEditingOrderNote({ ...editingOrderNote, courierName: e.target.value })}
+                      placeholder="e.g. Steadfast"
+                    />
+                    <Input
+                      label="Tracking / Consignment ID"
+                      value={editingOrderNote.trackingCode || ''}
+                      onChange={e => setEditingOrderNote({ ...editingOrderNote, trackingCode: e.target.value })}
+                      placeholder="e.g. SF-928371"
+                    />
                   </div>
                   <textarea
                     rows={3}
@@ -2571,8 +2740,20 @@ export default function AdminPage() {
                   />
                   <div className="flex justify-end gap-2 pt-2 border-t border-white/10">
                     <Button variant="ghost" size="sm" onClick={() => setEditingOrderNote(null)}>Cancel</Button>
-                    <Button variant="primary" size="sm" onClick={() => handleUpdateOrderStatus(editingOrderNote.orderId, editingOrderNote.status, editingOrderNote.note)}>
-                      Save Note
+                    <Button
+                      variant="primary"
+                      size="sm"
+                      onClick={() =>
+                        handleUpdateOrderStatus(
+                          editingOrderNote.orderId,
+                          editingOrderNote.status,
+                          editingOrderNote.note,
+                          editingOrderNote.courierName,
+                          editingOrderNote.trackingCode
+                        )
+                      }
+                    >
+                      Save Details
                     </Button>
                   </div>
                 </div>

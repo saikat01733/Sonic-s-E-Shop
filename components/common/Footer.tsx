@@ -186,15 +186,15 @@ export default function Footer({ settings }: FooterProps) {
             </ul>
           </div>
 
-          {/* Col 3: Popular Top-Ups */}
+          {/* Col 3: Popular Top-Ups & Policies */}
           <div className="space-y-2">
             <h4 className="text-xs font-bold text-white [html.light-theme_&]:text-slate-900 uppercase tracking-wider">{t('popularTopups')}</h4>
             <ul className="space-y-1.5 text-xs">
-              <li><Link href="/games/efootball-coin" className="hover:text-rose-400 [html.light-theme_&]:hover:text-rose-600 transition-colors">eFootball™ Coins Top-Up</Link></li>
-              <li><Link href="/games/pubg-mobile-uc" className="hover:text-rose-400 [html.light-theme_&]:hover:text-rose-600 transition-colors">PUBG Mobile UC Top-Up</Link></li>
-              <li><Link href="/games/roblox-robux" className="hover:text-rose-400 [html.light-theme_&]:hover:text-rose-600 transition-colors">Roblox Robux Top-Up</Link></li>
-              <li><Link href="/orders" className="hover:text-rose-400 [html.light-theme_&]:hover:text-rose-600 transition-colors">{t('navOrders')}</Link></li>
-              <li><Link href="/reviews" className="hover:text-rose-400 [html.light-theme_&]:hover:text-rose-600 transition-colors">{t('navReviews')}</Link></li>
+              <li><Link href="/games?type=gadgets" className="hover:text-[#E11D48] transition-colors">Gaming Gadgets</Link></li>
+              <li><Link href="/games?type=topups" className="hover:text-[#E11D48] transition-colors">Game Top-Ups (UC / Coins)</Link></li>
+              <li><Link href="/refund-policy" className="hover:text-[#E11D48] transition-colors">Refund &amp; Return Policy</Link></li>
+              <li><Link href="/privacy-policy" className="hover:text-[#E11D48] transition-colors">Privacy Policy</Link></li>
+              <li><Link href="/contact" className="hover:text-[#E11D48] transition-colors">Contact Us</Link></li>
             </ul>
           </div>
 

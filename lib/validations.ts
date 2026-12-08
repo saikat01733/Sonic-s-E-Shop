@@ -17,10 +17,30 @@ export function sanitizeString(val: string): string {
 /**
  * Schema for customer order submissions
  */
+export const ShippingAddressSchema = z.object({
+  fullName: z.string().min(2, 'Full name is required').max(100),
+  phone: z.string().min(10, 'Valid phone number is required').max(25),
+  zone: z.enum(['inside_dhaka', 'outside_dhaka']),
+  city: z.string().min(2, 'City / District is required').max(80),
+  address: z.string().min(5, 'Full delivery address is required').max(300),
+  note: z.string().max(200).optional(),
+});
+
 export const OrderSubmissionSchema = z.object({
-  gameId: z.string().min(1, 'Game ID is required').max(100),
-  gameName: z.string().min(1, 'Game name is required').max(150),
-  packageIds: z.array(z.string().min(1)).min(1, 'At least one package must be selected').optional(),
+  gameId: z.string().min(1, 'Product ID is required').max(100),
+  gameName: z.string().min(1, 'Product name is required').max(150),
+  orderType: z.enum(['digital', 'physical']).optional(),
+  packageIds: z.array(z.string().min(1)).min(1, 'At least one item/variant must be selected').optional(),
+  cartItems: z
+    .array(
+      z.object({
+        gameId: z.string().min(1),
+        packageId: z.string().min(1),
+        quantity: z.coerce.number().int().min(1).max(20).default(1),
+        customData: z.record(z.string(), z.any()).optional(),
+      })
+    )
+    .optional(),
   packages: z.array(
     z.object({
       id: z.string().min(1),
@@ -29,15 +49,18 @@ export const OrderSubmissionSchema = z.object({
       originalPrice: z.number().nonnegative().optional(),
       inStock: z.boolean().default(true).optional(),
       badge: z.string().max(50).optional(),
+      quantity: z.number().int().min(1).max(20).optional(),
     })
   ).min(1, 'At least one package must be selected').optional(),
   totalAmount: z.number().nonnegative().optional(),
-  paymentMethod: z.enum(['bKash', 'Nagad']),
+  paymentMethod: z.enum(['bKash', 'Nagad', 'COD']),
   senderLastDigits: z
     .string()
-    .min(4, 'Sender number or TrxID must be at least 4 characters')
     .max(50, 'Sender digits cannot exceed 50 characters')
-    .regex(/^[a-zA-Z0-9\s-]+$/, 'Contains invalid characters or malicious script'),
+    .regex(/^[a-zA-Z0-9\s-]*$/, 'Contains invalid characters or malicious script')
+    .optional()
+    .default('COD'),
+  shippingAddress: ShippingAddressSchema.optional(),
   couponCode: z.string().max(50).optional(),
   customData: z.record(z.string(), z.any()).optional().default({}),
 });
@@ -89,6 +112,10 @@ export const SiteSettingsSchema = z.object({
     .nullish(),
   slides: z.array(HeroSlideSchema).nullish(),
   whyChooseUs: z.any().optional(),
+  insideDhakaDeliveryFee: z.coerce.number().nonnegative().optional(),
+  outsideDhakaDeliveryFee: z.coerce.number().nonnegative().optional(),
+  freeDeliveryMinOrder: z.coerce.number().nonnegative().optional(),
+  enableCodForGadgets: z.boolean().optional(),
 }).passthrough();
 
 /**
@@ -181,8 +208,10 @@ export const UserCreateSchema = z.object({
  */
 export const OrderStatusUpdateSchema = z.object({
   orderId: z.string().min(1).max(100),
-  status: z.enum(['Pending', 'Processing', 'Completed', 'Delivered', 'Failed', 'Refunded', 'Cancelled']),
+  status: z.enum(['Pending', 'Processing', 'Packed', 'Shipped', 'Completed', 'Delivered', 'Failed', 'Refunded', 'Cancelled']),
   adminNote: z.string().max(500).optional(),
+  courierName: z.string().max(80).optional(),
+  trackingCode: z.string().max(80).optional(),
   author: z.string().max(100).optional().default('admin'),
 });
 

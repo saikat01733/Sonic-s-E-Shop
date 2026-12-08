@@ -1,4 +1,4 @@
-export type Locale = 'en' | 'bn';
+export type Locale = "en" | "bn";
 
 export const translations = {
   en: {
@@ -69,14 +69,15 @@ export const translations = {
 
     // Coupons Page
     couponTitle: "Special Coupons & Promo Vouchers",
-    couponSubtitle: "Apply these exclusive coupons at checkout to enjoy instant cash discounts!",
+    couponSubtitle: "",
     copyCode: "Copy Code",
     minSpendText: "Min spend:",
     validUntil: "Valid until:",
 
     // Orders Page
     orderTrackingTitle: "Live Order Tracking & Digital Receipt",
-    orderTrackingSubtitle: "Search by your Order ID or bKash/Nagad sender phone number to check status.",
+    orderTrackingSubtitle:
+      "Search by your Order ID or bKash/Nagad sender phone number to check status.",
     searchOrderPlaceholder: "Enter Order ID (e.g. SONIC-123456) or Phone...",
     trackBtn: "Track Order",
     recentOrders: "Recent Orders",
@@ -98,14 +99,16 @@ export const translations = {
 
     // Account Page
     accountTitle: "Customer Account Profile",
-    accountSubtitle: "Manage your gamer credentials, security settings, and preferences.",
+    accountSubtitle:
+      "Manage your gamer credentials, security settings, and preferences.",
     pullLampTip: "Pull the cord down to turn the vintage lamp on/off!",
     loginSignup: "Login / Register with Phone",
     orderHistory: "View My Orders",
 
     // Admin CMS
     adminTitle: "Sonic CMS Control Center",
-    adminSubtitle: "Full A-to-Z control over all games, packages, prices, stock, coupons, and orders.",
+    adminSubtitle:
+      "Full A-to-Z control over all games, packages, prices, stock, coupons, and orders.",
     tabOverview: "Overview & Analytics",
     tabGames: "Manage Games",
     tabPackages: "Packages & Prices",
@@ -195,14 +198,16 @@ export const translations = {
 
     // Coupons Page
     couponTitle: "বিশেষ কুপন ও ডিসকাউন্ট ভাউচার",
-    couponSubtitle: "চেকআউটের সময় এই এক্সক্লুসিভ কোডগুলো ব্যবহার করে আকর্ষণীয় ছাড় উপভোগ করুন!",
+    couponSubtitle:
+      "চেকআউটের সময় এই এক্সক্লুসিভ কোডগুলো ব্যবহার করে আকর্ষণীয় ছাড় উপভোগ করুন!",
     copyCode: "কোড কপি করুন",
     minSpendText: "সর্বনিম্ন খরচ:",
     validUntil: "মেয়াদ শেষ:",
 
     // Orders Page
     orderTrackingTitle: "লাইভ অর্ডার ট্র্যাকিং ও রসিদ",
-    orderTrackingSubtitle: "অর্ডার আইডি অথবা বিকাশ/নগদ প্রেরক নম্বর দিয়ে আপনার অর্ডারের বর্তমান অবস্থা দেখুন।",
+    orderTrackingSubtitle:
+      "অর্ডার আইডি অথবা বিকাশ/নগদ প্রেরক নম্বর দিয়ে আপনার অর্ডারের বর্তমান অবস্থা দেখুন।",
     searchOrderPlaceholder: "অর্ডার আইডি (e.g. SONIC-123456) বা ফোন লিখুন...",
     trackBtn: "ট্র্যাক করুন",
     recentOrders: "সাম্প্রতিক অর্ডারসমূহ",
@@ -224,14 +229,16 @@ export const translations = {
 
     // Account Page
     accountTitle: "কাস্টমার একাউন্ট প্রোফাইল",
-    accountSubtitle: "আপনার গেমার ক্রেডেনশিয়াল, সিকিউরিটি এবং প্রেফারেন্স পরিচালনা করুন।",
+    accountSubtitle:
+      "আপনার গেমার ক্রেডেনশিয়াল, সিকিউরিটি এবং প্রেফারেন্স পরিচালনা করুন।",
     pullLampTip: "দড়িটি নিচে টেনে ভিন্টেজ লাইট অন/অফ করুন!",
     loginSignup: "মোবাইল নম্বর দিয়ে লগইন / রেজিস্ট্রেশন",
     orderHistory: "আমার অর্ডার হিস্ট্রি",
 
     // Admin CMS
     adminTitle: "সনিক CMS কন্ট্রোল সেন্টার",
-    adminSubtitle: "সকল গেম, প্যাকেজ, মূল্য, স্টক, কুপন এবং অর্ডারের সম্পূর্ণ A to Z নিয়ন্ত্রণ।",
+    adminSubtitle:
+      "সকল গেম, প্যাকেজ, মূল্য, স্টক, কুপন এবং অর্ডারের সম্পূর্ণ A to Z নিয়ন্ত্রণ।",
     tabOverview: "ওভারভিউ ও অ্যানালিটিক্স",
     tabGames: "গেম পরিচালনা",
     tabPackages: "প্যাকেজ ও মূল্য",

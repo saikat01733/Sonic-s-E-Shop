@@ -2,10 +2,12 @@ import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { LanguageProvider } from '@/hooks/use-language';
 import { AuthProvider } from '@/hooks/use-auth';
+import { CartProvider } from '@/hooks/use-cart';
 import BottomDock from '@/components/common/BottomDock';
 import WhatsAppFloat from '@/components/common/WhatsAppFloat';
 import VisitorTracker from '@/components/common/VisitorTracker';
 import CompletedOrderReviewPrompt from '@/components/common/CompletedOrderReviewPrompt';
+import CartDrawer from '@/components/common/CartDrawer';
 import { Analytics } from '@vercel/analytics/next';
 import { getCanonicalSiteUrl } from '@/lib/seo';
 
@@ -85,7 +87,7 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: '#020617',
+  themeColor: '#E11D48',
 };
 
 export default function RootLayout({
@@ -137,16 +139,17 @@ export default function RootLayout({
   };
 
   return (
-    <html lang="en" className="dark-theme" suppressHydrationWarning>
+    <html lang="en" className="light-theme" suppressHydrationWarning>
       <head>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(schemaData) }}
         />
       </head>
-      <body className="antialiased selection:bg-blue-600 selection:text-white relative min-h-screen">
+      <body className="antialiased selection:bg-[#E11D48] selection:text-white relative min-h-screen bg-[#F7F8FA] text-[#0F172A]">
         <AuthProvider>
           <LanguageProvider>
+            <CartProvider>
             {/* Deep Ocean Blue Ambient Lighting Engine */}
             <div className="fixed inset-0 overflow-hidden pointer-events-none z-0">
               <div className="ambient-glow-ocean" />
@@ -171,8 +174,10 @@ export default function RootLayout({
             <CompletedOrderReviewPrompt />
 
             {/* Built-in Visitor/IP Tracker + Vercel Web Analytics */}
+            <CartDrawer />
             <VisitorTracker />
             <Analytics />
+            </CartProvider>
           </LanguageProvider>
         </AuthProvider>
       </body>

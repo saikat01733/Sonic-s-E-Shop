@@ -15,6 +15,7 @@ import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import { useLanguage } from '@/hooks/use-language';
 import { useAuth } from '@/hooks/use-auth';
+import { useCart } from '@/hooks/use-cart';
 import { GameItem, PackageItem, SiteSettings, CouponItem, OrderItem } from '@/lib/types';
 import { resolveCheckoutFields, validateAccountFields } from '@/lib/order-fields';
 import {
@@ -24,6 +25,9 @@ import {
   ChevronUp,
   HelpCircle,
   AlertCircle,
+  ShoppingBag,
+  Truck,
+  Cpu,
 } from 'lucide-react';
 
 interface GameDetailClientProps {
@@ -41,19 +45,47 @@ export default function GameDetailClient({
 }: GameDetailClientProps) {
   const router = useRouter();
   const pathname = usePathname();
-  const { isAuthenticated } = useAuth();
+  const { user, isAuthenticated } = useAuth();
+  const { addItem } = useCart();
   const [game] = useState<GameItem>(initialGame);
+  const isGadget = game.product_type === 'physical_gadget';
+  const galleryImages = useMemo(() => {
+    const imgs = [game.poster, ...(game.gallery || [])].filter(Boolean);
+    return imgs.length > 0 ? Array.from(new Set(imgs)) : ['/banner.webp'];
+  }, [game.poster, game.gallery]);
+  const [activeImage, setActiveImage] = useState(galleryImages[0]);
+
   const [formData, setFormData] = useState<Record<string, string>>({});
+  const [shippingName, setShippingName] = useState('');
+  const [shippingPhone, setShippingPhone] = useState('');
+  const [shippingZone, setShippingZone] = useState<'inside_dhaka' | 'outside_dhaka'>('inside_dhaka');
+  const [shippingCity, setShippingCity] = useState('Dhaka');
+  const [shippingAddress, setShippingAddress] = useState('');
+  const [shippingNote, setShippingNote] = useState('');
+
   const [touchedFields, setTouchedFields] = useState<Record<string, boolean>>({});
   const [showAllErrors, setShowAllErrors] = useState(false);
-  const [selectedPackages, setSelectedPackages] = useState<PackageItem[]>([]);
+  const [selectedPackages, setSelectedPackages] = useState<PackageItem[]>(() => {
+    if (isGadget) {
+      const first = (game.packages || []).find(p => p.stock !== false);
+      return first ? [first] : [];
+    }
+    return [];
+  });
   const [appliedCoupon, setAppliedCoupon] = useState<CouponItem | null>(null);
-  const [draftPayment, setDraftPayment] = useState<{ method?: 'bKash' | 'Nagad'; lastDigits?: string; couponCode?: string }>({});
+  const [draftPayment, setDraftPayment] = useState<{ method?: 'bKash' | 'Nagad' | 'COD'; lastDigits?: string; couponCode?: string }>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [viewingOrder, setViewingOrder] = useState<OrderItem | null>(null);
   const [reviewingOrder, setReviewingOrder] = useState<OrderItem | null>(null);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const step1Ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (user) {
+      if (!shippingName && user.name) setShippingName(user.name);
+      if (!shippingPhone && user.phone) setShippingPhone(user.phone);
+    }
+  }, [user, shippingName, shippingPhone]);
 
   const { toast, showToast, dismissToast } = useToast();
   const { t, locale } = useLanguage();
@@ -133,7 +165,36 @@ export default function GameDetailClient({
     showToast(t('couponApplied'), `${match.code} applied! Saved ৳${match.discount}`, '🎟️');
   };
 
-  const handleSubmitOrder = async (method: 'bKash' | 'Nagad', lastDigits: string) => {
+  const shippingFee = useMemo(() => {
+    if (!isGadget || subtotal <= 0) return 0;
+    const insideFee = Number(settings.insideDhakaDeliveryFee ?? 70);
+    const outsideFee = Number(settings.outsideDhakaDeliveryFee ?? 130);
+    const freeMin = Number(settings.freeDeliveryMinOrder ?? 0);
+    if (freeMin > 0 && subtotal >= freeMin) return 0;
+    return shippingZone === 'inside_dhaka' ? insideFee : outsideFee;
+  }, [isGadget, subtotal, settings, shippingZone]);
+
+  const handleAddToCart = () => {
+    if (selectedPackages.length === 0) {
+      showToast('Select Variant', 'Please choose a product variant/option first.', '⚠️');
+      return;
+    }
+    for (const pkg of selectedPackages) {
+      if (!pkg.price || pkg.stock === false) continue;
+      addItem({
+        gameId: game.id,
+        slug: game.slug,
+        gameName: game.name,
+        productType: isGadget ? 'physical' : 'digital',
+        packageId: pkg.id,
+        packageName: pkg.name,
+        price: Number(pkg.price),
+        image: activeImage || game.poster,
+      });
+    }
+  };
+
+  const handleSubmitOrder = async (method: 'bKash' | 'Nagad' | 'COD', lastDigits: string) => {
     if (!game) return;
 
     if (!isAuthenticated) {
@@ -157,7 +218,13 @@ export default function GameDetailClient({
       return;
     }
 
-    if (!accountValidation.valid) {
+    if (isGadget) {
+      if (shippingName.trim().length < 2 || shippingPhone.trim().length < 10 || shippingCity.trim().length < 2 || shippingAddress.trim().length < 5) {
+        step1Ref.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        showToast('Delivery Info Required', 'Please enter full name, phone, city, and full delivery address.', '⚠️');
+        return;
+      }
+    } else if (!accountValidation.valid) {
       setShowAllErrors(true);
       step1Ref.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       showToast(
@@ -173,13 +240,13 @@ export default function GameDetailClient({
       return;
     }
 
-    if (!lastDigits || lastDigits.trim().length < 4) {
+    if (method !== 'COD' && (!lastDigits || lastDigits.trim().length < 4)) {
       showToast('Missing Payment Info', 'Please enter your last 4 digits or TrxID.', '⚠️');
       return;
     }
 
     const discount = appliedCoupon ? appliedCoupon.discount : 0;
-    const grandTotal = Math.max(0, subtotal - discount);
+    const grandTotal = Math.max(0, subtotal - discount + shippingFee);
 
     setIsSubmitting(true);
     try {
@@ -189,13 +256,25 @@ export default function GameDetailClient({
         body: JSON.stringify({
           gameId: game.id,
           gameName: game.name,
+          orderType: isGadget ? 'physical' : 'digital',
           packageIds: selectedPackages.map(p => p.id),
           packages: selectedPackages,
           totalAmount: grandTotal,
           paymentMethod: method,
-          senderLastDigits: lastDigits.trim(),
+          senderLastDigits: method === 'COD' ? 'COD' : lastDigits.trim(),
           couponCode: appliedCoupon?.code,
-          customData: accountValidation.normalizedCustomData,
+          ...(isGadget
+            ? {
+                shippingAddress: {
+                  fullName: shippingName.trim(),
+                  phone: shippingPhone.trim(),
+                  zone: shippingZone,
+                  city: shippingCity.trim(),
+                  address: shippingAddress.trim(),
+                  note: shippingNote.trim() || undefined,
+                },
+              }
+            : { customData: accountValidation.normalizedCustomData }),
         }),
       });
 
@@ -220,28 +299,33 @@ export default function GameDetailClient({
       <Navbar settings={settings} games={allGames} />
 
       <main className="flex-1 max-w-6xl mx-auto px-4 sm:px-6 mt-6 w-full space-y-8 pb-12">
-        {/* Widescreen Game Header Banner */}
-        <Card variant="glass" className="overflow-hidden p-0 border border-white/20">
-          <div className="relative aspect-[21/9] sm:aspect-[24/7] w-full overflow-hidden bg-black/50">
+        {/* Widescreen Product / Game Header Banner */}
+        <Card variant="glass" className="overflow-hidden p-0 border border-[#E2E8F0] bg-white">
+          <div className="relative aspect-[21/9] sm:aspect-[24/7] w-full overflow-hidden bg-slate-900">
             <img
-              src={game.poster}
+              src={activeImage}
               alt={game.name}
               className="w-full h-full object-cover"
               onError={(e: any) => (e.target.src = '/banner.webp')}
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#06080d] via-black/40 to-transparent" />
-            <div className="absolute inset-0 bg-gradient-to-r from-[#06080d]/80 via-transparent to-[#06080d]/80" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#0F172A]/95 via-[#0F172A]/45 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#0F172A]/80 via-transparent to-[#0F172A]/70" />
 
             <div className="absolute bottom-4 sm:bottom-6 left-4 sm:left-6 flex flex-col sm:flex-row sm:items-end justify-between right-4 sm:right-6 gap-3">
               <div>
-                <div className="flex items-center gap-2 mb-1.5">
+                <div className="flex flex-wrap items-center gap-2 mb-1.5">
                   <span
-                    className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase text-white shadow-md backdrop-blur-md"
-                    style={{ backgroundColor: `${game.badge_color}90`, border: `1px solid ${game.badge_color}` }}
+                    className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase text-white shadow-md"
+                    style={{ backgroundColor: game.badge_color || '#E11D48' }}
                   >
-                    {game.badge}
+                    {game.badge || (isGadget ? 'GAMING GEAR' : 'INSTANT')}
                   </span>
-                  <Badge variant="speed" icon={<Zap className="w-3 h-3 text-cyan-400" />}>
+                  {game.brand && (
+                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase text-[#0F172A] bg-white shadow">
+                      {game.brand}
+                    </span>
+                  )}
+                  <Badge variant="speed" icon={<Zap className="w-3 h-3 text-[#06B6D4]" />}>
                     {game.delivery_time}
                   </Badge>
                 </div>
@@ -253,21 +337,118 @@ export default function GameDetailClient({
                 </p>
               </div>
 
-              <div className="hidden sm:flex items-center gap-1.5 text-xs text-emerald-300 font-bold bg-white/[0.08] px-3 py-1.5 rounded-full border border-white/20 backdrop-blur-xl">
+              <div className="hidden sm:flex items-center gap-1.5 text-xs text-emerald-300 font-bold bg-black/50 px-3 py-1.5 rounded-full border border-white/20 backdrop-blur-xl">
                 <ShieldCheck className="w-4 h-4" />
-                <span>{t('secureGuaranteed')}</span>
+                <span>{isGadget && game.warranty ? game.warranty : t('secureGuaranteed')}</span>
               </div>
             </div>
           </div>
+
+          {galleryImages.length > 1 && (
+            <div className="p-3 bg-white border-t border-[#E2E8F0] flex items-center gap-2 overflow-x-auto">
+              {galleryImages.map((imgUrl, idx) => (
+                <button
+                  key={`${imgUrl}-${idx}`}
+                  type="button"
+                  onClick={() => setActiveImage(imgUrl)}
+                  className={`w-16 h-12 rounded-xl overflow-hidden border-2 flex-shrink-0 cursor-pointer transition-all ${
+                    activeImage === imgUrl ? 'border-[#E11D48] scale-105' : 'border-[#E2E8F0] opacity-75 hover:opacity-100'
+                  }`}
+                >
+                  <img src={imgUrl} alt={`${game.name} view ${idx + 1}`} className="w-full h-full object-cover" />
+                </button>
+              ))}
+            </div>
+          )}
         </Card>
 
         {/* 2-Column Responsive Layout: Steps on Left, Checkout Box on Right */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
           {/* Left Column: Step 1 (Account Info) & Step 2 (Package Selector) */}
           <div className="lg:col-span-2 space-y-6">
-            {/* Step 1: Contextual Account Input + Required WhatsApp */}
+            {/* Step 1: Conditional Shipping Info (Physical Gadget) OR Account Info (Digital Top-Up) */}
             <div ref={step1Ref}>
-              <Card variant="glass" className="p-5 sm:p-6 space-y-4 border-white/20 [html.light-theme_&]:border-slate-200">
+              {isGadget ? (
+                <Card variant="glass" className="p-5 sm:p-6 space-y-4 border-[#E2E8F0] bg-white">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#E2E8F0] pb-3">
+                    <div className="flex items-center gap-2.5">
+                      <div className="w-7 h-7 rounded-xl bg-[#E11D48] text-white font-black text-xs flex items-center justify-center flex-shrink-0">
+                        ১
+                      </div>
+                      <div>
+                        <h3 className="text-sm font-extrabold text-[#0F172A]">Delivery Address &amp; District</h3>
+                        <p className="text-[11px] text-[#64748B]">Courier delivery via Pathao / Steadfast / RedX</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() => setShippingZone('inside_dhaka')}
+                      className={`p-2.5 rounded-xl border text-xs font-bold text-left cursor-pointer transition-all ${
+                        shippingZone === 'inside_dhaka'
+                          ? 'bg-[#0F172A] text-white border-[#0F172A]'
+                          : 'bg-[#F7F8FA] border-[#E2E8F0] text-[#1E293B]'
+                      }`}
+                    >
+                      <div>Inside Dhaka</div>
+                      <div className="text-[10px] opacity-80">৳{Number(settings.insideDhakaDeliveryFee ?? 70)}</div>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setShippingZone('outside_dhaka')}
+                      className={`p-2.5 rounded-xl border text-xs font-bold text-left cursor-pointer transition-all ${
+                        shippingZone === 'outside_dhaka'
+                          ? 'bg-[#0F172A] text-white border-[#0F172A]'
+                          : 'bg-[#F7F8FA] border-[#E2E8F0] text-[#1E293B]'
+                      }`}
+                    >
+                      <div>Outside Dhaka</div>
+                      <div className="text-[10px] opacity-80">৳{Number(settings.outsideDhakaDeliveryFee ?? 130)}</div>
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <input
+                      type="text"
+                      value={shippingName}
+                      onChange={e => setShippingName(e.target.value)}
+                      placeholder="Full Name *"
+                      className="w-full py-2.5 px-3.5 rounded-xl bg-[#F7F8FA] border border-[#E2E8F0] text-xs text-[#0F172A] focus:outline-none focus:border-[#E11D48]"
+                    />
+                    <input
+                      type="tel"
+                      value={shippingPhone}
+                      onChange={e => setShippingPhone(e.target.value)}
+                      placeholder="Active Phone (01XXXXXXXXX) *"
+                      className="w-full py-2.5 px-3.5 rounded-xl bg-[#F7F8FA] border border-[#E2E8F0] text-xs text-[#0F172A] font-mono focus:outline-none focus:border-[#E11D48]"
+                    />
+                    <input
+                      type="text"
+                      value={shippingCity}
+                      onChange={e => setShippingCity(e.target.value)}
+                      placeholder="City / District *"
+                      className="w-full py-2.5 px-3.5 rounded-xl bg-[#F7F8FA] border border-[#E2E8F0] text-xs text-[#0F172A] focus:outline-none focus:border-[#E11D48]"
+                    />
+                    <input
+                      type="text"
+                      value={shippingNote}
+                      onChange={e => setShippingNote(e.target.value)}
+                      placeholder="Delivery Note (Optional)"
+                      className="w-full py-2.5 px-3.5 rounded-xl bg-[#F7F8FA] border border-[#E2E8F0] text-xs text-[#0F172A] focus:outline-none focus:border-[#E11D48]"
+                    />
+                    <textarea
+                      rows={2}
+                      value={shippingAddress}
+                      onChange={e => setShippingAddress(e.target.value)}
+                      placeholder="Full Address (House, Road, Area, Thana) *"
+                      className="sm:col-span-2 w-full py-2.5 px-3.5 rounded-xl bg-[#F7F8FA] border border-[#E2E8F0] text-xs text-[#0F172A] focus:outline-none focus:border-[#E11D48]"
+                    />
+                  </div>
+                </Card>
+              ) : (
+                <Card variant="glass" className="p-5 sm:p-6 space-y-4 border-white/20 [html.light-theme_&]:border-slate-200">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-white/15 [html.light-theme_&]:border-slate-200 pb-3">
                   <div className="flex items-center gap-2.5">
                     <div className="w-7 h-7 rounded-xl bg-gradient-to-tr from-rose-600 to-rose-700 text-white font-black text-xs flex items-center justify-center shadow-lg shadow-rose-600/30 flex-shrink-0">
@@ -331,14 +512,46 @@ export default function GameDetailClient({
                   })}
                 </div>
               </Card>
+              )}
             </div>
 
-            {/* Step 2: Package Selector Grid */}
+            {/* Step 2: Package / Variant Selector + Add to Unified Cart */}
             <PackageSelector
               packages={game.packages}
               selectedPackages={selectedPackages}
               onTogglePackage={togglePackage}
             />
+
+            {selectedPackages.length > 0 && (
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  onClick={handleAddToCart}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-[#0F172A] hover:bg-[#E11D48] text-white text-xs font-extrabold transition-colors cursor-pointer shadow-sm"
+                >
+                  <ShoppingBag className="w-4 h-4" />
+                  <span>Add Selected to Shopping Bag</span>
+                </button>
+              </div>
+            )}
+
+            {/* Technical Specs Sheet (Physical Gadgets) */}
+            {isGadget && game.specs && game.specs.length > 0 && (
+              <Card variant="glass" className="p-5 sm:p-6 space-y-3 border-[#E2E8F0] bg-white">
+                <div className="flex items-center gap-2 border-b border-[#E2E8F0] pb-2.5 text-sm font-bold text-[#0F172A]">
+                  <Cpu className="w-4 h-4 text-[#E11D48]" />
+                  <span>Technical Specifications</span>
+                </div>
+                <div className="divide-y divide-[#E2E8F0] text-xs">
+                  {game.specs.map((spec, idx) => (
+                    <div key={idx} className="py-2 flex items-center justify-between gap-4">
+                      <span className="text-[#64748B] font-semibold">{spec.label}</span>
+                      <span className="text-[#0F172A] font-bold text-right">{spec.value}</span>
+                    </div>
+                  ))}
+                </div>
+              </Card>
+            )}
 
             {/* FAQs Accordion */}
             <Card variant="glass" className="p-5 sm:p-6 space-y-3 border-white/20 [html.light-theme_&]:border-slate-200">
@@ -374,11 +587,21 @@ export default function GameDetailClient({
               subtotal={subtotal}
               appliedCoupon={appliedCoupon}
               isAuthenticated={isAuthenticated}
+              isPhysical={isGadget}
+              shippingFee={shippingFee}
+              enableCod={settings.enableCodForGadgets !== false}
               initialMethod={draftPayment.method}
               initialLastDigits={draftPayment.lastDigits}
               initialCouponCode={draftPayment.couponCode}
-              isAccountInfoValid={accountValidation.valid}
-              missingAccountFields={accountValidation.missingFields}
+              isAccountInfoValid={
+                isGadget
+                  ? shippingName.trim().length >= 2 &&
+                    shippingPhone.trim().length >= 10 &&
+                    shippingCity.trim().length >= 2 &&
+                    shippingAddress.trim().length >= 5
+                  : accountValidation.valid
+              }
+              missingAccountFields={isGadget ? ['Delivery Address'] : accountValidation.missingFields}
               onApplyCoupon={handleApplyCoupon}
               onSubmitOrder={handleSubmitOrder}
               isSubmitting={isSubmitting}

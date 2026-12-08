@@ -102,20 +102,20 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const { gameId, packageIds, packages, paymentMethod, senderLastDigits, customData, couponCode } = parsed.data;
+    const { gameId, packageIds, cartItems, orderType, packages, paymentMethod, senderLastDigits, shippingAddress, customData, couponCode } = parsed.data;
 
     // Resolve packageIds: either provided or extracted from packages array
     const resolvedPackageIds = packageIds && packageIds.length > 0
       ? packageIds
       : (packages || []).map(p => p.id);
 
-    if (resolvedPackageIds.length === 0) {
-      return NextResponse.json({ success: false, error: 'At least one package must be selected' }, { status: 400 });
+    if (resolvedPackageIds.length === 0 && (!cartItems || cartItems.length === 0)) {
+      return NextResponse.json({ success: false, error: 'At least one item must be selected' }, { status: 400 });
     }
 
     // Extra sanitization
     const sanitizedGameId = sanitizeString(gameId);
-    const sanitizedDigits = sanitizeString(senderLastDigits);
+    const sanitizedDigits = sanitizeString(senderLastDigits || 'COD');
     const sanitizedCoupon = couponCode ? sanitizeString(couponCode).toUpperCase() : undefined;
 
     const sanitizedCustomData: Record<string, any> = {};
@@ -129,8 +129,20 @@ export async function POST(req: NextRequest) {
     const savedOrder = await createOrder({
       gameId: sanitizedGameId,
       packageIds: resolvedPackageIds,
+      cartItems,
+      orderType,
       paymentMethod,
       senderLastDigits: sanitizedDigits,
+      shippingAddress: shippingAddress
+        ? {
+            fullName: sanitizeString(shippingAddress.fullName),
+            phone: sanitizeString(shippingAddress.phone),
+            zone: shippingAddress.zone,
+            city: sanitizeString(shippingAddress.city),
+            address: sanitizeString(shippingAddress.address),
+            note: shippingAddress.note ? sanitizeString(shippingAddress.note) : undefined,
+          }
+        : undefined,
       customData: sanitizedCustomData,
       couponCode: sanitizedCoupon,
       userId: currentUser?.id,

@@ -161,14 +161,16 @@ export function downloadOrderInvoicePdf(
   ]);
 
   const subtotal = (order.packages || []).reduce((sum, p) => sum + Number(p.price || 0), 0);
-  const discount = Number(order.discountAmount || Math.max(0, subtotal - Number(order.totalAmount || 0)));
+  const shippingFee = Number(order.shippingFee || 0);
+  const discount = Number(order.discountAmount || 0);
 
   autoTable(doc, {
     startY: cursorY + 3,
-    head: [['#', 'Game', 'Package', 'Price']],
-    body: packageRows.length > 0 ? packageRows : [['1', safePdfText(order.gameName), 'Top-Up Package', formatBdt(order.totalAmount)]],
+    head: [['#', 'Product / Game', 'Package / Variant', 'Price']],
+    body: packageRows.length > 0 ? packageRows : [['1', safePdfText(order.gameName), 'Item', formatBdt(order.totalAmount)]],
     foot: [
       ...(discount > 0 ? [['', '', 'Coupon Discount', `- ${formatBdt(discount)}`]] : []),
+      ...(shippingFee > 0 ? [['', '', 'Delivery Fee', formatBdt(shippingFee)]] : []),
       ['', '', 'TOTAL PAID', formatBdt(order.totalAmount)],
     ],
     theme: 'grid',
@@ -197,6 +199,12 @@ export function downloadOrderInvoicePdf(
       safePdfText(value),
     ]);
 
+    if (order.courierName || order.trackingCode) {
+      detailRows.push([
+        'Courier Tracking',
+        `${safePdfText(order.courierName || 'Courier')}: ${safePdfText(order.trackingCode || '-')}`,
+      ]);
+    }
     if (order.adminNotes) {
       detailRows.push(['Admin Note', safePdfText(order.adminNotes)]);
     }

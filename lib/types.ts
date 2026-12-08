@@ -38,10 +38,17 @@ export interface GameItem {
   badge_color: string;
   poster: string;
   icon: string;
-  product_type: 'login_purchase' | 'in_game_id';
+  product_type: 'login_purchase' | 'in_game_id' | 'physical_gadget';
   delivery_time: string;
   trust_tag: string;
   description: string;
+  brand?: string;
+  sku?: string;
+  stockCount?: number;
+  warranty?: string;
+  gallery?: string[];
+  specs?: { label: string; value: string }[];
+  highlights?: string[];
   rules: string[];
   custom_fields: CustomField[];
   packages: PackageItem[];
@@ -129,17 +136,35 @@ export interface SiteSettings {
   adminPin?: string;
   slides?: HeroSlide[];
   whyChooseUs?: WhyChooseUsSection;
+  insideDhakaDeliveryFee?: number;
+  outsideDhakaDeliveryFee?: number;
+  freeDeliveryMinOrder?: number;
+  enableCodForGadgets?: boolean;
 }
 
-export type OrderStatus = 'Pending' | 'Processing' | 'Completed' | 'Delivered' | 'Failed' | 'Refunded' | 'Cancelled';
+export type OrderStatus = 'Pending' | 'Processing' | 'Packed' | 'Shipped' | 'Delivered' | 'Completed' | 'Failed' | 'Refunded' | 'Cancelled';
+
+export interface ShippingAddress {
+  fullName: string;
+  phone: string;
+  zone: 'inside_dhaka' | 'outside_dhaka';
+  city: string;
+  address: string;
+  note?: string;
+}
 
 export interface OrderItem {
   id: string;
   userId?: string;
+  orderType?: 'digital' | 'physical';
   gameId: string;
   gameName: string;
-  packages: { id: string; name: string; price: number }[];
+  packages: { id: string; name: string; price: number; quantity?: number }[];
   totalAmount: number;
+  shippingFee?: number;
+  shippingAddress?: ShippingAddress;
+  courierName?: string;
+  trackingCode?: string;
   paymentMethod: string;
   senderLastDigits: string;
   customData: Record<string, string>;

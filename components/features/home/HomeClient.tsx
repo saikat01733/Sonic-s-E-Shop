@@ -40,31 +40,38 @@ export default function HomeClient({ initialData }: HomeClientProps) {
   const { toast, showToast, dismissToast } = useToast();
   const { locale, t } = useLanguage();
   const [searchQuery, setSearchQuery] = useState('');
+  const [activeCategory, setActiveCategory] = useState<'all' | 'gadgets' | 'topups'>('all');
 
   const filteredGames = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    if (!q) return games;
-    return games.filter(
-      g =>
+    return games.filter(g => {
+      const matchCat =
+        activeCategory === 'all' ||
+        (activeCategory === 'gadgets' && g.product_type === 'physical_gadget') ||
+        (activeCategory === 'topups' && g.product_type !== 'physical_gadget');
+      const matchSearch =
+        !q ||
         g.name.toLowerCase().includes(q) ||
         (g.name_bn && g.name_bn.toLowerCase().includes(q)) ||
+        (g.brand && g.brand.toLowerCase().includes(q)) ||
         (g.category_name && g.category_name.toLowerCase().includes(q)) ||
-        g.slug.toLowerCase().includes(q)
-    );
-  }, [games, searchQuery]);
+        g.slug.toLowerCase().includes(q);
+      return matchCat && matchSearch;
+    });
+  }, [games, searchQuery, activeCategory]);
 
   const getTrustIcon = (iconName: string) => {
     switch ((iconName || '').toLowerCase()) {
       case 'shield':
-        return <ShieldCheck className="w-4 h-4 text-blue-600 [html.dark-theme_&]:text-sky-400" />;
+        return <ShieldCheck className="w-4 h-4 text-[#E11D48]" />;
       case 'zap':
-        return <Zap className="w-4 h-4 text-blue-600 [html.dark-theme_&]:text-sky-400" />;
+        return <Zap className="w-4 h-4 text-[#E11D48]" />;
       case 'headset':
-        return <Headphones className="w-4 h-4 text-blue-600 [html.dark-theme_&]:text-sky-400" />;
+        return <Headphones className="w-4 h-4 text-[#06B6D4]" />;
       case 'users':
-        return <Users className="w-4 h-4 text-blue-600 [html.dark-theme_&]:text-sky-400" />;
+        return <Users className="w-4 h-4 text-[#10B981]" />;
       default:
-        return <ShieldCheck className="w-4 h-4 text-blue-600 [html.dark-theme_&]:text-sky-400" />;
+        return <ShieldCheck className="w-4 h-4 text-[#E11D48]" />;
     }
   };
 
@@ -103,23 +110,23 @@ export default function HomeClient({ initialData }: HomeClientProps) {
         {/* 3. LARGE PROMINENT SEARCH BAR */}
         <section className="max-w-4xl mx-auto px-4 sm:px-6">
           <div className="relative group">
-            <Search className="w-5 h-5 text-blue-600 [html.dark-theme_&]:text-sky-400 absolute left-4 sm:left-5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-5 h-5 text-[#E11D48] absolute left-4 sm:left-5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
               placeholder={
                 locale === 'bn'
-                  ? 'আপনার পছন্দের গেম খুঁজুন (যেমন: eFootball, PUBG UC, Roblox)...'
-                  : 'Search games, UC, coins, Robux (e.g. eFootball, PUBG, Roblox)...'
+                  ? 'গেমিং গ্যাজেট বা টপ-আপ খুঁজুন (যেমন: Mouse, Keyboard, PUBG UC)...'
+                  : 'Search gaming gadgets & top-ups (e.g. Mouse, Keyboard, PUBG UC)...'
               }
-              className="w-full py-3.5 sm:py-4 pl-12 sm:pl-14 pr-11 rounded-2xl bg-white [html.dark-theme_&]:bg-white/[0.07] border-2 border-blue-200 [html.dark-theme_&]:border-white/15 focus:border-blue-600 [html.dark-theme_&]:focus:border-sky-400 text-sm sm:text-base font-medium text-slate-900 [html.dark-theme_&]:text-white placeholder:text-slate-400 shadow-lg shadow-blue-600/10 focus:outline-none transition-all"
+              className="w-full py-3.5 sm:py-4 pl-12 sm:pl-14 pr-11 rounded-2xl bg-white border border-[#E2E8F0] focus:border-[#E11D48] text-sm sm:text-base font-medium text-[#0F172A] placeholder:text-[#64748B] shadow-sm focus:outline-none transition-all"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
-                className="absolute right-3.5 top-1/2 -translate-y-1/2 p-1.5 rounded-full bg-slate-100 [html.dark-theme_&]:bg-white/10 text-slate-600 [html.dark-theme_&]:text-gray-300 hover:bg-blue-100 cursor-pointer"
+                className="absolute right-3.5 top-1/2 -translate-y-1/2 p-1.5 rounded-full bg-[#F7F8FA] text-[#64748B] hover:bg-slate-200 cursor-pointer"
                 aria-label="Clear search"
               >
                 <X className="w-4 h-4" />
@@ -128,22 +135,37 @@ export default function HomeClient({ initialData }: HomeClientProps) {
           </div>
         </section>
 
-        {/* 4. GAMES RECHARGE CATALOG (2-col mobile, White & Blue clean cards) */}
+        {/* 4. HYBRID CATALOG: GAMING GADGETS & GAME TOP-UPS */}
         <section className="max-w-6xl mx-auto px-4 sm:px-6 space-y-5">
           <div className="flex flex-col items-center text-center space-y-2 pb-2">
-            <h2 className="text-xl sm:text-2xl font-black uppercase tracking-wider text-slate-900 [html.dark-theme_&]:text-white">
-              {locale === 'bn' ? 'গেমস টপ-আপ ক্যাটালগ' : 'GAMES RECHARGE'}
+            <h2 className="text-xl sm:text-2xl font-black uppercase tracking-wider text-[#0F172A]">
+              {locale === 'bn' ? 'গেমিং গ্যাজেট ও টপ-আপ' : 'GAMING GEAR & TOP-UPS'}
             </h2>
-            <div className="w-24 h-1 rounded-full bg-blue-600" />
-            <div className="flex items-center justify-center gap-3 pt-1">
-              <p className="text-xs text-slate-600 [html.dark-theme_&]:text-gray-300">
-                Instant delivery with 100% account guarantee via bKash &amp; Nagad
-              </p>
+            <div className="w-24 h-1 rounded-full bg-[#E11D48]" />
+            <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
+              {[
+                { id: 'all', label: 'All Products' },
+                { id: 'gadgets', label: 'Gaming Gadgets' },
+                { id: 'topups', label: 'Game Top-Ups' },
+              ].map(cat => (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => setActiveCategory(cat.id as any)}
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
+                    activeCategory === cat.id
+                      ? 'bg-[#E11D48] text-white shadow-md shadow-[#E11D48]/25'
+                      : 'bg-white border border-[#E2E8F0] text-[#1E293B] hover:border-[#E11D48]/40 hover:text-[#E11D48]'
+                  }`}
+                >
+                  {cat.label}
+                </button>
+              ))}
               <Link
                 href="/games"
-                className="text-xs font-extrabold text-blue-600 hover:text-blue-700 [html.dark-theme_&]:text-sky-400 flex items-center gap-1 group transition-colors flex-shrink-0"
+                className="text-xs font-extrabold text-[#E11D48] hover:text-[#FF2D55] flex items-center gap-1 group transition-colors pl-2"
               >
-                <span>All ({games.length})</span>
+                <span>View All ({games.length})</span>
                 <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
               </Link>
             </div>
