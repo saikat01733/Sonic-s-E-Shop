@@ -11,8 +11,8 @@ export function Badge({ className, variant = 'info', color, icon, children, ...p
   const variantStyles = {
     hot: 'bg-red-500/80 text-white border border-red-400/40 shadow-md shadow-red-500/25',
     speed: 'bg-black/60 text-cyan-300 border border-cyan-400/30 backdrop-blur-xl shadow-md',
-    success: 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 backdrop-blur-md',
-    warning: 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 backdrop-blur-md',
+    success: 'bg-emerald-50 text-emerald-700 border border-emerald-200',
+    warning: 'bg-amber-50 text-amber-800 border border-amber-200',
     danger: 'bg-red-500/20 text-red-300 border border-red-500/30 backdrop-blur-md',
     info: 'bg-blue-500/20 text-blue-300 border border-blue-500/30 backdrop-blur-md',
     custom: '',

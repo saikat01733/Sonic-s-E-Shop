@@ -1088,7 +1088,7 @@ export default function AdminPage() {
                       className={`px-3 py-1 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                         kpiDateRange === range
                           ? 'bg-rose-600 text-white shadow-md'
-                          : 'text-gray-400 hover:text-white'
+                          : 'text-[#334155] hover:text-[#0F172A]'
                       }`}
                     >
                       {range === 'all' ? 'All Time' : range === 'today' ? 'Today' : range === '7d' ? '7 Days' : '30 Days'}
@@ -1921,38 +1921,76 @@ export default function AdminPage() {
                 <h2 className="text-xl font-black text-white [html.light-theme_&]:text-slate-900">Game Catalog Management (CRUD)</h2>
                 <p className="text-xs text-gray-400 [html.light-theme_&]:text-slate-600">Add new game titles, upload posters via ImgBB CDN, or edit details</p>
               </div>
-              <Button
-                variant="primary"
-                size="sm"
-                icon={<Plus className="w-4 h-4" />}
-                onClick={() =>
-                  setEditingGame({
-                    id: `game-${Date.now()}`,
-                    slug: `new-game-${Date.now()}`,
-                    name: 'New Game Title',
-                    name_bn: 'New Game',
-                    category: 'custom',
-                    category_name: 'Custom',
-                    badge: 'HOT',
-                    badge_color: '#e11d48',
-                    poster: '/banner.webp',
-                    icon: '🎮',
-                    product_type: 'in_game_id',
-                    delivery_time: '1-10 Mins',
-                    trust_tag: '100% Secure',
-                    description: 'Instant game top-up with zero password required.',
-                    active: true,
-                    rules: ['Provide correct Player ID/UID'],
-                    custom_fields: [
-                      { id: 'player_id', type: 'text', label: 'Player ID', label_bn: 'Player ID', required: true },
-                      { id: 'whatsapp', type: 'tel', label: 'WhatsApp Number (Optional)', label_bn: 'WhatsApp (ঐচ্ছিক)', required: false }
-                    ],
-                    packages: []
-                  })
-                }
-              >
-                Add New Game
-              </Button>
+              <div className="flex flex-wrap items-center gap-2">
+                <Button
+                  variant="glass"
+                  size="sm"
+                  icon={<Plus className="w-4 h-4" />}
+                  onClick={() =>
+                    setEditingGame({
+                      id: `gadget-${Date.now()}`,
+                      slug: `new-gadget-${Date.now()}`,
+                      name: 'New Gaming Gadget',
+                      name_bn: 'নতুন গেমিং গ্যাজেট',
+                      category: 'gadgets',
+                      category_name: 'Gaming Gadgets',
+                      brand: 'Sonic Gear',
+                      warranty: '7 Days Replacement',
+                      badge: 'NEW GEAR',
+                      badge_color: '#E11D48',
+                      poster: '/banner.webp',
+                      gallery: [],
+                      icon: '🎧',
+                      product_type: 'physical_gadget',
+                      delivery_time: '1-3 Days',
+                      trust_tag: 'Genuine Product',
+                      description: '## Key Highlights\n- **Ultra-low latency** pro gaming performance\n- **7 Days** official replacement warranty',
+                      specs: [
+                        { label: 'Connectivity', value: 'Wireless 2.4GHz / USB-C' },
+                        { label: 'Warranty', value: '7 Days Replacement' },
+                      ],
+                      active: true,
+                      rules: [],
+                      custom_fields: [],
+                      packages: []
+                    })
+                  }
+                >
+                  Add Gaming Gadget
+                </Button>
+                <Button
+                  variant="primary"
+                  size="sm"
+                  icon={<Plus className="w-4 h-4" />}
+                  onClick={() =>
+                    setEditingGame({
+                      id: `game-${Date.now()}`,
+                      slug: `new-game-${Date.now()}`,
+                      name: 'New Game Title',
+                      name_bn: 'New Game',
+                      category: 'custom',
+                      category_name: 'Custom',
+                      badge: 'HOT',
+                      badge_color: '#e11d48',
+                      poster: '/banner.webp',
+                      icon: '🎮',
+                      product_type: 'in_game_id',
+                      delivery_time: '1-10 Mins',
+                      trust_tag: '100% Secure',
+                      description: 'Instant game top-up with zero password required.',
+                      active: true,
+                      rules: ['Provide correct Player ID/UID'],
+                      custom_fields: [
+                        { id: 'player_id', type: 'text', label: 'Player ID', label_bn: 'Player ID', required: true },
+                        { id: 'whatsapp', type: 'tel', label: 'WhatsApp Number (Optional)', label_bn: 'WhatsApp (ঐচ্ছিক)', required: false }
+                      ],
+                      packages: []
+                    })
+                  }
+                >
+                  Add New Game
+                </Button>
+              </div>
             </div>
 
             <div className="grid grid-cols-1 gap-4">
@@ -2117,14 +2155,57 @@ export default function AdminPage() {
                       </div>
                     </div>
                   )}
-                  <div>
-                    <label className="block text-xs font-bold text-gray-300 [html.light-theme_&]:text-slate-800 mb-1">Description</label>
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <label className="block text-xs font-bold text-gray-300 [html.light-theme_&]:text-slate-800">
+                        Product Details / Description (Rich Text)
+                      </label>
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const cur = editingGame.description || '';
+                            setEditingGame({ ...editingGame, description: `${cur}${cur && !cur.endsWith('\n') ? ' ' : ''}**Bold Text**` });
+                          }}
+                          className="px-2 py-0.5 rounded bg-white/10 [html.light-theme_&]:bg-slate-200 text-[11px] font-black text-white [html.light-theme_&]:text-slate-900 hover:bg-rose-600 hover:text-white cursor-pointer"
+                          title="Insert Bold (**text**)"
+                        >
+                          B
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const cur = editingGame.description || '';
+                            setEditingGame({ ...editingGame, description: `${cur}${cur && !cur.endsWith('\n') ? '\n' : ''}- List item` });
+                          }}
+                          className="px-2 py-0.5 rounded bg-white/10 [html.light-theme_&]:bg-slate-200 text-[11px] font-bold text-white [html.light-theme_&]:text-slate-900 hover:bg-rose-600 hover:text-white cursor-pointer"
+                          title="Insert Bullet List (- item)"
+                        >
+                          • List
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const cur = editingGame.description || '';
+                            setEditingGame({ ...editingGame, description: `${cur}${cur && !cur.endsWith('\n') ? '\n' : ''}## Section Heading\n` });
+                          }}
+                          className="px-2 py-0.5 rounded bg-white/10 [html.light-theme_&]:bg-slate-200 text-[11px] font-bold text-white [html.light-theme_&]:text-slate-900 hover:bg-rose-600 hover:text-white cursor-pointer"
+                          title="Insert Heading (## Heading)"
+                        >
+                          H2
+                        </button>
+                      </div>
+                    </div>
                     <textarea
-                      rows={2}
+                      rows={4}
                       value={editingGame.description || ''}
                       onChange={e => setEditingGame({ ...editingGame, description: e.target.value })}
-                      className="w-full p-2.5 rounded-xl bg-white/5 border border-white/10 text-xs text-white [html.light-theme_&]:text-slate-900 [html.light-theme_&]:bg-black/5 focus:outline-none focus:border-rose-500"
+                      placeholder={'## Highlights\n- **Feature:** Ultra fast response\n- **Warranty:** 7 Days Official'}
+                      className="w-full p-2.5 rounded-xl bg-white/5 border border-white/10 text-xs text-white [html.light-theme_&]:text-slate-900 [html.light-theme_&]:bg-white focus:outline-none focus:border-rose-500 font-mono"
                     />
+                    <p className="text-[10px] text-gray-400 [html.light-theme_&]:text-slate-600">
+                      Supports **bold**, bullet lines starting with &quot;- &quot;, and &quot;## Heading&quot;.
+                    </p>
                   </div>
                   <label className="flex items-center gap-2 text-xs font-bold text-white [html.light-theme_&]:text-slate-900 cursor-pointer pt-1">
                     <input
@@ -2379,18 +2460,18 @@ export default function AdminPage() {
                       <span className="text-xs font-mono font-black text-white [html.light-theme_&]:text-slate-900 bg-white/10 [html.light-theme_&]:bg-black/10 px-2 py-0.5 rounded-md">
                         {coupon.code}
                       </span>
-                      <span className="text-xs font-extrabold text-emerald-400">{formatCurrency(coupon.discount)} OFF</span>
+                      <span className="text-xs font-extrabold text-emerald-700">{formatCurrency(coupon.discount)} OFF</span>
                     </div>
-                    <p className="text-xs text-gray-300 [html.light-theme_&]:text-slate-600 mt-2">{coupon.description}</p>
-                    <div className="text-[10px] text-gray-400 mt-1">Min Spend: {formatCurrency(coupon.minSpend)}</div>
+                    <p className="text-xs text-[#334155] mt-2">{coupon.description}</p>
+                    <div className="text-[10px] text-[#475569] font-semibold mt-1">Min Spend: {formatCurrency(coupon.minSpend)}</div>
                   </div>
 
-                  <div className="flex items-center justify-between border-t border-white/10 pt-2">
+                  <div className="flex items-center justify-between border-t border-slate-200 pt-2">
                     <button
                       type="button"
                       onClick={() => handleSaveCoupon({ ...coupon, active: !coupon.active })}
                       className={`text-[10px] font-bold px-2 py-0.5 rounded-md cursor-pointer ${
-                        coupon.active ? 'bg-emerald-500/20 text-emerald-400' : 'bg-gray-500/20 text-gray-400'
+                        coupon.active ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-100 text-[#475569] border border-slate-200'
                       }`}
                     >
                       {coupon.active ? 'Active' : 'Inactive'}
@@ -3102,14 +3183,14 @@ export default function AdminPage() {
                   <button
                     type="button"
                     onClick={() => { setVisitorViewMode('grouped'); setVisitorsPage(1); }}
-                    className={`px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer ${visitorViewMode === 'grouped' ? 'bg-rose-600 text-white' : 'text-gray-400 hover:text-white'}`}
+                    className={`px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer ${visitorViewMode === 'grouped' ? 'bg-rose-600 text-white' : 'text-[#334155] hover:text-[#0F172A]'}`}
                   >
                     By Location
                   </button>
                   <button
                     type="button"
                     onClick={() => { setVisitorViewMode('recent'); setVisitorsPage(1); }}
-                    className={`px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer ${visitorViewMode === 'recent' ? 'bg-rose-600 text-white' : 'text-gray-400 hover:text-white'}`}
+                    className={`px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer ${visitorViewMode === 'recent' ? 'bg-rose-600 text-white' : 'text-[#334155] hover:text-[#0F172A]'}`}
                   >
                     All Visits
                   </button>
@@ -3179,20 +3260,20 @@ export default function AdminPage() {
               const kpiStrip = (
                 <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
                   <Card variant="glass" className="p-4">
-                    <div className="text-[11px] text-gray-400 font-bold">Total Unique Visitors</div>
-                    <div className="text-2xl font-black text-cyan-400 mt-1">{uniqueVisitorsCount}</div>
+                    <div className="text-[11px] text-[#475569] font-bold">Total Unique Visitors</div>
+                    <div className="text-2xl font-black text-sky-700 mt-1">{uniqueVisitorsCount}</div>
                   </Card>
                   <Card variant="glass" className="p-4">
-                    <div className="text-[11px] text-gray-400 font-bold">Today&apos;s Visitors</div>
-                    <div className="text-2xl font-black text-white [html.light-theme_&]:text-slate-900 mt-1">{todayUniqueCount}</div>
+                    <div className="text-[11px] text-[#475569] font-bold">Today&apos;s Visitors</div>
+                    <div className="text-2xl font-black text-[#0F172A] mt-1">{todayUniqueCount}</div>
                   </Card>
                   <Card variant="glass" className="p-4">
-                    <div className="text-[11px] text-gray-400 font-bold">Total Page Views</div>
-                    <div className="text-2xl font-black text-rose-400 mt-1">{allVisits.length}</div>
+                    <div className="text-[11px] text-[#475569] font-bold">Total Page Views</div>
+                    <div className="text-2xl font-black text-[#E11D48] mt-1">{allVisits.length}</div>
                   </Card>
                   <Card variant="glass" className="p-4">
-                    <div className="text-[11px] text-gray-400 font-bold">Active (Last 5 Mins)</div>
-                    <div className="text-2xl font-black text-emerald-400 mt-1">{activeNowCount}</div>
+                    <div className="text-[11px] text-[#475569] font-bold">Active (Last 5 Mins)</div>
+                    <div className="text-2xl font-black text-emerald-700 mt-1">{activeNowCount}</div>
                   </Card>
                 </div>
               );

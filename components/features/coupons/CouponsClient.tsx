@@ -29,23 +29,23 @@ export default function CouponsClient({ initialData }: CouponsClientProps) {
       <Navbar settings={settings} games={games} />
 
       <main className="flex-1 max-w-6xl mx-auto px-4 sm:px-6 mt-8 w-full">
-        <Card variant="glass" className="p-6 sm:p-8 mb-8 relative overflow-hidden border-white/20">
+        <Card variant="glass" className="p-6 sm:p-8 mb-8 relative overflow-hidden bg-white border-[#E2E8F0]">
           <div className="relative z-10 max-w-2xl">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/35 text-emerald-300 font-bold text-xs mb-3 backdrop-blur-md">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 font-bold text-xs mb-3">
               <Tag className="w-3.5 h-3.5" />
               <span>{t('navCoupons')}</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-black text-white tracking-wide">
+            <h1 className="text-2xl sm:text-3xl font-black text-[#0F172A] tracking-wide">
               {t('couponTitle')}
             </h1>
-            <p className="text-xs sm:text-sm text-gray-300 mt-2 leading-relaxed">
+            <p className="text-xs sm:text-sm text-[#334155] mt-2 leading-relaxed font-medium">
               {t('couponSubtitle')}
             </p>
           </div>
         </Card>
 
         {coupons.length === 0 ? (
-          <div className="py-20 text-center text-gray-400 text-sm">
+          <div className="py-20 text-center text-[#334155] font-semibold text-sm">
             {t('noResults')}
           </div>
         ) : (

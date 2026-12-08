@@ -25,26 +25,26 @@ export function PackageSelector({ packages, selectedPackages, onTogglePackage }:
   );
 
   return (
-    <Card variant="glass" className="p-6 space-y-4 border-white/20">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/15 pb-3">
+    <Card variant="glass" className="p-6 space-y-4 bg-white border-[#E2E8F0]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E2E8F0] pb-3">
         <div className="flex items-center gap-2.5">
-          <div className="w-7 h-7 rounded-xl bg-gradient-to-tr from-red-600 to-rose-600 text-white font-black text-xs flex items-center justify-center shadow-lg shadow-red-600/30">
+          <div className="w-7 h-7 rounded-xl bg-[#E11D48] text-white font-black text-xs flex items-center justify-center shadow-sm">
             ২
           </div>
           <div>
-            <h3 className="text-sm font-extrabold text-white">{t('step2PackageSelection')}</h3>
-            <p className="text-[11px] text-gray-300">Choose your desired in-game amount</p>
+            <h3 className="text-sm font-extrabold text-[#0F172A]">{t('step2PackageSelection')}</h3>
+            <p className="text-[11px] text-[#334155] font-medium">Choose your desired package or variant</p>
           </div>
         </div>
 
         <div className="relative w-full sm:w-56">
-          <Search className="w-3.5 h-3.5 text-gray-400 absolute left-3 top-2.5" />
+          <Search className="w-3.5 h-3.5 text-[#64748B] absolute left-3 top-2.5" />
           <input
             type="text"
             value={search}
             onChange={e => setSearch(e.target.value)}
             placeholder={t('searchPlaceholder')}
-            className="w-full pl-8 pr-3 py-1.5 rounded-2xl bg-white/[0.08] border border-white/20 text-xs text-white focus:outline-none focus:border-cyan-400/70 backdrop-blur-xl"
+            className="w-full pl-8 pr-3 py-1.5 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] text-xs text-[#0F172A] placeholder:text-[#64748B] focus:outline-none focus:border-[#E11D48]"
           />
         </div>
       </div>

@@ -37,6 +37,45 @@ interface GameDetailClientProps {
   coupons: CouponItem[];
 }
 
+function renderInlineBold(text: string): React.ReactNode[] {
+  return text.split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
+    part.startsWith('**') && part.endsWith('**') ? (
+      <strong key={i} className="font-extrabold text-[#0F172A]">
+        {part.slice(2, -2)}
+      </strong>
+    ) : (
+      <React.Fragment key={i}>{part}</React.Fragment>
+    )
+  );
+}
+
+function RichFormattedDescription({ content }: { content: string }) {
+  const lines = content.split(/\r?\n/).filter(l => l.trim() !== '');
+  return (
+    <div className="space-y-1.5 text-xs sm:text-sm text-[#1E293B] leading-relaxed">
+      {lines.map((line, idx) => {
+        const trimmed = line.trim();
+        if (trimmed.startsWith('## ')) {
+          return (
+            <h4 key={idx} className="text-sm font-black text-[#0F172A] pt-1">
+              {renderInlineBold(trimmed.slice(3))}
+            </h4>
+          );
+        }
+        if (trimmed.startsWith('- ') || trimmed.startsWith('• ')) {
+          return (
+            <div key={idx} className="flex items-start gap-2 pl-1">
+              <span className="text-[#E11D48] font-black mt-0.5">•</span>
+              <span>{renderInlineBold(trimmed.slice(2))}</span>
+            </div>
+          );
+        }
+        return <p key={idx}>{renderInlineBold(trimmed)}</p>;
+      })}
+    </div>
+  );
+}
+
 export default function GameDetailClient({
   initialGame,
   allGames,
@@ -533,6 +572,16 @@ export default function GameDetailClient({
                   <span>Add Selected to Shopping Bag</span>
                 </button>
               </div>
+            )}
+
+            {/* Product Details / Rich Description */}
+            {game.description && (
+              <Card variant="glass" className="p-5 sm:p-6 space-y-2.5 border-[#E2E8F0] bg-white">
+                <div className="text-sm font-black text-[#0F172A] border-b border-[#E2E8F0] pb-2">
+                  Product Details
+                </div>
+                <RichFormattedDescription content={game.description} />
+              </Card>
             )}
 
             {/* Technical Specs Sheet (Physical Gadgets) */}

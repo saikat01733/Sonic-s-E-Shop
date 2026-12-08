@@ -151,11 +151,11 @@ export default function ReviewsClient({ initialReviews = [], initialData }: Revi
             <select
               value={gameFilter}
               onChange={e => { setGameFilter(e.target.value); setPage(1); }}
-              className="px-3 py-1.5 rounded-xl bg-white/[0.08] [html.light-theme_&]:bg-slate-100 border border-white/15 [html.light-theme_&]:border-slate-300 text-xs text-white [html.light-theme_&]:text-slate-900 font-bold"
+              className="px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-300 text-xs text-slate-900 font-bold"
             >
-              <option value="all" className="bg-[#0b172a] text-white">All Games</option>
+              <option value="all" className="bg-white text-slate-900">All Games</option>
               {games.map(g => (
-                <option key={g.id} value={g.id} className="bg-[#0b172a] text-white">{g.name}</option>
+                <option key={g.id} value={g.id} className="bg-white text-slate-900">{g.name}</option>
               ))}
             </select>
           </div>
@@ -163,7 +163,7 @@ export default function ReviewsClient({ initialReviews = [], initialData }: Revi
 
         {/* Reviews Grid */}
         {loading ? (
-          <div className="py-16 text-center text-white text-xs flex flex-col items-center justify-center">
+          <div className="py-16 text-center text-[#0F172A] font-semibold text-xs flex flex-col items-center justify-center">
             <RefreshCw className="w-6 h-6 animate-spin text-rose-500 mb-2" />
             <span>Loading Reviews...</span>
           </div>
@@ -203,7 +203,7 @@ export default function ReviewsClient({ initialReviews = [], initialData }: Revi
                           <div className="text-xs font-extrabold text-white [html.light-theme_&]:text-slate-900 truncate">
                             {rev.customerName}
                           </div>
-                          <div className="text-[10px] text-gray-400 font-mono">{rev.dateStr}</div>
+                          <div className="text-[10px] text-[#475569] font-mono">{rev.dateStr}</div>
                         </div>
                       </div>
 
@@ -244,7 +244,7 @@ export default function ReviewsClient({ initialReviews = [], initialData }: Revi
                   </div>
 
                   {(rev.gameName || rev.orderId) && (
-                    <div className="pt-2.5 border-t border-white/10 [html.light-theme_&]:border-slate-200 flex items-center justify-between text-[10px] text-gray-400">
+                    <div className="pt-2.5 border-t border-slate-200 flex items-center justify-between text-[10px] text-[#475569]">
                       <span className="font-bold text-rose-400 [html.light-theme_&]:text-rose-600 truncate">
                         {rev.gameName}{rev.packageName ? ` • ${rev.packageName}` : ''}
                       </span>

@@ -158,7 +158,7 @@ export const GameSchema = z.object({
   badge: z.string().max(50).nullish(),
   badge_color: z.string().max(30).nullish(),
   delivery_time: z.string().max(50).nullish(),
-  description: z.string().max(1000).nullish(),
+  description: z.string().max(4000).nullish(),
   active: z.boolean().optional(),
   packages: z.array(PackageSchema).default([]),
 }).passthrough();

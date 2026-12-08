@@ -104,7 +104,7 @@ export default function Footer({ settings }: FooterProps) {
     .filter(link => link.label?.trim() && link.resolvedUrl);
 
   return (
-    <footer className="mt-auto border-t border-white/10 [html.light-theme_&]:border-black/10 liquid-glass rounded-t-3xl pt-10 pb-24 sm:pb-12 text-xs text-gray-300 [html.light-theme_&]:text-slate-600">
+    <footer className="mt-auto border-t border-[#E2E8F0] bg-white rounded-t-3xl pt-10 pb-24 sm:pb-12 text-xs text-[#1E293B] shadow-sm">
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
           {/* Col 1: Brand Info & Social Links */}
@@ -122,11 +122,11 @@ export default function Footer({ settings }: FooterProps) {
               <div className="hidden w-7 h-7 rounded-full bg-rose-600 flex items-center justify-center text-white font-black text-xs shadow-md">
                 ⚡
               </div>
-              <span className="font-extrabold text-sm text-white [html.light-theme_&]:text-slate-900">
+              <span className="font-extrabold text-sm text-[#0F172A]">
                 {settings?.siteName || t('siteName')}
               </span>
             </div>
-            <p className="text-[11px] text-gray-300 [html.light-theme_&]:text-slate-600 leading-relaxed">
+            <p className="text-[11px] text-[#334155] leading-relaxed">
               {settings?.footerDescription?.trim() ||
                 `${t('tagline')}. Official eFootball Coins, PUBG Mobile UC, and Roblox Robux instant top-up in Bangladesh.`}
             </p>
@@ -154,8 +154,8 @@ export default function Footer({ settings }: FooterProps) {
 
           {/* Col 2: Quick Links + Custom CMS Footer Links */}
           <div className="space-y-2">
-            <h4 className="text-xs font-bold text-white [html.light-theme_&]:text-slate-900 uppercase tracking-wider">{t('quickLinks')}</h4>
-            <ul className="space-y-1.5 text-xs">
+            <h4 className="text-xs font-bold text-[#0F172A] uppercase tracking-wider">{t('quickLinks')}</h4>
+            <ul className="space-y-1.5 text-xs text-[#1E293B]">
               <li><Link href="/" className="hover:text-rose-400 [html.light-theme_&]:hover:text-rose-600 transition-colors">{t('navHome')}</Link></li>
               <li><Link href="/games" className="hover:text-rose-400 [html.light-theme_&]:hover:text-rose-600 transition-colors">{t('navGames')}</Link></li>
               <li><Link href="/coupons" className="hover:text-rose-400 [html.light-theme_&]:hover:text-rose-600 transition-colors">{t('navCoupons')}</Link></li>
@@ -188,8 +188,8 @@ export default function Footer({ settings }: FooterProps) {
 
           {/* Col 3: Popular Top-Ups & Policies */}
           <div className="space-y-2">
-            <h4 className="text-xs font-bold text-white [html.light-theme_&]:text-slate-900 uppercase tracking-wider">{t('popularTopups')}</h4>
-            <ul className="space-y-1.5 text-xs">
+            <h4 className="text-xs font-bold text-[#0F172A] uppercase tracking-wider">{t('popularTopups')}</h4>
+            <ul className="space-y-1.5 text-xs text-[#1E293B]">
               <li><Link href="/games?type=gadgets" className="hover:text-[#E11D48] transition-colors">Gaming Gadgets</Link></li>
               <li><Link href="/games?type=topups" className="hover:text-[#E11D48] transition-colors">Game Top-Ups (UC / Coins)</Link></li>
               <li><Link href="/refund-policy" className="hover:text-[#E11D48] transition-colors">Refund &amp; Return Policy</Link></li>
@@ -200,13 +200,13 @@ export default function Footer({ settings }: FooterProps) {
 
           {/* Col 4: 24/7 Helpline & Payments */}
           <div className="space-y-2.5">
-            <h4 className="text-xs font-bold text-white [html.light-theme_&]:text-slate-900 uppercase tracking-wider">{t('customerSupport')}</h4>
+            <h4 className="text-xs font-bold text-[#0F172A] uppercase tracking-wider">{t('customerSupport')}</h4>
             <div className="flex flex-col items-start gap-2">
               <a
                 href={whatsappHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#25D366]/20 hover:bg-[#25D366]/30 border border-[#25D366]/45 text-emerald-300 [html.light-theme_&]:text-emerald-700 text-xs font-bold transition-all"
+                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-bold transition-all"
               >
                 <WhatsAppIcon className="w-4 h-4 text-[#25D366]" />
                 <span>WhatsApp: {displayPhone}</span>
@@ -215,21 +215,21 @@ export default function Footer({ settings }: FooterProps) {
               {phoneDigits && (
                 <a
                   href={`tel:${phoneDigits}`}
-                  className="inline-flex items-center gap-1.5 text-[11px] text-gray-300 [html.light-theme_&]:text-slate-600 hover:text-rose-400 [html.light-theme_&]:hover:text-rose-600 transition-colors"
+                  className="inline-flex items-center gap-1.5 text-[11px] text-[#1E293B] font-semibold hover:text-[#E11D48] transition-colors"
                 >
-                  <Phone className="w-3.5 h-3.5 text-blue-400 [html.light-theme_&]:text-blue-600" />
+                  <Phone className="w-3.5 h-3.5 text-[#E11D48]" />
                   <span>Helpline: {displayPhone}</span>
                 </a>
               )}
             </div>
-            <div className="pt-1 text-[11px] text-gray-300 [html.light-theme_&]:text-slate-600">
+            <div className="pt-1 text-[11px] text-[#334155] font-medium">
               {settings?.footerPaymentLabel?.trim() || t('paymentPartners')}
             </div>
           </div>
         </div>
 
         {/* Bottom Copyright */}
-        <div className="border-t border-white/10 [html.light-theme_&]:border-black/10 pt-4 flex flex-col sm:flex-row items-center justify-between gap-2.5 text-[11px] text-gray-400 [html.light-theme_&]:text-slate-500">
+        <div className="border-t border-[#E2E8F0] pt-4 flex flex-col sm:flex-row items-center justify-between gap-2.5 text-[11px] text-[#334155]">
           <div>
             {settings?.footerCopyright?.trim() ||
               `© 2026 ${settings?.siteName || t('siteName')}. ${t('allRightsReserved')}`}

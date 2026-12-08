@@ -187,23 +187,23 @@ export default function HomeClient({ initialData }: HomeClientProps) {
         {/* 5. PERFORATED LIQUID GLASS VOUCHERS */}
         {coupons.length > 0 && (
           <section className="max-w-6xl mx-auto px-4 sm:px-6 space-y-5">
-            <div className="flex items-center justify-between border-b border-blue-100 [html.dark-theme_&]:border-white/10 pb-3">
+            <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3">
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="p-1.5 rounded-lg bg-blue-600/15 text-blue-600 [html.dark-theme_&]:text-sky-400">
+                  <span className="p-1.5 rounded-lg bg-[#E11D48]/10 text-[#E11D48]">
                     <Tag className="w-4 h-4" />
                   </span>
-                  <h2 className="text-lg sm:text-xl font-black text-slate-900 [html.dark-theme_&]:text-white tracking-wide">
+                  <h2 className="text-lg sm:text-xl font-black text-[#0F172A] tracking-wide">
                     {t('couponTitle')}
                   </h2>
                 </div>
-                <p className="text-xs text-slate-600 [html.dark-theme_&]:text-gray-300 mt-0.5">
+                <p className="text-xs text-[#334155] font-medium mt-0.5">
                   {t('couponSubtitle')}
                 </p>
               </div>
               <Link
                 href="/coupons"
-                className="text-xs font-extrabold text-blue-600 hover:text-blue-700 [html.dark-theme_&]:text-sky-400 flex items-center gap-1 group transition-colors"
+                className="text-xs font-extrabold text-[#E11D48] hover:text-[#FF2D55] flex items-center gap-1 group transition-colors"
               >
                 <span>{t('viewOffers')}</span>
                 <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
@@ -227,8 +227,8 @@ export default function HomeClient({ initialData }: HomeClientProps) {
 
         {/* 7. COMPACT TRUST BADGES & PERKS (4 small compact cards) */}
         <section className="max-w-6xl mx-auto px-4 sm:px-6 space-y-4">
-          <div className="border-b border-blue-100 [html.dark-theme_&]:border-white/10 pb-3">
-            <h2 className="text-lg sm:text-xl font-black text-slate-900 [html.dark-theme_&]:text-white tracking-wide">
+          <div className="border-b border-[#E2E8F0] pb-3">
+            <h2 className="text-lg sm:text-xl font-black text-[#0F172A] tracking-wide">
               {t('whyChooseUs')}
             </h2>
           </div>
@@ -239,16 +239,16 @@ export default function HomeClient({ initialData }: HomeClientProps) {
                 key={badge.id || idx}
                 variant="glass"
                 hoverable
-                className="p-3 sm:p-3.5 flex flex-col justify-start gap-2 border-blue-100 [html.dark-theme_&]:border-white/15"
+                className="p-3 sm:p-3.5 flex flex-col justify-start gap-2 bg-white border-[#E2E8F0]"
               >
-                <div className="w-8 h-8 rounded-xl bg-blue-50 [html.dark-theme_&]:bg-white/[0.08] border border-blue-200/80 [html.dark-theme_&]:border-white/15 flex items-center justify-center flex-shrink-0">
+                <div className="w-8 h-8 rounded-xl bg-[#F7F8FA] border border-[#E2E8F0] flex items-center justify-center flex-shrink-0">
                   {getTrustIcon(badge.icon)}
                 </div>
                 <div>
-                  <h3 className="text-xs font-extrabold text-slate-900 [html.dark-theme_&]:text-white leading-snug line-clamp-1">
+                  <h3 className="text-xs font-extrabold text-[#0F172A] leading-snug line-clamp-1">
                     {badge.title}
                   </h3>
-                  <p className="text-[11px] text-slate-600 [html.dark-theme_&]:text-gray-300 mt-0.5 leading-snug line-clamp-2">
+                  <p className="text-[11px] text-[#334155] font-medium mt-0.5 leading-snug line-clamp-2">
                     {badge.sub}
                   </p>
                 </div>
@@ -259,20 +259,19 @@ export default function HomeClient({ initialData }: HomeClientProps) {
 
         {/* 8. BILINGUAL SEO & POPULAR SEARCH TERMS (BANGLADESH) */}
         <section className="max-w-6xl mx-auto px-4 sm:px-6 pt-2">
-          <div className="p-4 rounded-2xl liquid-glass text-[11px] text-slate-600 [html.dark-theme_&]:text-gray-300 space-y-2">
-            <h3 className="font-bold text-slate-900 [html.dark-theme_&]:text-white text-xs">
-              Bangladesh Gamer Top-Up Services &amp; Verified Payment Channels
+          <div className="p-4 rounded-2xl bg-white border border-[#E2E8F0] shadow-xs text-[11px] text-[#1E293B] space-y-2">
+            <h3 className="font-bold text-[#0F172A] text-xs">
+              Bangladesh Gamer Top-Up &amp; Gaming Gear Store
             </h3>
-            <p className="leading-relaxed">
-              Sonic&apos;s E-Shop is Bangladesh&apos;s trusted platform for automated in-game credits top-up. We provide instant delivery for eFootball 2026 Coins (Konami ID), PUBG Mobile Unknown Cash (Player UID Top-Up), and Roblox Robux with 100% account guarantee via bKash Personal &amp; Nagad Personal send-money.
+            <p className="leading-relaxed text-[#334155]">
+              Sonic&apos;s E-Shop is Bangladesh&apos;s trusted platform for automated in-game credits top-up and gaming gadgets. We provide instant delivery for eFootball 2026 Coins, PUBG Mobile UC, Roblox Robux, and genuine gaming accessories via bKash, Nagad &amp; Cash on Delivery.
             </p>
             <div className="flex flex-wrap gap-1.5 pt-1 text-[10px]">
-              <span className="bg-blue-50 [html.dark-theme_&]:bg-white/5 text-blue-700 [html.dark-theme_&]:text-gray-300 px-2 py-0.5 rounded-md font-semibold">eFootball Coins bd</span>
-              <span className="bg-blue-50 [html.dark-theme_&]:bg-white/5 text-blue-700 [html.dark-theme_&]:text-gray-300 px-2 py-0.5 rounded-md font-semibold">PUBG Mobile UC bKash</span>
-              <span className="bg-blue-50 [html.dark-theme_&]:bg-white/5 text-blue-700 [html.dark-theme_&]:text-gray-300 px-2 py-0.5 rounded-md font-semibold">Roblox Robux Bangladesh</span>
-              <span className="bg-blue-50 [html.dark-theme_&]:bg-white/5 text-blue-700 [html.dark-theme_&]:text-gray-300 px-2 py-0.5 rounded-md font-semibold">bKash Game Recharge</span>
-              <span className="bg-blue-50 [html.dark-theme_&]:bg-white/5 text-blue-700 [html.dark-theme_&]:text-gray-300 px-2 py-0.5 rounded-md font-semibold">Nagad Gaming Store</span>
-              <span className="bg-blue-50 [html.dark-theme_&]:bg-white/5 text-blue-700 [html.dark-theme_&]:text-gray-300 px-2 py-0.5 rounded-md font-semibold">ইফুটবল কয়েন বাংলাদেশ</span>
+              <span className="bg-[#F7F8FA] border border-[#E2E8F0] text-[#0F172A] px-2 py-0.5 rounded-md font-semibold">eFootball Coins bd</span>
+              <span className="bg-[#F7F8FA] border border-[#E2E8F0] text-[#0F172A] px-2 py-0.5 rounded-md font-semibold">PUBG Mobile UC bKash</span>
+              <span className="bg-[#F7F8FA] border border-[#E2E8F0] text-[#0F172A] px-2 py-0.5 rounded-md font-semibold">Gaming Mouse &amp; Keyboard BD</span>
+              <span className="bg-[#F7F8FA] border border-[#E2E8F0] text-[#0F172A] px-2 py-0.5 rounded-md font-semibold">Cash on Delivery Gaming Gear</span>
+              <span className="bg-[#F7F8FA] border border-[#E2E8F0] text-[#0F172A] px-2 py-0.5 rounded-md font-semibold">ইফুটবল কয়েন বাংলাদেশ</span>
               <span className="bg-blue-50 [html.dark-theme_&]:bg-white/5 text-blue-700 [html.dark-theme_&]:text-gray-300 px-2 py-0.5 rounded-md font-semibold">পাবজি ইউসি টপ আপ</span>
             </div>
           </div>

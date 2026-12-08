@@ -124,7 +124,7 @@ export default function AccountPage() {
 
   if (loading || !isAuthenticated || !user) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center text-white text-xs">
+      <div className="min-h-screen flex flex-col items-center justify-center text-[#0F172A] font-semibold text-xs">
         <RefreshCw className="w-6 h-6 animate-spin text-rose-500 mb-2" />
         <span>Loading Profile...</span>
       </div>
@@ -167,7 +167,7 @@ export default function AccountPage() {
                   {user.name}
                 </h1>
                 <span className={`px-2 py-0.5 rounded-full text-[10px] font-black uppercase ${
-                  isAdmin ? 'bg-rose-600/20 text-rose-400 border border-rose-500/35' : 'bg-cyan-500/20 text-cyan-300'
+                  isAdmin ? 'bg-rose-50 text-[#E11D48] border border-rose-200' : 'bg-sky-50 text-sky-700 border border-sky-200'
                 }`}>
                   {user.role}
                 </span>

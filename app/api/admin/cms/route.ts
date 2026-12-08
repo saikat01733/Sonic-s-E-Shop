@@ -110,6 +110,7 @@ export async function POST(req: NextRequest) {
           );
         }
         const game = await saveGame(parsedGame.data as any, author);
+        revalidatePath('/', 'layout');
         return NextResponse.json({ success: true, game });
       }
 
@@ -117,6 +118,7 @@ export async function POST(req: NextRequest) {
         const id = sanitizeString(payload?.id || '');
         if (!id) return NextResponse.json({ success: false, error: 'Game ID required' }, { status: 400 });
         await deleteGame(id, author);
+        revalidatePath('/', 'layout');
         return NextResponse.json({ success: true });
       }
 
@@ -134,6 +136,7 @@ export async function POST(req: NextRequest) {
           );
         }
         const saved = await savePackage(gameId, parsedPkg.data as any, author);
+        revalidatePath('/', 'layout');
         return NextResponse.json({ success: true, pkg: saved });
       }
 
@@ -144,6 +147,7 @@ export async function POST(req: NextRequest) {
           return NextResponse.json({ success: false, error: 'Missing gameId or package ID' }, { status: 400 });
         }
         await deletePackage(gameId, pkgId, author);
+        revalidatePath('/', 'layout');
         return NextResponse.json({ success: true });
       }
 

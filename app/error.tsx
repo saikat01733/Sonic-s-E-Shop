@@ -19,14 +19,14 @@ export default function ErrorBoundary({
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4">
-      <Card variant="glass" className="w-full max-w-md p-8 text-center space-y-5 border-white/20">
-        <div className="w-14 h-14 rounded-3xl bg-rose-600/20 text-rose-500 flex items-center justify-center mx-auto shadow-xl">
+      <Card variant="glass" className="w-full max-w-md p-8 text-center space-y-5 bg-white border-[#E2E8F0]">
+        <div className="w-14 h-14 rounded-3xl bg-rose-50 text-[#E11D48] flex items-center justify-center mx-auto shadow-sm border border-rose-200">
           <AlertTriangle className="w-7 h-7" />
         </div>
 
         <div>
-          <h2 className="text-xl font-black text-white">Something went wrong</h2>
-          <p className="text-xs text-gray-300 mt-2 leading-relaxed">
+          <h2 className="text-xl font-black text-[#0F172A]">Something went wrong</h2>
+          <p className="text-xs text-[#334155] mt-2 leading-relaxed">
             We encountered an unexpected error while processing your request. Please try reloading.
           </p>
         </div>

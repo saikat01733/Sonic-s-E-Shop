@@ -83,10 +83,10 @@ export function PaymentBox({
           <button
             type="button"
             onClick={() => setMethod('COD')}
-            className={`py-2 px-2 rounded-2xl border font-bold text-xs flex items-center justify-center transition-all cursor-pointer backdrop-blur-xl ${
+            className={`py-2 px-2 rounded-2xl border font-bold text-xs flex items-center justify-center transition-all cursor-pointer ${
               method === 'COD'
-                ? 'bg-white text-black border-white shadow-xl'
-                : 'bg-white/[0.06] border-white/15 text-gray-300 hover:bg-white/[0.12]'
+                ? 'bg-[#0F172A] text-white border-[#0F172A] shadow-md'
+                : 'bg-slate-100 border-[#E2E8F0] text-[#1E293B] hover:bg-slate-200'
             }`}
           >
             Cash (COD)
@@ -117,9 +117,9 @@ export function PaymentBox({
       </div>
 
       {method === 'COD' ? (
-        <div className="p-3.5 rounded-2xl bg-white/[0.05] border border-white/15 text-xs text-gray-300 space-y-1">
-          <div className="font-bold text-white">Cash on Delivery (Pay to Rider)</div>
-          <p className="text-[11px] text-gray-400">
+        <div className="p-3.5 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] text-xs text-[#1E293B] space-y-1">
+          <div className="font-bold text-[#0F172A]">Cash on Delivery (Pay to Rider)</div>
+          <p className="text-[11px] text-[#334155]">
             Pay {formatCurrency(grandTotal)} in cash when your gaming gadget arrives at your doorstep.
           </p>
         </div>

@@ -83,37 +83,37 @@ export default function LoginPage() {
       {/* Back to Home Button */}
       <Link
         href="/"
-        className="absolute top-4 left-4 sm:top-6 sm:left-6 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.08] hover:bg-white/[0.15] border border-white/10 text-white text-xs font-bold transition-all z-20 backdrop-blur-xl shadow-lg"
+        className="absolute top-4 left-4 sm:top-6 sm:left-6 flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white hover:bg-slate-50 border border-[#E2E8F0] text-[#0F172A] text-xs font-bold transition-all z-20 shadow-sm"
       >
-        <ArrowLeft className="w-3.5 h-3.5 text-cyan-400" />
+        <ArrowLeft className="w-3.5 h-3.5 text-[#E11D48]" />
         <span>Back to Store</span>
       </Link>
 
-      {/* Two-Column Split Liquid Glass Card */}
-      <div className="w-full max-w-4xl rounded-3xl liquid-glass border border-white/15 shadow-[0_25px_80px_rgba(0,0,0,0.85)] overflow-hidden grid grid-cols-1 md:grid-cols-12 backdrop-blur-3xl animate-fadeIn">
+      {/* Two-Column Split Card */}
+      <div className="w-full max-w-4xl rounded-3xl bg-white border border-[#E2E8F0] shadow-xl overflow-hidden grid grid-cols-1 md:grid-cols-12 animate-fadeIn">
         
         {/* LEFT COLUMN: Clean Form */}
-        <div className="md:col-span-7 p-6 sm:p-10 flex flex-col justify-between space-y-6">
+        <div className="md:col-span-7 p-6 sm:p-10 flex flex-col justify-between space-y-6 bg-white">
           <div>
             {/* Header Brand */}
             <div className="flex items-center gap-2 mb-6">
-              <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-cyan-500 via-blue-600 to-indigo-600 flex items-center justify-center text-white font-black text-sm shadow-md shadow-cyan-500/30">
+              <div className="w-8 h-8 rounded-full bg-[#E11D48] flex items-center justify-center text-white font-black text-sm shadow-md shadow-rose-500/20">
                 ⚡
               </div>
-              <span className="font-extrabold text-sm tracking-tight text-white">Sonic's E-Shop</span>
+              <span className="font-extrabold text-sm tracking-tight text-[#0F172A]">Sonic's E-Shop</span>
             </div>
 
             <div className="space-y-1 mb-6">
-              <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
+              <h1 className="text-2xl sm:text-3xl font-black text-[#0F172A] tracking-tight">
                 Welcome back
               </h1>
-              <p className="text-xs sm:text-sm text-gray-400">
+              <p className="text-xs sm:text-sm text-[#334155]">
                 Sign in to manage your gamer orders and instant top-ups
               </p>
             </div>
 
             {error && (
-              <div className="p-3 mb-4 rounded-xl bg-red-500/15 border border-red-500/30 text-xs text-red-300 font-semibold">
+              <div className="p-3 mb-4 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700 font-semibold">
                 {error}
               </div>
             )}
@@ -121,15 +121,15 @@ export default function LoginPage() {
             {/* Form */}
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-gray-300">Email or Phone Number</label>
+                <label className="text-xs font-bold text-[#1E293B]">Email or Phone Number</label>
                 <div className="relative flex items-center">
-                  <Mail className="w-4 h-4 text-gray-400 absolute left-3.5 pointer-events-none" />
+                  <Mail className="w-4 h-4 text-[#64748B] absolute left-3.5 pointer-events-none" />
                   <input
                     type="text"
                     value={identifier}
                     onChange={e => setIdentifier(e.target.value)}
                     placeholder="name@email.com or 017XXXXXXXX"
-                    className="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-white/[0.06] border border-white/15 text-xs sm:text-sm text-white placeholder-gray-500 focus:outline-none focus:border-cyan-400 focus:bg-white/[0.1] transition-all"
+                    className="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] text-xs sm:text-sm text-[#0F172A] placeholder:text-[#64748B] focus:outline-none focus:border-[#E11D48] focus:bg-white transition-all"
                     required
                     autoFocus
                   />
@@ -138,25 +138,25 @@ export default function LoginPage() {
 
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <label className="text-xs font-bold text-gray-300">Password</label>
-                  <Link href="/account" className="text-[11px] text-cyan-400 hover:text-cyan-300 transition-colors">
+                  <label className="text-xs font-bold text-[#1E293B]">Password</label>
+                  <Link href="/account" className="text-[11px] font-bold text-[#E11D48] hover:text-[#FF2D55] transition-colors">
                     Forgot password?
                   </Link>
                 </div>
                 <div className="relative flex items-center">
-                  <Lock className="w-4 h-4 text-gray-400 absolute left-3.5 pointer-events-none" />
+                  <Lock className="w-4 h-4 text-[#64748B] absolute left-3.5 pointer-events-none" />
                   <input
                     type={showPassword ? 'text' : 'password'}
                     value={password}
                     onChange={e => setPassword(e.target.value)}
                     placeholder="Enter your password"
-                    className="w-full pl-10 pr-10 py-2.5 rounded-2xl bg-white/[0.06] border border-white/15 text-xs sm:text-sm text-white placeholder-gray-500 focus:outline-none focus:border-cyan-400 focus:bg-white/[0.1] transition-all"
+                    className="w-full pl-10 pr-10 py-2.5 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] text-xs sm:text-sm text-[#0F172A] placeholder:text-[#64748B] focus:outline-none focus:border-[#E11D48] focus:bg-white transition-all"
                     required
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3.5 text-gray-400 hover:text-white transition-colors"
+                    className="absolute right-3.5 text-[#64748B] hover:text-[#0F172A] transition-colors"
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -177,11 +177,11 @@ export default function LoginPage() {
 
             {/* Switch to Signup Link */}
             <div className="text-center mt-4">
-              <span className="text-xs text-gray-400">
+              <span className="text-xs text-[#334155]">
                 Don&apos;t have an account?{' '}
                 <Link
                   href={redirectParam ? `/signup?redirect=${encodeURIComponent(redirectParam)}` : '/signup'}
-                  className="text-cyan-400 hover:text-cyan-300 font-extrabold transition-colors"
+                  className="text-[#E11D48] hover:text-[#FF2D55] font-extrabold transition-colors"
                 >
                   Create account
                 </Link>
@@ -189,12 +189,12 @@ export default function LoginPage() {
             </div>
           </div>
 
-          {/* Social Logins Divider & Buttons (Matching Image 2) */}
+          {/* Social Logins Divider & Buttons */}
           <div className="pt-2">
             <div className="relative flex py-2 items-center">
-              <div className="flex-grow border-t border-white/10"></div>
-              <span className="flex-shrink mx-3 text-[11px] text-gray-400 font-medium">Or continue with</span>
-              <div className="flex-grow border-t border-white/10"></div>
+              <div className="flex-grow border-t border-[#E2E8F0]"></div>
+              <span className="flex-shrink mx-3 text-[11px] text-[#475569] font-medium">Or continue with</span>
+              <div className="flex-grow border-t border-[#E2E8F0]"></div>
             </div>
 
             <div className="mt-3">
@@ -203,7 +203,7 @@ export default function LoginPage() {
                 type="button"
                 onClick={handleGoogleLogin}
                 disabled={googleLoading}
-                className="w-full flex items-center justify-center gap-2.5 py-2.5 px-4 rounded-2xl bg-white/[0.07] hover:bg-white/[0.14] border border-white/15 text-white [html.light-theme_&]:text-slate-900 [html.light-theme_&]:bg-black/[0.04] [html.light-theme_&]:border-black/10 text-xs font-bold transition-all shadow-md hover:scale-102 active:scale-98 cursor-pointer"
+                className="w-full flex items-center justify-center gap-2.5 py-2.5 px-4 rounded-2xl bg-[#F8FAFC] hover:bg-slate-100 border border-[#E2E8F0] text-[#0F172A] text-xs font-bold transition-all shadow-sm cursor-pointer"
                 title="Sign in with Google"
               >
                 <svg className="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24">

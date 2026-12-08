@@ -37,7 +37,6 @@ export function ReviewsSliderSection({ initialReviews = [] }: ReviewsSliderSecti
     return () => window.removeEventListener('sonic:review-submitted', onReviewSubmitted);
   }, [initialReviews]);
 
-  // Ensure every review in the UI has a unique ID (no duplicate cards)
   const uniqueReviews = useMemo(() => {
     const seen = new Set<string>();
     return reviews.filter(r => {
@@ -56,8 +55,6 @@ export function ReviewsSliderSection({ initialReviews = [] }: ReviewsSliderSecti
     return { total, avg };
   }, [uniqueReviews]);
 
-  // Only enable the infinite marquee loop once at least 4 distinct reviews exist,
-  // so 1–3 reviews never show repeated copies side by side on screen.
   const useMarquee = uniqueReviews.length >= 4;
 
   const marqueeDuration = useMemo(() => {
@@ -70,12 +67,12 @@ export function ReviewsSliderSection({ initialReviews = [] }: ReviewsSliderSecti
       key={key}
       variant="glass"
       hoverable
-      className={`${cardClassName} p-4 sm:p-5 flex flex-col justify-between space-y-3 border-white/15 [html.light-theme_&]:border-slate-200`}
+      className={`${cardClassName} p-4 sm:p-5 flex flex-col justify-between space-y-3 bg-white border-[#E2E8F0] shadow-sm`}
     >
       <div className="space-y-2.5">
         <div className="flex items-start justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-rose-600 to-cyan-600 flex items-center justify-center text-white font-black text-xs flex-shrink-0 overflow-hidden border border-white/25 shadow-sm">
+            <div className="w-9 h-9 rounded-full bg-[#0F172A] flex items-center justify-center text-white-force font-black text-xs flex-shrink-0 overflow-hidden border border-[#E2E8F0] shadow-xs">
               {rev.customerAvatar ? (
                 <img
                   src={rev.customerAvatar}
@@ -87,17 +84,17 @@ export function ReviewsSliderSection({ initialReviews = [] }: ReviewsSliderSecti
               )}
             </div>
             <div className="min-w-0">
-              <div className="text-xs font-extrabold text-white [html.light-theme_&]:text-slate-900 truncate">
+              <div className="text-xs font-extrabold text-[#0F172A] truncate">
                 {rev.customerName}
               </div>
-              <div className="text-[10px] text-gray-400 font-mono truncate">
+              <div className="text-[10px] text-[#334155] font-mono font-semibold truncate">
                 {rev.dateStr}
               </div>
             </div>
           </div>
 
           {rev.verifiedPurchase && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 [html.light-theme_&]:text-emerald-700 text-[9px] font-extrabold flex-shrink-0">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[9px] font-extrabold flex-shrink-0">
               <ShieldCheck className="w-2.5 h-2.5" />
               Verified
             </span>
@@ -108,12 +105,12 @@ export function ReviewsSliderSection({ initialReviews = [] }: ReviewsSliderSecti
           {[1, 2, 3, 4, 5].map(s => (
             <Star
               key={s}
-              className={`w-3.5 h-3.5 ${s <= rev.rating ? 'fill-amber-400 text-amber-400' : 'text-gray-600'}`}
+              className={`w-3.5 h-3.5 ${s <= rev.rating ? 'fill-amber-500 text-amber-500' : 'text-slate-300'}`}
             />
           ))}
         </div>
 
-        <p className="text-xs text-gray-200 [html.light-theme_&]:text-slate-700 leading-relaxed line-clamp-3">
+        <p className="text-xs text-[#1E293B] font-medium leading-relaxed line-clamp-3">
           &ldquo;{rev.comment}&rdquo;
         </p>
 
@@ -121,7 +118,7 @@ export function ReviewsSliderSection({ initialReviews = [] }: ReviewsSliderSecti
           <button
             type="button"
             onClick={() => setLightboxImage(rev.reviewImage || null)}
-            className="block w-full rounded-xl overflow-hidden border border-white/15 [html.light-theme_&]:border-slate-200 bg-black/30 hover:opacity-95 transition-opacity cursor-zoom-in"
+            className="block w-full rounded-xl overflow-hidden border border-[#E2E8F0] bg-[#F7F8FA] hover:opacity-95 transition-opacity cursor-zoom-in"
           >
             <img
               src={rev.reviewImage}
@@ -133,38 +130,38 @@ export function ReviewsSliderSection({ initialReviews = [] }: ReviewsSliderSecti
       </div>
 
       {(rev.gameName || rev.orderId) && (
-        <div className="pt-2.5 border-t border-white/10 [html.light-theme_&]:border-slate-200 flex items-center justify-between gap-2 text-[10px] text-gray-400">
+        <div className="pt-2.5 border-t border-[#E2E8F0] flex items-center justify-between gap-2 text-[10px]">
           <span className="font-bold text-[#E11D48] truncate">
             {rev.gameName}
             {rev.packageName ? ` • ${rev.packageName}` : ''}
           </span>
-          {rev.orderId && <span className="font-mono flex-shrink-0">#{rev.orderId}</span>}
+          {rev.orderId && <span className="font-mono font-bold text-[#334155] flex-shrink-0">#{rev.orderId}</span>}
         </div>
       )}
     </Card>
   );
 
   return (
-    <section className="max-w-6xl mx-auto px-4 sm:px-6 space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 [html.light-theme_&]:border-black/10 pb-4">
+    <section className="max-w-6xl mx-auto px-4 sm:px-6 space-y-5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E2E8F0] pb-4">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="p-1.5 rounded-lg bg-amber-500/20 text-amber-400 [html.light-theme_&]:text-amber-600">
-              <Star className="w-4 h-4 fill-amber-400" />
+            <span className="p-1.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-600">
+              <Star className="w-4 h-4 fill-amber-500 text-amber-500" />
             </span>
-            <h2 className="text-xl sm:text-2xl font-black text-white [html.light-theme_&]:text-slate-900 tracking-wide">
+            <h2 className="text-xl sm:text-2xl font-black text-[#0F172A] tracking-wide">
               Customer Reviews
             </h2>
             {stats.total > 0 && (
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/35 text-amber-300 [html.light-theme_&]:text-amber-700 text-[11px] font-extrabold">
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-300 text-amber-800 text-[11px] font-extrabold">
                 <span>★ {stats.avg}</span>
                 <span className="opacity-60">•</span>
                 <span>{stats.total} Verified</span>
               </span>
             )}
           </div>
-          <p className="text-xs text-gray-300 [html.light-theme_&]:text-slate-600 mt-1">
-            Real feedback from gamers who completed top-up orders on Sonic&apos;s E-Shop
+          <p className="text-xs text-[#334155] font-medium mt-1">
+            Real feedback from gamers who completed orders on Sonic&apos;s E-Shop
           </p>
         </div>
 
@@ -178,17 +175,17 @@ export function ReviewsSliderSection({ initialReviews = [] }: ReviewsSliderSecti
       </div>
 
       {uniqueReviews.length === 0 ? (
-        <Card variant="glass" className="p-6 text-center space-y-2 border-white/15 [html.light-theme_&]:border-slate-200">
-          <MessageSquareQuote className="w-8 h-8 text-amber-400 mx-auto" />
-          <div className="text-sm font-black text-white [html.light-theme_&]:text-slate-900">
+        <Card variant="glass" className="p-6 text-center space-y-2 bg-white border-[#E2E8F0]">
+          <MessageSquareQuote className="w-8 h-8 text-amber-600 mx-auto" />
+          <div className="text-sm font-black text-[#0F172A]">
             Verified Customer Reviews Coming Live
           </div>
-          <p className="text-xs text-gray-300 [html.light-theme_&]:text-slate-600 max-w-md mx-auto">
-            Order আপনার অ্যাকাউন্টে ডেলিভারি হওয়ার পর রিভিউ পপআপ থেকে আপনার অভিজ্ঞতা শেয়ার করুন — আপনার রিভিউ এখানে লাইভ স্লাইড হবে!
+          <p className="text-xs text-[#334155] max-w-md mx-auto">
+            Order করার পর রিভিউ পপআপ থেকে আপনার অভিজ্ঞতা শেয়ার করুন — আপনার রিভিউ এখানে লাইভ দেখা যাবে!
           </p>
         </Card>
       ) : useMarquee ? (
-        <div className="overflow-hidden reviews-fade-mask py-1">
+        <div className="overflow-hidden rounded-2xl py-2 px-1">
           <div
             className="animate-reviews-marquee gap-4"
             style={{ '--reviews-duration': marqueeDuration } as React.CSSProperties}
@@ -215,7 +212,7 @@ export function ReviewsSliderSection({ initialReviews = [] }: ReviewsSliderSecti
           <button
             type="button"
             onClick={() => setLightboxImage(null)}
-            className="absolute top-5 right-5 p-2 rounded-full bg-white/15 hover:bg-white/25 text-white cursor-pointer"
+            className="absolute top-5 right-5 p-2 rounded-full bg-white/15 hover:bg-white/25 text-white-force cursor-pointer"
             aria-label="Close image preview"
           >
             <X className="w-5 h-5" />

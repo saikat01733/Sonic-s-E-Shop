@@ -315,6 +315,13 @@ body {
   color: #334155 !important;
 }
 
+.light-theme .text-amber-300,
+.light-theme .text-amber-400,
+.light-theme .text-yellow-300,
+.light-theme .text-yellow-400 {
+  color: #B45309 !important;
+}
+
 .light-theme .coupon-notch-left,
 .light-theme .coupon-notch-right {
   background-color: #F7F8FA !important;

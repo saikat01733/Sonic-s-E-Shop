@@ -23,25 +23,25 @@ export function OrderCard({ order, onViewInvoice, onDownloadPdf, onLeaveReview }
     switch (status.toLowerCase()) {
       case 'completed':
         return (
-          <span className="flex items-center gap-1 text-[11px] font-bold text-emerald-300 bg-emerald-500/25 px-2.5 py-0.5 rounded-full border border-emerald-500/40">
+          <span className="flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
             <CheckCircle2 className="w-3 h-3" /> {t('orderStatusCompleted')}
           </span>
         );
       case 'processing':
         return (
-          <span className="flex items-center gap-1 text-[11px] font-bold text-cyan-300 bg-cyan-500/25 px-2.5 py-0.5 rounded-full border border-cyan-500/40">
+          <span className="flex items-center gap-1 text-[11px] font-bold text-sky-700 bg-sky-50 px-2.5 py-0.5 rounded-full border border-sky-200">
             <Clock className="w-3 h-3 animate-spin" /> {t('orderStatusProcessing')}
           </span>
         );
       case 'cancelled':
         return (
-          <span className="flex items-center gap-1 text-[11px] font-bold text-red-300 bg-red-500/25 px-2.5 py-0.5 rounded-full border border-red-500/40">
+          <span className="flex items-center gap-1 text-[11px] font-bold text-rose-700 bg-rose-50 px-2.5 py-0.5 rounded-full border border-rose-200">
             <XCircle className="w-3 h-3" /> {t('orderStatusCancelled')}
           </span>
         );
       default:
         return (
-          <span className="flex items-center gap-1 text-[11px] font-bold text-cyan-300 bg-cyan-500/20 px-2.5 py-0.5 rounded-full border border-cyan-500/30">
+          <span className="flex items-center gap-1 text-[11px] font-bold text-amber-800 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-200">
             <Clock className="w-3 h-3" /> {t('orderStatusPending')}
           </span>
         );
@@ -49,40 +49,40 @@ export function OrderCard({ order, onViewInvoice, onDownloadPdf, onLeaveReview }
   };
 
   return (
-    <Card variant="glass" hoverable className="p-5 flex flex-col justify-between space-y-4 border-white/20">
-      <div className="flex items-center justify-between border-b border-white/15 pb-3">
+    <Card variant="glass" hoverable className="p-5 flex flex-col justify-between space-y-4 bg-white border-[#E2E8F0]">
+      <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3">
         <div>
-          <span className="text-[10px] font-mono text-gray-400 block tracking-widest">{t('invoiceId')}</span>
-          <span className="text-sm font-black text-white font-mono">{order.id}</span>
+          <span className="text-[10px] font-mono text-[#475569] block tracking-widest">{t('invoiceId')}</span>
+          <span className="text-sm font-black text-[#0F172A] font-mono">{order.id}</span>
         </div>
         {getStatusBadge(order.status)}
       </div>
 
       <div className="space-y-1.5 text-xs">
         <div className="flex justify-between">
-          <span className="text-gray-400">{t('gameTitle')}:</span>
-          <span className="font-bold text-white">{order.gameName}</span>
+          <span className="text-[#475569] font-medium">{t('gameTitle')}:</span>
+          <span className="font-bold text-[#0F172A]">{order.gameName}</span>
         </div>
         <div className="flex justify-between">
-          <span className="text-gray-400">{t('packageTitle')}:</span>
-          <span className="font-bold text-white truncate max-w-[150px]">
+          <span className="text-[#475569] font-medium">{t('packageTitle')}:</span>
+          <span className="font-bold text-[#0F172A] truncate max-w-[150px]">
             {order.packages.map(p => p.name).join(', ')}
           </span>
         </div>
         <div className="flex justify-between">
-          <span className="text-gray-400">{t('paymentMethod')}:</span>
-          <span className="font-bold text-cyan-300">{order.paymentMethod} (..{order.senderLastDigits})</span>
+          <span className="text-[#475569] font-medium">{t('paymentMethod')}:</span>
+          <span className="font-bold text-[#E11D48]">{order.paymentMethod} (..{order.senderLastDigits})</span>
         </div>
         <div className="flex justify-between">
-          <span className="text-gray-400">{t('orderDate')}:</span>
-          <span className="text-gray-300">{order.date}</span>
+          <span className="text-[#475569] font-medium">{t('orderDate')}:</span>
+          <span className="text-[#1E293B] font-medium">{order.date}</span>
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/15 pt-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E2E8F0] pt-3">
         <div>
-          <span className="text-[10px] text-gray-400 block">{t('totalToPay')}</span>
-          <span className="text-base font-black text-emerald-300">{formatCurrency(order.totalAmount)}</span>
+          <span className="text-[10px] text-[#475569] font-medium block">{t('totalToPay')}</span>
+          <span className="text-base font-black text-emerald-700">{formatCurrency(order.totalAmount)}</span>
         </div>
         <div className="flex items-center gap-1.5">
           {isCompleted && !order.reviewed && onLeaveReview && (
@@ -96,7 +96,7 @@ export function OrderCard({ order, onViewInvoice, onDownloadPdf, onLeaveReview }
             </Button>
           )}
           {order.reviewed && (
-            <span className="px-2 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-[10px] font-bold text-emerald-300">
+            <span className="px-2 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-[10px] font-bold text-emerald-700">
               ✓ Reviewed
             </span>
           )}
@@ -105,7 +105,7 @@ export function OrderCard({ order, onViewInvoice, onDownloadPdf, onLeaveReview }
               variant="glass"
               size="sm"
               onClick={() => onDownloadPdf(order)}
-              icon={<FileDown className="w-3.5 h-3.5 text-rose-400" />}
+              icon={<FileDown className="w-3.5 h-3.5 text-[#E11D48]" />}
               title="Download Invoice PDF"
             >
               PDF

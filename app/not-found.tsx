@@ -11,8 +11,8 @@ export default function NotFound() {
         </div>
 
         <div>
-          <h2 className="text-xl font-black text-white">Page Not Found</h2>
-          <p className="text-xs text-gray-300 mt-2 leading-relaxed">
+          <h2 className="text-xl font-black text-[#0F172A]">Page Not Found</h2>
+          <p className="text-xs text-[#334155] mt-2 leading-relaxed">
             The page you are looking for does not exist or may have been moved.
           </p>
         </div>
@@ -20,7 +20,7 @@ export default function NotFound() {
         <div className="flex items-center justify-center gap-3 pt-2">
           <Link
             href="/games"
-            className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white font-bold text-xs inline-flex items-center gap-1.5 transition-all cursor-pointer"
+            className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-[#E2E8F0] text-[#0F172A] font-bold text-xs inline-flex items-center gap-1.5 transition-all cursor-pointer"
           >
             <Gamepad2 className="w-4 h-4" />
             <span>All Games</span>
