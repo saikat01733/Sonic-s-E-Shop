@@ -114,9 +114,9 @@ export function HeroSlider({ slides: propSlides, heroBanner, heroTitle, heroSubt
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
     >
-      <Card variant="glass" className="relative p-0 overflow-hidden border-cyan-500/25 shadow-2xl group rounded-3xl">
-        {/* Adaptive Height Container: Mobile min-h-[380px] to prevent text overlap; Desktop aspect-[24/8] */}
-        <div className="relative min-h-[380px] sm:min-h-[420px] md:min-h-0 md:aspect-[24/8] w-full overflow-hidden bg-black/60 flex items-center justify-center">
+      <Card variant="glass" className="relative p-0 overflow-hidden border-cyan-500/25 shadow-2xl group rounded-2xl sm:rounded-3xl">
+        {/* Adaptive Height Container: Sleek on mobile, wide aspect on desktop */}
+        <div className="relative min-h-[260px] sm:min-h-[340px] md:min-h-0 md:aspect-[24/8] w-full overflow-hidden bg-black/60 flex items-center justify-center">
           <AnimatePresence mode="wait">
             <motion.div
               key={activeSlide.id}
@@ -138,17 +138,17 @@ export function HeroSlider({ slides: propSlides, heroBanner, heroTitle, heroSubt
           </AnimatePresence>
 
           {/* Badges Top Left & Right */}
-          <div className="absolute top-3.5 left-3.5 sm:top-6 sm:left-6 flex items-center gap-2 z-20">
-            <div className="liquid-glass-pill px-3 py-1 text-white font-extrabold text-[10px] sm:text-xs flex items-center gap-1.5 shadow-lg border-cyan-400/40">
-              <Flame className="w-3.5 h-3.5 text-cyan-400" />
-              <span>{activeSlide.badge}</span>
+          <div className="absolute top-3 left-3 sm:top-6 sm:left-6 flex items-center gap-2 z-20">
+            <div className="px-2.5 sm:px-3 py-1 rounded-full bg-black/65 backdrop-blur-md text-white text-white-force font-extrabold text-[10px] sm:text-xs flex items-center gap-1.5 shadow-lg border border-white/25">
+              <Flame className="w-3.5 h-3.5 text-[#E11D48]" />
+              <span className="text-white-force">{activeSlide.badge}</span>
             </div>
           </div>
 
-          <div className="absolute top-3.5 right-3.5 sm:top-6 sm:right-6 z-20">
-            <div className="px-3 py-1 rounded-full bg-cyan-600/80 backdrop-blur-xl border border-cyan-400/40 text-white font-extrabold text-[10px] sm:text-xs flex items-center gap-1.5 shadow-lg shadow-cyan-600/30">
-              <Zap className="w-3.5 h-3.5 text-cyan-300" />
-              <span>⚡ {activeSlide.deliveryTime}</span>
+          <div className="absolute top-3 right-3 sm:top-6 sm:right-6 z-20">
+            <div className="px-2.5 sm:px-3 py-1 rounded-full bg-[#E11D48]/90 backdrop-blur-xl border border-rose-300/40 text-white text-white-force font-extrabold text-[10px] sm:text-xs flex items-center gap-1.5 shadow-lg">
+              <Zap className="w-3.5 h-3.5 text-amber-300" />
+              <span className="text-white-force">⚡ {activeSlide.deliveryTime}</span>
             </div>
           </div>
 

@@ -135,7 +135,7 @@ export default function AccountPage() {
     <div className="min-h-screen flex flex-col justify-between">
       <Navbar settings={settings} games={games} />
 
-      <main className="flex-1 max-w-4xl mx-auto px-4 sm:px-6 mt-8 w-full space-y-6 pb-12">
+      <main className="flex-1 max-w-4xl mx-auto px-3 sm:px-6 mt-5 sm:mt-8 w-full space-y-6 pb-24 md:pb-12">
         {notice && (
           <div
             className={`p-3 rounded-2xl border text-xs font-bold flex items-center gap-2 ${

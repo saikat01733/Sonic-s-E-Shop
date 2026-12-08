@@ -67,7 +67,7 @@ export default function ReviewsClient({ initialReviews = [], initialData }: Revi
     <div className="min-h-screen flex flex-col justify-between">
       <Navbar settings={settings} games={games} />
 
-      <main className="flex-1 max-w-6xl mx-auto px-4 sm:px-6 mt-8 w-full space-y-8 pb-12">
+      <main className="flex-1 max-w-6xl mx-auto px-3 sm:px-6 mt-5 sm:mt-8 w-full space-y-6 sm:space-y-8 pb-24 md:pb-12">
         {/* Hero Rating Summary Card */}
         <Card variant="glass" className="p-6 sm:p-8 border-white/20 [html.light-theme_&]:border-slate-200">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">

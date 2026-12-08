@@ -51,7 +51,7 @@ export default function OrdersPage() {
     <div className="min-h-screen flex flex-col justify-between">
       <Navbar settings={settings} games={games} />
 
-      <main className="flex-1 max-w-6xl mx-auto px-4 sm:px-6 mt-8 w-full">
+      <main className="flex-1 max-w-6xl mx-auto px-3 sm:px-6 mt-5 sm:mt-8 w-full pb-24 md:pb-12">
         <Card variant="glass" className="p-6 sm:p-8 mb-8 relative overflow-hidden bg-white border-[#E2E8F0]">
           <div className="relative z-10 max-w-2xl">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-50 border border-rose-200 text-[#E11D48] font-bold text-xs mb-3">
