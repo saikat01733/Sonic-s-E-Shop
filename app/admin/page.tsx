@@ -2025,7 +2025,15 @@ export default function AdminPage() {
               </Card>
             ) : (
             <div className="grid grid-cols-1 gap-4">
-              {paginateItems(catalogItems, gamesPage, 10).map(game => (
+              {paginateItems(catalogItems, gamesPage, 10).map(game => {
+                const firstPkg = (game.packages || [])[0];
+                const isInStock = (game.packages || []).some(p => p.stock !== false);
+                const totalQty = (game.packages || []).reduce(
+                  (sum, p) => (typeof p.stockQty === 'number' ? sum + p.stockQty : sum),
+                  0
+                );
+                const hasTrackedQty = (game.packages || []).some(p => typeof p.stockQty === 'number');
+                return (
                 <Card
                   key={game.id}
                   variant="glass"
@@ -2039,15 +2047,40 @@ export default function AdminPage() {
                       onError={(e: any) => (e.target.src = '/banner.webp')}
                     />
                     <div>
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         <span className="text-xs font-black text-white [html.light-theme_&]:text-slate-900">{game.name}</span>
                         <Badge color={game.badge_color}>{game.badge}</Badge>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (!game.packages || game.packages.length === 0) return;
+                            const nextStock = !isInStock;
+                            const updated = {
+                              ...game,
+                              packages: game.packages.map(p => ({ ...p, stock: nextStock })),
+                            };
+                            handleSaveGame(updated);
+                          }}
+                          className={`text-[10px] px-2 py-0.5 rounded-full font-extrabold border cursor-pointer transition-colors ${
+                            isInStock
+                              ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-rose-50 hover:text-rose-700'
+                              : 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-emerald-50 hover:text-emerald-700'
+                          }`}
+                          title="Click to toggle In Stock / Out of Stock"
+                        >
+                          {isInStock ? 'In Stock' : 'Out of Stock'}
+                        </button>
+                        {hasTrackedQty && (
+                          <span className="text-[10px] px-2 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-[#0F172A] font-extrabold">
+                            Qty: {totalQty}
+                          </span>
+                        )}
                         {game.active === false && (
                           <span className="text-[10px] px-2 py-0.5 rounded-full bg-red-500/20 text-red-400 font-bold">Inactive</span>
                         )}
                       </div>
                       <div className="text-[11px] text-gray-400 [html.light-theme_&]:text-slate-600 mt-0.5">
-                        Category: {game.category_name} | Packages: {game.packages.length} | Delivery: {game.delivery_time} | Type: {game.product_type}
+                        Category: {game.category_name} | {firstPkg?.price ? `Price: ${formatCurrency(firstPkg.price)} | ` : ''}Options: {game.packages.length} | Delivery: {game.delivery_time}
                       </div>
                     </div>
                   </div>
@@ -2059,7 +2092,8 @@ export default function AdminPage() {
                     <Button variant="danger" size="sm" icon={<Trash2 className="w-3.5 h-3.5" />} onClick={() => handleDeleteGame(game.id)} />
                   </div>
                 </Card>
-              ))}
+                );
+              })}
             </div>
             )}
 
@@ -2197,6 +2231,22 @@ export default function AdminPage() {
                             <option value="out">Out of Stock</option>
                           </select>
                         </div>
+                        <Input
+                          label="Stock Quantity (Admin Only)"
+                          type="number"
+                          min={0}
+                          value={primaryPkg.stockQty === undefined || primaryPkg.stockQty === null ? '' : primaryPkg.stockQty}
+                          onChange={e => {
+                            const raw = e.target.value;
+                            if (raw === '') {
+                              updatePrimaryPkg({ stockQty: undefined });
+                            } else {
+                              const qty = Math.max(0, Math.floor(Number(raw) || 0));
+                              updatePrimaryPkg({ stockQty: qty, stock: qty > 0 });
+                            }
+                          }}
+                          placeholder="e.g. 25 (hidden from users)"
+                        />
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-200">
                         <Input
@@ -2381,17 +2431,24 @@ export default function AdminPage() {
                           <div className="text-sm font-extrabold text-emerald-400 mt-0.5">
                             {formatCurrency(pkg.price)}
                           </div>
-                          <button
-                            type="button"
-                            onClick={() => handleSavePackage(game.id, { ...pkg, stock: !pkg.stock })}
-                            className={`mt-1 text-[10px] font-bold px-2 py-0.5 rounded-md cursor-pointer ${
-                              pkg.stock
-                                ? 'bg-emerald-500/20 text-emerald-400 hover:bg-red-500/20 hover:text-red-400'
-                                : 'bg-red-500/20 text-red-400 hover:bg-emerald-500/20 hover:text-emerald-400'
-                            }`}
-                          >
-                            {pkg.stock ? '🟢 In Stock (Click to toggle)' : '🔴 Out of Stock'}
-                          </button>
+                          <div className="flex flex-wrap items-center gap-1.5 mt-1">
+                            <button
+                              type="button"
+                              onClick={() => handleSavePackage(game.id, { ...pkg, stock: !pkg.stock })}
+                              className={`text-[10px] font-bold px-2 py-0.5 rounded-md cursor-pointer ${
+                                pkg.stock
+                                  ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-rose-50 hover:text-rose-700'
+                                  : 'bg-rose-50 text-rose-700 border border-rose-200 hover:bg-emerald-50 hover:text-emerald-700'
+                              }`}
+                            >
+                              {pkg.stock ? 'In Stock (Toggle)' : 'Out of Stock'}
+                            </button>
+                            {typeof pkg.stockQty === 'number' && (
+                              <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-[#0F172A]">
+                                Qty: {pkg.stockQty}
+                              </span>
+                            )}
+                          </div>
                         </div>
 
                         <div className="flex items-center gap-1">
@@ -2476,20 +2533,44 @@ export default function AdminPage() {
                       }
                     />
                   </div>
-                  <label className="flex items-center gap-2 text-xs font-bold text-white [html.light-theme_&]:text-slate-900 cursor-pointer pt-1">
-                    <input
-                      type="checkbox"
-                      checked={editingPackage.pkg.stock !== false}
-                      onChange={e =>
-                        setEditingPackage({
-                          ...editingPackage,
-                          pkg: { ...editingPackage.pkg, stock: e.target.checked }
-                        })
-                      }
-                      className="rounded accent-emerald-600"
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center pt-1">
+                    <label className="flex items-center gap-2 text-xs font-bold text-white [html.light-theme_&]:text-slate-900 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={editingPackage.pkg.stock !== false}
+                        onChange={e =>
+                          setEditingPackage({
+                            ...editingPackage,
+                            pkg: { ...editingPackage.pkg, stock: e.target.checked }
+                          })
+                        }
+                        className="rounded accent-emerald-600"
+                      />
+                      <span>In Stock (Available for Purchase)</span>
+                    </label>
+                    <Input
+                      label="Stock Quantity (Admin Only)"
+                      type="number"
+                      min={0}
+                      value={editingPackage.pkg.stockQty === undefined || editingPackage.pkg.stockQty === null ? '' : editingPackage.pkg.stockQty}
+                      placeholder="Unlimited if empty"
+                      onChange={e => {
+                        const raw = e.target.value;
+                        if (raw === '') {
+                          setEditingPackage({
+                            ...editingPackage,
+                            pkg: { ...editingPackage.pkg, stockQty: undefined }
+                          });
+                        } else {
+                          const qty = Math.max(0, Math.floor(Number(raw) || 0));
+                          setEditingPackage({
+                            ...editingPackage,
+                            pkg: { ...editingPackage.pkg, stockQty: qty, stock: qty > 0 }
+                          });
+                        }
+                      }}
                     />
-                    <span>In Stock (Available for Purchase)</span>
-                  </label>
+                  </div>
                   <div className="flex justify-end gap-2 pt-2 border-t border-white/10">
                     <Button variant="ghost" size="sm" onClick={() => setEditingPackage(null)}>
                       Cancel

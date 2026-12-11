@@ -396,6 +396,7 @@ export async function createOrder(orderPayload: {
   const db = mongo.db();
 
   const verifiedPackages: { id: string; name: string; price: number; quantity?: number }[] = [];
+  const stockUpdates: { gameId: string; packageId: string; qty: number }[] = [];
   let calculatedSubtotal = 0;
   let primaryGameName = '';
   let isPhysicalOrder = orderPayload.orderType === 'physical';
@@ -431,10 +432,14 @@ export async function createOrder(orderPayload: {
 
       const pkg = g.packages?.find(p => p.id === item.packageId);
       if (!pkg) throw new Error(`Option ${item.packageId} not found in ${g.name}`);
-      if (!pkg.stock) throw new Error(`${g.name} (${pkg.name}) is currently out of stock`);
+      if (pkg.stock === false) throw new Error(`${g.name} (${pkg.name}) is currently out of stock`);
       const price = Number(pkg.price);
       if (isNaN(price) || price <= 0) throw new Error(`Invalid price configured for ${g.name}`);
       const qty = Math.max(1, Math.min(20, Number(item.quantity || 1)));
+      if (typeof pkg.stockQty === 'number' && pkg.stockQty < qty) {
+        throw new Error(`${g.name} (${pkg.name}) is out of stock or insufficient quantity`);
+      }
+      stockUpdates.push({ gameId: g.id, packageId: pkg.id, qty });
       verifiedPackages.push({
         id: pkg.id,
         name: `${g.name} — ${pkg.name}${qty > 1 ? ` x${qty}` : ''}`,
@@ -469,9 +474,13 @@ export async function createOrder(orderPayload: {
     for (const pkgId of orderPayload.packageIds) {
       const pkg = game.packages?.find(p => p.id === pkgId);
       if (!pkg) throw new Error(`Package ${pkgId} not found in catalog`);
-      if (!pkg.stock) throw new Error(`Package ${pkg.name} is currently out of stock`);
+      if (pkg.stock === false) throw new Error(`Package ${pkg.name} is currently out of stock`);
       const price = Number(pkg.price);
       if (isNaN(price) || price <= 0) throw new Error(`Invalid price configured for package ${pkg.name}`);
+      if (typeof pkg.stockQty === 'number' && pkg.stockQty < 1) {
+        throw new Error(`Package ${pkg.name} is currently out of stock`);
+      }
+      stockUpdates.push({ gameId: game.id, packageId: pkg.id, qty: 1 });
       verifiedPackages.push({ id: pkg.id, name: pkg.name, price, quantity: 1 });
       calculatedSubtotal += price;
     }
@@ -598,6 +607,32 @@ export async function createOrder(orderPayload: {
   };
 
   await db.collection('orders').insertOne(newOrder as any);
+
+  // Decrement admin-tracked stockQty & auto-mark Out of Stock if quantity reaches 0
+  if (stockUpdates.length > 0) {
+    for (const su of stockUpdates) {
+      const targetGame = await db.collection<GameItem>('games').findOne({ id: su.gameId } as any);
+      if (!targetGame || !Array.isArray(targetGame.packages)) continue;
+      let changed = false;
+      const updatedPkgs = targetGame.packages.map(p => {
+        if (p.id !== su.packageId) return p;
+        if (typeof p.stockQty !== 'number') return p;
+        changed = true;
+        const nextQty = Math.max(0, p.stockQty - su.qty);
+        return {
+          ...p,
+          stockQty: nextQty,
+          stock: nextQty > 0 ? p.stock !== false : false,
+        };
+      });
+      if (changed) {
+        await db.collection('games').updateOne(
+          { id: su.gameId } as any,
+          { $set: { packages: updatedPkgs } }
+        );
+      }
+    }
+  }
 
   // Create persistent in-app notification for Admin dashboard
   const pkgSummary = verifiedPackages.map(p => p.name).join(', ');

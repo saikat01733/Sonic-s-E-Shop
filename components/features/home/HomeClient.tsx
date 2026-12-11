@@ -71,7 +71,7 @@ export default function HomeClient({ initialData }: HomeClientProps) {
 
       <main className="flex-1 w-full space-y-8 sm:space-y-10 pb-24 md:pb-12 max-w-full">
         {/* 1. LIVE NOTICE TICKER */}
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-3.5 sm:pt-4">
+        {/* <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-3.5 sm:pt-4">
           <div className="live-notice-capsule rounded-full overflow-hidden py-1.5 px-3 sm:px-4 flex items-center justify-between gap-3 text-xs">
             <div className="flex items-center gap-1.5 font-extrabold text-[11px] sm:text-xs bg-rose-50 border border-rose-200 text-[#E11D48] px-2.5 py-0.5 rounded-full flex-shrink-0 uppercase shadow-sm">
               <Zap className="w-3.5 h-3.5 text-[#E11D48] animate-pulse" />
@@ -84,7 +84,7 @@ export default function HomeClient({ initialData }: HomeClientProps) {
               </div>
             </div>
           </div>
-        </div>
+        </div> */}
 
         {/* 2. INTERACTIVE HERO SLIDER (Connected to CMS heroBanner + slides) */}
         <section className="max-w-6xl mx-auto px-4 sm:px-6">

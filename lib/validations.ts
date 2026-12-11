@@ -140,6 +140,7 @@ export const PackageSchema = z.object({
   originalPrice: z.coerce.number().nonnegative().nullable().optional(),
   stock: z.boolean().optional(),
   inStock: z.boolean().optional(),
+  stockQty: z.coerce.number().int().min(0).nullable().optional(),
   icon: z.string().max(30).nullish(),
   badge: z.string().max(50).nullish(),
 }).passthrough();

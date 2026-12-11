@@ -23,6 +23,7 @@ export interface PackageItem {
   price: number | null;
   originalPrice?: number | null;
   stock: boolean;
+  stockQty?: number | null;
   icon?: string;
   badge?: string;
 }

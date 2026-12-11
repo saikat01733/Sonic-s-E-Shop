@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { getStoreData, createOrder, getMongoDb, logDbError } from '@/lib/db';
 import { OrderItem, SiteSettings } from '@/lib/types';
 import { OrderSubmissionSchema, sanitizeString } from '@/lib/validations';
@@ -173,6 +174,8 @@ export async function POST(req: NextRequest) {
       settings: siteSettings,
       customerEmail,
     });
+
+    revalidatePath('/', 'layout');
 
     return NextResponse.json({
       success: true,

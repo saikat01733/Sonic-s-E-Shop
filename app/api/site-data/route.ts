@@ -11,16 +11,21 @@ export async function GET() {
     const mongoStatus = await isMongoConnected();
     const firebaseStatus = isFirebaseConfigured();
 
-    // Mask sensitive admin pin in public endpoint
+    // Mask sensitive admin pin & admin-only stockQty in public endpoint
     const publicSettings = { ...data.settings };
     delete (publicSettings as any).adminPin;
+
+    const publicGames = (data.games || []).map(g => ({
+      ...g,
+      packages: (g.packages || []).map(({ stockQty: _omit, ...pkg }) => pkg),
+    }));
 
     return NextResponse.json({
       success: true,
       data: {
         settings: publicSettings,
         trustBadges: data.trustBadges,
-        games: data.games,
+        games: publicGames,
         coupons: data.coupons.filter(c => c.active),
         system: {
           mongoConnected: mongoStatus,

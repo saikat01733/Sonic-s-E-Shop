@@ -516,38 +516,49 @@ export default function GameDetailClient({
                     )}
                   </div>
 
-                  {/* Action Buttons: Add to Cart & Buy Now */}
-                  <div className="grid grid-cols-2 gap-3 pt-3 border-t border-[#E2E8F0]">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (selectedPackages.length === 0 && game.packages[0]) {
-                          setSelectedPackages([game.packages[0]]);
-                        }
-                        handleAddToCart();
-                      }}
-                      className="w-full py-3 px-4 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white text-white-force text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-sm"
-                    >
-                      <ShoppingBag className="w-4 h-4" />
-                      <span>Add to Cart</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (selectedPackages.length === 0 && game.packages[0]) {
-                          setSelectedPackages([game.packages[0]]);
-                        }
-                        setShowGadgetCheckout(true);
-                        setTimeout(() => {
-                          checkoutSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                        }, 80);
-                      }}
-                      className="w-full py-3 px-4 rounded-xl bg-[#E11D48] hover:bg-[#FF2D55] text-white text-white-force text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-md shadow-rose-500/20"
-                    >
-                      <Zap className="w-4 h-4" />
-                      <span>Buy Now</span>
-                    </button>
-                  </div>
+                  {/* Action Buttons: Add to Cart & Buy Now (Disabled if Out of Stock) */}
+                  {(() => {
+                    const hasStock = (game.packages || []).some(p => p.stock !== false);
+                    return hasStock ? (
+                      <div className="grid grid-cols-2 gap-3 pt-3 border-t border-[#E2E8F0]">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (selectedPackages.length === 0 && game.packages[0]) {
+                              setSelectedPackages([game.packages[0]]);
+                            }
+                            handleAddToCart();
+                          }}
+                          className="w-full py-3 px-4 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white text-white-force text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-sm"
+                        >
+                          <ShoppingBag className="w-4 h-4" />
+                          <span>Add to Cart</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (selectedPackages.length === 0 && game.packages[0]) {
+                              setSelectedPackages([game.packages[0]]);
+                            }
+                            setShowGadgetCheckout(true);
+                            setTimeout(() => {
+                              checkoutSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                            }, 80);
+                          }}
+                          className="w-full py-3 px-4 rounded-xl bg-[#E11D48] hover:bg-[#FF2D55] text-white text-white-force text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-md shadow-rose-500/20"
+                        >
+                          <Zap className="w-4 h-4" />
+                          <span>Buy Now</span>
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="pt-3 border-t border-[#E2E8F0]">
+                        <div className="w-full py-3 px-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs sm:text-sm font-black text-center">
+                          Currently Out of Stock
+                        </div>
+                      </div>
+                    );
+                  })()}
                 </div>
               </div>
             </Card>
