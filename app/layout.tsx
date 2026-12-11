@@ -77,8 +77,12 @@ export const metadata: Metadata = {
     images: ["/banner.webp"],
   },
   icons: {
-    icon: '/logo.png',
-    apple: '/logo.png',
+    icon: [
+      { url: '/favicon.ico', sizes: 'any' },
+      { url: '/icon.png', type: 'image/png', sizes: '512x512' },
+    ],
+    apple: '/icon.png',
+    shortcut: '/favicon.ico',
   },
   manifest: '/manifest.webmanifest',
 };

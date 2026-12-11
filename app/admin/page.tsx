@@ -1236,9 +1236,9 @@ export default function AdminPage() {
                       settings: { ...storeData.settings, logo: url }
                     })
                   }
-                  aspect="h-44"
+                  aspect="h-24"
                   fit="contain"
-                  hint="Directly upload PNG/WEBP logo file to ImgBB CDN"
+                  hint="Recommended: transparent PNG/WEBP (e.g. 240×64px) — renders in Navbar at h-8 to h-10"
                 />
 
                 <ImageUploader

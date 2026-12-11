@@ -80,7 +80,7 @@ export default function Navbar({ settings, games = [] }: NavbarProps) {
               key={settings?.logo || '/logo.png'}
               src={settings?.logo || '/logo.png'}
               alt={settings?.siteName || t('siteName')}
-              className="h-6 sm:h-7 md:h-8 w-auto max-w-[95px] sm:max-w-[120px] md:max-w-[140px] object-contain flex-shrink-0"
+              className="h-8 sm:h-9 md:h-10 w-auto max-w-[170px] sm:max-w-[210px] md:max-w-[240px] object-contain flex-shrink-0"
               onError={(e: any) => {
                 e.target.style.display = 'none';
                 if (e.target.nextElementSibling) e.target.nextElementSibling.classList.remove('hidden');

@@ -132,8 +132,7 @@ export function HeroSlider({ slides: propSlides, heroBanner, heroTitle, heroSubt
                 className="w-full h-full object-cover"
                 onError={(e: any) => (e.target.src = '/banner.webp')}
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#020914] via-[#020914]/50 to-transparent" />
-              <div className="absolute inset-0 bg-gradient-to-r from-[#020914]/90 via-[#020914]/40 to-[#020914]/90" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/25 to-black/15" />
             </motion.div>
           </AnimatePresence>
 
@@ -188,17 +187,17 @@ export function HeroSlider({ slides: propSlides, heroBanner, heroTitle, heroSubt
           {/* Navigation Chevron Arrows */}
           <button
             onClick={prevSlide}
-            className="absolute left-1.5 sm:left-4 top-1/2 -translate-y-1/2 p-1.5 sm:p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white border border-white/20 backdrop-blur-md transition-all cursor-pointer z-30"
+            className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 p-2 sm:p-2.5 rounded-full bg-white/90 hover:bg-white text-[#0F172A] border border-white/70 shadow-lg transition-all cursor-pointer z-30"
             aria-label="Previous Slide"
           >
-            <ChevronLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+            <ChevronLeft className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
           </button>
           <button
             onClick={nextSlide}
-            className="absolute right-1.5 sm:right-4 top-1/2 -translate-y-1/2 p-1.5 sm:p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white border border-white/20 backdrop-blur-md transition-all cursor-pointer z-30"
+            className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 p-2 sm:p-2.5 rounded-full bg-white/90 hover:bg-white text-[#0F172A] border border-white/70 shadow-lg transition-all cursor-pointer z-30"
             aria-label="Next Slide"
           >
-            <ChevronRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+            <ChevronRight className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
           </button>
 
           {/* Slide Indicator Dots */}
