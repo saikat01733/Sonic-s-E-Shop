@@ -114,7 +114,7 @@ export function HeroSlider({ slides: propSlides, heroBanner, heroTitle, heroSubt
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
     >
-      <Card variant="glass" className="relative p-0 overflow-hidden border-cyan-500/25 shadow-2xl group rounded-2xl sm:rounded-3xl">
+      <Card variant="glass" className="dark-surface relative p-0 overflow-hidden border-cyan-500/25 shadow-2xl group rounded-2xl sm:rounded-3xl">
         {/* Adaptive Height Container: Sleek on mobile, wide aspect on desktop */}
         <div className="relative min-h-[260px] sm:min-h-[340px] md:min-h-0 md:aspect-[24/8] w-full overflow-hidden bg-black/60 flex items-center justify-center">
           <AnimatePresence mode="wait">
@@ -165,7 +165,7 @@ export function HeroSlider({ slides: propSlides, heroBanner, heroTitle, heroSubt
                 <h1 style={{ color: '#ffffff' }} className="text-base sm:text-2xl md:text-4xl lg:text-5xl font-black tracking-wide text-white text-white-force uppercase drop-shadow-2xl font-display leading-snug [text-wrap:balance] hyphens-none px-2">
                   {activeSlide.title}
                 </h1>
-                <p style={{ color: '#e2e8f0' }} className="text-[11px] sm:text-xs md:text-sm text-gray-200 text-white-force font-medium drop-shadow-lg max-w-xl mx-auto line-clamp-2 px-2">
+                <p style={{ color: '#f1f5f9' }} className="text-[11px] sm:text-xs md:text-sm text-white-force font-medium drop-shadow-lg max-w-xl mx-auto line-clamp-2 px-2">
                   {activeSlide.subtitle}
                 </p>
                 <div className="pt-1.5 sm:pt-2 flex items-center justify-center gap-2 sm:gap-3 flex-wrap">

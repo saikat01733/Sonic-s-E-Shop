@@ -315,16 +315,16 @@ body {
 .light-theme .dark-surface p,
 .light-theme .dark-surface .text-gray-200,
 .light-theme .dark-surface .text-gray-300 {
-  color: #e2e8f0 !important;
+  color: #f1f5f9 !important;
 }
 
 .light-theme .dark-surface .text-gray-400 {
   color: #cbd5e1 !important;
 }
 
-.light-theme .text-gray-200,
-.light-theme .text-gray-300,
-.light-theme .text-slate-300 {
+.light-theme .text-gray-200:not(.text-white-force),
+.light-theme .text-gray-300:not(.text-white-force),
+.light-theme .text-slate-300:not(.text-white-force) {
   color: #1E293B !important;
 }
 
