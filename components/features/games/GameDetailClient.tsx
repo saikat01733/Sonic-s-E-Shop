@@ -23,12 +23,15 @@ import {
   ShieldCheck,
   ChevronDown,
   ChevronUp,
+  ChevronLeft,
+  ChevronRight,
   HelpCircle,
   AlertCircle,
   ShoppingBag,
   Truck,
   Cpu,
 } from 'lucide-react';
+import { formatCurrency } from '@/lib/utils';
 
 interface GameDetailClientProps {
   initialGame: GameItem;
@@ -117,7 +120,19 @@ export default function GameDetailClient({
   const [viewingOrder, setViewingOrder] = useState<OrderItem | null>(null);
   const [reviewingOrder, setReviewingOrder] = useState<OrderItem | null>(null);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const [showGadgetCheckout, setShowGadgetCheckout] = useState(false);
+  const [gadgetTab, setGadgetTab] = useState<'description' | 'specs'>('description');
   const step1Ref = useRef<HTMLDivElement>(null);
+  const checkoutSectionRef = useRef<HTMLDivElement>(null);
+  const activeImgIdx = Math.max(0, galleryImages.indexOf(activeImage));
+  const handlePrevImage = () => {
+    const prevIdx = (activeImgIdx - 1 + galleryImages.length) % galleryImages.length;
+    setActiveImage(galleryImages[prevIdx]);
+  };
+  const handleNextImage = () => {
+    const nextIdx = (activeImgIdx + 1) % galleryImages.length;
+    setActiveImage(galleryImages[nextIdx]);
+  };
 
   useEffect(() => {
     if (user) {
@@ -338,7 +353,270 @@ export default function GameDetailClient({
       <Navbar settings={settings} games={allGames} />
 
       <main className="flex-1 max-w-6xl mx-auto px-3 sm:px-6 mt-4 sm:mt-6 w-full space-y-6 sm:space-y-8 pb-24 md:pb-12">
-        {/* Widescreen Product / Game Header Banner */}
+        {isGadget ? (
+          <>
+            {/* E-COMMERCE GADGET SHOWCASE: Square Scrollable Gallery + Price + Add to Cart / Buy Now */}
+            <Card variant="glass" className="p-4 sm:p-6 bg-white border border-[#E2E8F0] rounded-2xl shadow-sm">
+              <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+                {/* Left: Clean Square Photo Gallery (No dark overlay) */}
+                <div className="md:col-span-5 space-y-3">
+                  <div className="relative aspect-square w-full rounded-2xl overflow-hidden border border-[#E2E8F0] bg-[#F8FAFC]">
+                    <img
+                      src={activeImage}
+                      alt={game.name}
+                      className="w-full h-full object-contain sm:object-cover"
+                      onError={(e: any) => (e.target.src = '/banner.webp')}
+                    />
+                    {galleryImages.length > 1 && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={handlePrevImage}
+                          aria-label="Previous photo"
+                          className="absolute left-2.5 top-1/2 -translate-y-1/2 p-2 rounded-full bg-white/90 hover:bg-white text-[#0F172A] border border-[#E2E8F0] shadow-md cursor-pointer transition-all"
+                        >
+                          <ChevronLeft className="w-4 h-4" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={handleNextImage}
+                          aria-label="Next photo"
+                          className="absolute right-2.5 top-1/2 -translate-y-1/2 p-2 rounded-full bg-white/90 hover:bg-white text-[#0F172A] border border-[#E2E8F0] shadow-md cursor-pointer transition-all"
+                        >
+                          <ChevronRight className="w-4 h-4" />
+                        </button>
+                      </>
+                    )}
+                    <div className="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-full bg-black/75 text-white text-white-force text-[11px] font-bold">
+                      {activeImgIdx + 1} / {galleryImages.length}
+                    </div>
+                  </div>
+
+                  {/* Scrollable Square Thumbnails */}
+                  {galleryImages.length > 1 && (
+                    <div className="flex items-center gap-2 overflow-x-auto pb-1">
+                      {galleryImages.map((imgUrl, idx) => (
+                        <button
+                          key={`${imgUrl}-${idx}`}
+                          type="button"
+                          onClick={() => setActiveImage(imgUrl)}
+                          className={`w-16 h-16 rounded-xl overflow-hidden border-2 flex-shrink-0 cursor-pointer transition-all bg-[#F8FAFC] ${
+                            activeImage === imgUrl
+                              ? 'border-[#E11D48] shadow-sm'
+                              : 'border-[#E2E8F0] opacity-75 hover:opacity-100'
+                          }`}
+                        >
+                          <img
+                            src={imgUrl}
+                            alt={`${game.name} photo ${idx + 1}`}
+                            className="w-full h-full object-cover"
+                            onError={(e: any) => (e.target.src = '/banner.webp')}
+                          />
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* Right: Product Info, Price, Variants, Add to Cart & Buy Now */}
+                <div className="md:col-span-7 flex flex-col justify-between space-y-4">
+                  <div className="space-y-3">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="px-2.5 py-0.5 rounded-md bg-slate-100 border border-[#E2E8F0] text-[11px] font-bold text-[#334155] uppercase">
+                        {game.category_name || 'Gaming Gadgets'}
+                      </span>
+                      {game.brand && (
+                        <span className="px-2.5 py-0.5 rounded-md bg-rose-50 border border-rose-200 text-[11px] font-extrabold text-[#E11D48]">
+                          {game.brand}
+                        </span>
+                      )}
+                      {game.badge && (
+                        <span
+                          className="px-2.5 py-0.5 rounded-md text-[10px] font-black uppercase text-white text-white-force"
+                          style={{ backgroundColor: game.badge_color || '#E11D48' }}
+                        >
+                          {game.badge}
+                        </span>
+                      )}
+                    </div>
+
+                    <h1 className="text-xl sm:text-2xl font-black text-[#0F172A] leading-snug">
+                      {locale === 'bn' && game.name_bn ? game.name_bn : game.name}
+                    </h1>
+
+                    <div className="flex flex-wrap items-center gap-3 text-xs text-[#334155] font-semibold">
+                      <span className="inline-flex items-center gap-1.5 text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg">
+                        <ShieldCheck className="w-3.5 h-3.5" />
+                        {game.warranty || 'Official Warranty'}
+                      </span>
+                      <span className="inline-flex items-center gap-1.5 text-[#1E293B] bg-slate-100 border border-[#E2E8F0] px-2.5 py-1 rounded-lg">
+                        <Truck className="w-3.5 h-3.5 text-[#E11D48]" />
+                        Delivery: {game.delivery_time || '1-3 Days'}
+                      </span>
+                    </div>
+
+                    {/* Active Price */}
+                    {(() => {
+                      const activePkg = selectedPackages[0] || (game.packages || [])[0];
+                      if (!activePkg) return null;
+                      const hasDiscount = activePkg.originalPrice && activePkg.originalPrice > activePkg.price;
+                      const discountPct = hasDiscount
+                        ? Math.round(((activePkg.originalPrice! - activePkg.price) / activePkg.originalPrice!) * 100)
+                        : 0;
+                      return (
+                        <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                          <span className="text-2xl sm:text-3xl font-black text-[#E11D48]">
+                            {formatCurrency(activePkg.price)}
+                          </span>
+                          {hasDiscount && (
+                            <>
+                              <span className="text-sm text-[#64748B] line-through font-semibold">
+                                {formatCurrency(activePkg.originalPrice!)}
+                              </span>
+                              <span className="px-2 py-0.5 rounded-md bg-[#E11D48] text-white text-white-force text-[11px] font-black">
+                                -{discountPct}% OFF
+                              </span>
+                            </>
+                          )}
+                        </div>
+                      );
+                    })()}
+
+                    {/* Variant / Edition Selector */}
+                    {game.packages && game.packages.length > 0 && (
+                      <div className="space-y-2 pt-2 border-t border-[#E2E8F0]">
+                        <div className="text-xs font-extrabold text-[#0F172A]">Select Option / Variant:</div>
+                        <div className="flex flex-wrap gap-2">
+                          {game.packages.map(pkg => {
+                            const isSel = Boolean(selectedPackages.find(p => p.id === pkg.id));
+                            const outOfStock = pkg.stock === false;
+                            return (
+                              <button
+                                key={pkg.id}
+                                type="button"
+                                disabled={outOfStock}
+                                onClick={() => setSelectedPackages([pkg])}
+                                className={`px-3.5 py-2 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
+                                  outOfStock
+                                    ? 'opacity-45 cursor-not-allowed bg-slate-100 border-[#E2E8F0] text-[#64748B]'
+                                    : isSel
+                                      ? 'bg-[#0F172A] text-white text-white-force border-[#0F172A] shadow-sm'
+                                      : 'bg-white border-[#E2E8F0] text-[#1E293B] hover:border-[#E11D48]'
+                                }`}
+                              >
+                                <span>{pkg.name}</span>
+                                <span className={`ml-1.5 ${isSel ? 'text-rose-300' : 'text-[#E11D48]'}`}>
+                                  ({formatCurrency(pkg.price)})
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Action Buttons: Add to Cart & Buy Now */}
+                  <div className="grid grid-cols-2 gap-3 pt-3 border-t border-[#E2E8F0]">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (selectedPackages.length === 0 && game.packages[0]) {
+                          setSelectedPackages([game.packages[0]]);
+                        }
+                        handleAddToCart();
+                      }}
+                      className="w-full py-3 px-4 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white text-white-force text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-sm"
+                    >
+                      <ShoppingBag className="w-4 h-4" />
+                      <span>Add to Cart</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (selectedPackages.length === 0 && game.packages[0]) {
+                          setSelectedPackages([game.packages[0]]);
+                        }
+                        setShowGadgetCheckout(true);
+                        setTimeout(() => {
+                          checkoutSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        }, 80);
+                      }}
+                      className="w-full py-3 px-4 rounded-xl bg-[#E11D48] hover:bg-[#FF2D55] text-white text-white-force text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-md shadow-rose-500/20"
+                    >
+                      <Zap className="w-4 h-4" />
+                      <span>Buy Now</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </Card>
+
+            {/* Description & Specifications Tabs Card */}
+            <Card variant="glass" className="p-0 overflow-hidden bg-white border border-[#E2E8F0] rounded-2xl shadow-sm">
+              <div className="grid grid-cols-2 border-b border-[#E2E8F0] bg-[#F8FAFC]">
+                <button
+                  type="button"
+                  onClick={() => setGadgetTab('description')}
+                  className={`py-3 text-xs sm:text-sm font-extrabold transition-all cursor-pointer border-b-2 ${
+                    gadgetTab === 'description'
+                      ? 'border-[#E11D48] text-[#E11D48] bg-white'
+                      : 'border-transparent text-[#475569] hover:text-[#0F172A]'
+                  }`}
+                >
+                  Description
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setGadgetTab('specs')}
+                  className={`py-3 text-xs sm:text-sm font-extrabold transition-all cursor-pointer border-b-2 ${
+                    gadgetTab === 'specs'
+                      ? 'border-[#E11D48] text-[#E11D48] bg-white'
+                      : 'border-transparent text-[#475569] hover:text-[#0F172A]'
+                  }`}
+                >
+                  Specifications
+                </button>
+              </div>
+
+              <div className="p-4 sm:p-6">
+                {gadgetTab === 'description' ? (
+                  game.description ? (
+                    <RichFormattedDescription content={game.description} />
+                  ) : (
+                    <p className="text-xs text-[#64748B]">No additional description provided.</p>
+                  )
+                ) : (
+                  <div className="divide-y divide-[#E2E8F0] text-xs sm:text-sm">
+                    {game.brand && (
+                      <div className="py-2.5 flex items-center justify-between gap-4">
+                        <span className="text-[#64748B] font-semibold">Brand</span>
+                        <span className="text-[#0F172A] font-bold text-right">{game.brand}</span>
+                      </div>
+                    )}
+                    <div className="py-2.5 flex items-center justify-between gap-4">
+                      <span className="text-[#64748B] font-semibold">Product Type</span>
+                      <span className="text-[#0F172A] font-bold text-right">{game.category_name || 'Gaming Gadget'}</span>
+                    </div>
+                    {game.warranty && (
+                      <div className="py-2.5 flex items-center justify-between gap-4">
+                        <span className="text-[#64748B] font-semibold">Warranty</span>
+                        <span className="text-[#0F172A] font-bold text-right">{game.warranty}</span>
+                      </div>
+                    )}
+                    {(game.specs || []).map((spec, idx) => (
+                      <div key={idx} className="py-2.5 flex items-center justify-between gap-4">
+                        <span className="text-[#64748B] font-semibold">{spec.label}</span>
+                        <span className="text-[#0F172A] font-bold text-right">{spec.value}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </Card>
+          </>
+        ) : (
+        /* Widescreen Digital Game Header Banner */
         <Card variant="glass" className="overflow-hidden p-0 border border-[#E2E8F0] bg-white">
           <div className="relative aspect-[21/9] sm:aspect-[24/7] w-full overflow-hidden bg-slate-900">
             <img
@@ -357,13 +635,8 @@ export default function GameDetailClient({
                     className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase text-white shadow-md"
                     style={{ backgroundColor: game.badge_color || '#E11D48' }}
                   >
-                    {game.badge || (isGadget ? 'GAMING GEAR' : 'INSTANT')}
+                    {game.badge || 'INSTANT'}
                   </span>
-                  {game.brand && (
-                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase text-[#0F172A] bg-white shadow">
-                      {game.brand}
-                    </span>
-                  )}
                   <Badge variant="speed" icon={<Zap className="w-3 h-3 text-[#06B6D4]" />}>
                     {game.delivery_time}
                   </Badge>
@@ -378,31 +651,16 @@ export default function GameDetailClient({
 
               <div className="hidden sm:flex items-center gap-1.5 text-xs text-emerald-300 font-bold bg-black/50 px-3 py-1.5 rounded-full border border-white/20 backdrop-blur-xl">
                 <ShieldCheck className="w-4 h-4" />
-                <span>{isGadget && game.warranty ? game.warranty : t('secureGuaranteed')}</span>
+                <span>{t('secureGuaranteed')}</span>
               </div>
             </div>
           </div>
-
-          {galleryImages.length > 1 && (
-            <div className="p-3 bg-white border-t border-[#E2E8F0] flex items-center gap-2 overflow-x-auto">
-              {galleryImages.map((imgUrl, idx) => (
-                <button
-                  key={`${imgUrl}-${idx}`}
-                  type="button"
-                  onClick={() => setActiveImage(imgUrl)}
-                  className={`w-16 h-12 rounded-xl overflow-hidden border-2 flex-shrink-0 cursor-pointer transition-all ${
-                    activeImage === imgUrl ? 'border-[#E11D48] scale-105' : 'border-[#E2E8F0] opacity-75 hover:opacity-100'
-                  }`}
-                >
-                  <img src={imgUrl} alt={`${game.name} view ${idx + 1}`} className="w-full h-full object-cover" />
-                </button>
-              ))}
-            </div>
-          )}
         </Card>
+        )}
 
-        {/* 2-Column Responsive Layout: Steps on Left, Checkout Box on Right */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+        {/* 2-Column Checkout Layout (Always visible for Digital Top-Ups; revealed on Buy Now click for Gadgets) */}
+        {(!isGadget || showGadgetCheckout) && (
+        <div ref={checkoutSectionRef} className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
           {/* Left Column: Step 1 (Account Info) & Step 2 (Package Selector) */}
           <div className="lg:col-span-2 space-y-6">
             {/* Step 1: Conditional Shipping Info (Physical Gadget) OR Account Info (Digital Top-Up) */}
@@ -554,52 +812,28 @@ export default function GameDetailClient({
               )}
             </div>
 
-            {/* Step 2: Package / Variant Selector + Add to Unified Cart */}
-            <PackageSelector
-              packages={game.packages}
-              selectedPackages={selectedPackages}
-              onTogglePackage={togglePackage}
-            />
+            {/* Step 2: Package / Variant Selector + Add to Unified Cart (Digital Top-Ups) */}
+            {!isGadget && (
+              <>
+                <PackageSelector
+                  packages={game.packages}
+                  selectedPackages={selectedPackages}
+                  onTogglePackage={togglePackage}
+                />
 
-            {selectedPackages.length > 0 && (
-              <div className="flex justify-end">
-                <button
-                  type="button"
-                  onClick={handleAddToCart}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-[#0F172A] hover:bg-[#E11D48] text-white text-xs font-extrabold transition-colors cursor-pointer shadow-sm"
-                >
-                  <ShoppingBag className="w-4 h-4" />
-                  <span>Add Selected to Shopping Bag</span>
-                </button>
-              </div>
-            )}
-
-            {/* Product Details / Rich Description */}
-            {game.description && (
-              <Card variant="glass" className="p-5 sm:p-6 space-y-2.5 border-[#E2E8F0] bg-white">
-                <div className="text-sm font-black text-[#0F172A] border-b border-[#E2E8F0] pb-2">
-                  Product Details
-                </div>
-                <RichFormattedDescription content={game.description} />
-              </Card>
-            )}
-
-            {/* Technical Specs Sheet (Physical Gadgets) */}
-            {isGadget && game.specs && game.specs.length > 0 && (
-              <Card variant="glass" className="p-5 sm:p-6 space-y-3 border-[#E2E8F0] bg-white">
-                <div className="flex items-center gap-2 border-b border-[#E2E8F0] pb-2.5 text-sm font-bold text-[#0F172A]">
-                  <Cpu className="w-4 h-4 text-[#E11D48]" />
-                  <span>Technical Specifications</span>
-                </div>
-                <div className="divide-y divide-[#E2E8F0] text-xs">
-                  {game.specs.map((spec, idx) => (
-                    <div key={idx} className="py-2 flex items-center justify-between gap-4">
-                      <span className="text-[#64748B] font-semibold">{spec.label}</span>
-                      <span className="text-[#0F172A] font-bold text-right">{spec.value}</span>
-                    </div>
-                  ))}
-                </div>
-              </Card>
+                {selectedPackages.length > 0 && (
+                  <div className="flex justify-end">
+                    <button
+                      type="button"
+                      onClick={handleAddToCart}
+                      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-[#0F172A] hover:bg-[#E11D48] text-white text-xs font-extrabold transition-colors cursor-pointer shadow-sm"
+                    >
+                      <ShoppingBag className="w-4 h-4" />
+                      <span>Add Selected to Shopping Bag</span>
+                    </button>
+                  </div>
+                )}
+              </>
             )}
 
             {/* FAQs Accordion */}
@@ -657,6 +891,7 @@ export default function GameDetailClient({
             />
           </div>
         </div>
+        )}
       </main>
 
       {/* Digital Receipt Modal */}

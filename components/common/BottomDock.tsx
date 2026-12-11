@@ -26,8 +26,8 @@ export default function BottomDock() {
           aria-label="Home"
           className={`w-10 h-10 rounded-full flex items-center justify-center transition-all duration-200 ${
             pathname === '/'
-              ? 'bg-white text-slate-900 shadow-md scale-105'
-              : 'text-gray-300 hover:text-white hover:bg-white/10 active:scale-95'
+              ? 'bg-white text-[#0F172A] shadow-md scale-105'
+              : 'text-white-force opacity-85 hover:opacity-100 hover:bg-white/10 active:scale-95'
           }`}
         >
           <Home className="w-5 h-5" />
@@ -40,8 +40,8 @@ export default function BottomDock() {
           aria-label="Games"
           className={`w-10 h-10 rounded-full flex items-center justify-center transition-all duration-200 ${
             pathname?.startsWith('/games')
-              ? 'bg-white text-slate-900 shadow-md scale-105'
-              : 'text-gray-300 hover:text-white hover:bg-white/10 active:scale-95'
+              ? 'bg-white text-[#0F172A] shadow-md scale-105'
+              : 'text-white-force opacity-85 hover:opacity-100 hover:bg-white/10 active:scale-95'
           }`}
         >
           <Gamepad2 className="w-5 h-5" />
@@ -54,8 +54,8 @@ export default function BottomDock() {
           aria-label="Offers & Coupons"
           className={`relative w-10 h-10 rounded-full flex items-center justify-center transition-all duration-200 ${
             pathname?.startsWith('/coupons')
-              ? 'bg-white text-slate-900 shadow-md scale-105'
-              : 'text-gray-300 hover:text-white hover:bg-white/10 active:scale-95'
+              ? 'bg-white text-[#0F172A] shadow-md scale-105'
+              : 'text-white-force opacity-85 hover:opacity-100 hover:bg-white/10 active:scale-95'
           }`}
         >
           <Tag className="w-5 h-5" />
@@ -68,7 +68,7 @@ export default function BottomDock() {
           type="button"
           onClick={() => window.dispatchEvent(new Event('sonic:open-search'))}
           aria-label="Search Games"
-          className="w-10 h-10 rounded-full flex items-center justify-center text-gray-300 hover:text-white hover:bg-white/10 active:scale-95 transition-all duration-200 cursor-pointer"
+          className="w-10 h-10 rounded-full flex items-center justify-center text-white-force opacity-85 hover:opacity-100 hover:bg-white/10 active:scale-95 transition-all duration-200 cursor-pointer"
         >
           <Search className="w-5 h-5" />
           <span className="sr-only">Search</span>
@@ -80,8 +80,8 @@ export default function BottomDock() {
           aria-label="My Orders"
           className={`relative w-10 h-10 rounded-full flex items-center justify-center transition-all duration-200 ${
             pathname?.startsWith('/orders') || pathname?.startsWith('/account')
-              ? 'ring-2 ring-white bg-blue-600 text-white shadow-md scale-105'
-              : 'text-gray-300 hover:text-white hover:bg-white/10 active:scale-95'
+              ? 'ring-2 ring-white bg-[#E11D48] text-white-force shadow-md scale-105'
+              : 'text-white-force opacity-85 hover:opacity-100 hover:bg-white/10 active:scale-95'
           }`}
         >
           {isAuthenticated && user?.avatar ? (

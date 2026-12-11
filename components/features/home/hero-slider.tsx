@@ -148,7 +148,7 @@ export function HeroSlider({ slides: propSlides, heroBanner, heroTitle, heroSubt
           <div className="absolute top-3 right-3 sm:top-6 sm:right-6 z-20">
             <div className="px-2.5 sm:px-3 py-1 rounded-full bg-[#E11D48]/90 backdrop-blur-xl border border-rose-300/40 text-white text-white-force font-extrabold text-[10px] sm:text-xs flex items-center gap-1.5 shadow-lg">
               <Zap className="w-3.5 h-3.5 text-amber-300" />
-              <span className="text-white-force">⚡ {activeSlide.deliveryTime}</span>
+              <span className="text-white-force">{activeSlide.deliveryTime}</span>
             </div>
           </div>
 

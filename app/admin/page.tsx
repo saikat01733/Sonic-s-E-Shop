@@ -51,6 +51,7 @@ import { StoreData, GameItem, PackageItem, CouponItem, OrderItem, HeroSlide, Tru
 import { formatCurrency } from '@/lib/utils';
 import { downloadAdminOrdersPdf, downloadOrderInvoicePdf } from '@/lib/pdf';
 import { ImageUploader } from '@/components/common/ImageUploader';
+import { MultiImageUploader } from '@/components/common/MultiImageUploader';
 import { Pagination, paginateItems } from '@/components/ui/pagination';
 import { useAuth } from '@/hooks/use-auth';
 
@@ -2095,12 +2096,20 @@ export default function AdminPage() {
                     />
                   </div>
                   <ImageUploader
-                    label="Game Poster Graphic (ImgBB Upload)"
+                    label="Main Product / Game Photo (ImgBB Upload)"
                     value={editingGame.poster}
                     onChange={url => setEditingGame({ ...editingGame, poster: url })}
-                    aspect="aspect-[16/9]"
-                    hint="Upload high-res game poster directly to ImgBB CDN"
+                    aspect="aspect-square max-w-[200px]"
+                    hint="Primary square photo for product card & gallery #1"
                   />
+                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                    <MultiImageUploader
+                      images={editingGame.gallery || []}
+                      onChange={gallery => setEditingGame({ ...editingGame, gallery })}
+                      label="Additional Product Photos (Scrollable Gallery)"
+                      hint="Upload multiple photos at once — customers can scroll through all of them on the product page"
+                    />
+                  </div>
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                     <Input
                       label="Badge Label"
@@ -2140,20 +2149,6 @@ export default function AdminPage() {
                           onChange={e => setEditingGame({ ...editingGame, warranty: e.target.value })}
                         />
                       </div>
-                      <Input
-                        label="Gallery Image URLs (comma-separated)"
-                        value={(editingGame.gallery || []).join(', ')}
-                        onChange={e =>
-                          setEditingGame({
-                            ...editingGame,
-                            gallery: e.target.value
-                              .split(',')
-                              .map(s => s.trim())
-                              .filter(Boolean),
-                          })
-                        }
-                        placeholder="https://i.ibb.co/..., https://i.ibb.co/..."
-                      />
                       <div>
                         <label className="block text-xs font-bold text-gray-300 [html.light-theme_&]:text-slate-800 mb-1">
                           Technical Specs (one per line as Label: Value)
