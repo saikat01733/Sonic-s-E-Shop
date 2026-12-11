@@ -460,6 +460,13 @@ export default function AdminPage() {
   };
 
   const handleSaveGame = async (game: GameItem) => {
+    if (game.product_type === 'physical_gadget') {
+      const firstPkg = (game.packages || [])[0];
+      if (!firstPkg || !firstPkg.price || Number(firstPkg.price) <= 0) {
+        showNotice('Please enter a valid Selling Price (৳ > 0) for this gadget.', 'error');
+        return;
+      }
+    }
     try {
       const res = await fetch('/api/admin/cms', {
         method: 'POST',
@@ -468,14 +475,14 @@ export default function AdminPage() {
       });
       const json = await res.json();
       if (json.success) {
-        showNotice(`Game '${game.name}' saved successfully!`);
+        showNotice(`${game.product_type === 'physical_gadget' ? 'Product' : 'Game'} '${game.name}' saved successfully!`);
         setEditingGame(null);
         fetchStoreData();
       } else {
-        showNotice(json.error || 'Failed to save game', 'error');
+        showNotice(json.error || 'Failed to save product', 'error');
       }
     } catch (e: any) {
-      showNotice(e.message || 'Error saving game', 'error');
+      showNotice(e.message || 'Error saving product', 'error');
     }
   };
 
@@ -928,11 +935,12 @@ export default function AdminPage() {
                     site_cms: 'Site Branding & Info',
                     hero_slides: 'Hero Carousel Slides',
                     trust_badges: 'Trust Badges & Perks',
-                    games: 'Game Catalog (CRUD)',
+                    games: 'Games & Top-Ups',
+                    gadgets: 'Gaming Gadgets',
                     packages: 'Packages & Prices',
                     coupons: 'Discount Coupons',
                     orders: 'Live Orders Hub',
-                    users: 'Users & Roles (RBAC)',
+                    users: 'Users & Roles',
                     reviews: 'Customer Reviews',
                     visitors: 'Traffic & Locations',
                     history: 'Audit History Logs',
@@ -1041,16 +1049,6 @@ export default function AdminPage() {
                 </div>
               );
             })()}
-
-            <button
-              type="button"
-              onClick={toggleTheme}
-              className="p-2 rounded-xl bg-white/[0.07] [html.light-theme_&]:bg-slate-100 hover:bg-white/15 [html.light-theme_&]:hover:bg-slate-200 border border-white/10 [html.light-theme_&]:border-slate-200 text-gray-300 [html.light-theme_&]:text-slate-700 transition-colors cursor-pointer"
-              title="Toggle Dark / Light Mode"
-              aria-label="Toggle Dark / Light Mode"
-            >
-              {theme === 'dark' ? <Sun className="w-4 h-4 text-rose-300" /> : <Moon className="w-4 h-4 text-rose-600" />}
-            </button>
 
             <Link
               href="/"
@@ -1946,19 +1944,26 @@ export default function AdminPage() {
               active: true,
               rules: [],
               custom_fields: [],
-              packages: []
+              packages: [
+                {
+                  id: `pkg-${Date.now()}`,
+                  name: 'Standard',
+                  price: 0,
+                  stock: true,
+                },
+              ]
             });
           return (
           <div className="space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <h2 className="text-lg sm:text-xl font-black text-white [html.light-theme_&]:text-slate-900">
-                  {isGadgetsTab ? 'Gaming Gadgets Manager (Add / Edit / Update)' : 'Game Catalog Management (CRUD)'}
+                  {isGadgetsTab ? 'Gaming Gadgets' : 'Games & Top-Ups'}
                 </h2>
                 <p className="text-xs text-gray-400 [html.light-theme_&]:text-slate-600">
                   {isGadgetsTab
-                    ? 'Add, edit, or update physical gaming gear (mouse, keyboard, headset, controller, etc.) with rich details & specs'
-                    : 'Add new game titles, upload posters via ImgBB CDN, or edit details'}
+                    ? 'Manage physical gaming gear, pricing, multiple photos, specs & descriptions'
+                    : 'Manage game titles, posters, delivery windows, and descriptions'}
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
@@ -2066,13 +2071,17 @@ export default function AdminPage() {
               itemLabel={isGadgetsTab ? 'gadgets' : 'games'}
             />
 
-            {/* Game Edit Modal */}
-            <Modal isOpen={Boolean(editingGame)} onClose={() => setEditingGame(null)} title="Edit Game Catalog">
+            {/* Product / Game Modal */}
+            <Modal
+              isOpen={Boolean(editingGame)}
+              onClose={() => setEditingGame(null)}
+              title={editingGame?.product_type === 'physical_gadget' ? 'Product Details & Pricing' : 'Game Details'}
+            >
               {editingGame && (
                 <div className="space-y-3 max-h-[75vh] overflow-y-auto pr-1">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <Input
-                      label="Game Title *"
+                      label={editingGame.product_type === 'physical_gadget' ? 'Product Name *' : 'Game Title *'}
                       value={editingGame.name}
                       onChange={e => setEditingGame({ ...editingGame, name: e.target.value })}
                     />
@@ -2135,11 +2144,63 @@ export default function AdminPage() {
                     </div>
                   </div>
 
-                  {editingGame.product_type === 'physical_gadget' && (
-                    <div className="p-3 rounded-xl bg-white/[0.04] [html.light-theme_&]:bg-slate-50 border border-white/10 [html.light-theme_&]:border-slate-200 space-y-3">
+                  {editingGame.product_type === 'physical_gadget' && (() => {
+                    const primaryPkg = (editingGame.packages && editingGame.packages[0]) || {
+                      id: `pkg-${Date.now()}`,
+                      name: 'Standard',
+                      price: 0,
+                      stock: true,
+                    };
+                    const updatePrimaryPkg = (patch: Partial<PackageItem>) => {
+                      const nextFirst = { ...primaryPkg, ...patch };
+                      const rest = (editingGame.packages || []).slice(1);
+                      setEditingGame({ ...editingGame, packages: [nextFirst, ...rest] });
+                    };
+                    return (
+                    <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+                      <div className="text-xs font-black text-[#0F172A] flex items-center justify-between">
+                        <span>Pricing &amp; Stock</span>
+                        <span className="text-[10px] font-bold text-[#E11D48]">Required for Checkout</span>
+                      </div>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <Input
-                          label="Brand (e.g. Razer, Aula, KZ)"
+                          label="Selling Price (৳ BDT) *"
+                          type="number"
+                          min={1}
+                          value={primaryPkg.price || ''}
+                          onChange={e => updatePrimaryPkg({ price: Number(e.target.value) || 0 })}
+                          placeholder="e.g. 1490"
+                          required
+                        />
+                        <Input
+                          label="Regular / Old Price (৳ Optional)"
+                          type="number"
+                          min={0}
+                          value={primaryPkg.originalPrice || ''}
+                          onChange={e => updatePrimaryPkg({ originalPrice: Number(e.target.value) || undefined })}
+                          placeholder="e.g. 1990 (shows % OFF)"
+                        />
+                        <Input
+                          label="Variant / Option Label"
+                          value={primaryPkg.name}
+                          onChange={e => updatePrimaryPkg({ name: e.target.value })}
+                          placeholder="e.g. Standard / Black"
+                        />
+                        <div>
+                          <label className="block text-xs font-extrabold text-[#0F172A] mb-1.5">Stock Availability</label>
+                          <select
+                            value={primaryPkg.stock === false ? 'out' : 'in'}
+                            onChange={e => updatePrimaryPkg({ stock: e.target.value === 'in' })}
+                            className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs text-[#0F172A] font-bold"
+                          >
+                            <option value="in">In Stock (Available)</option>
+                            <option value="out">Out of Stock</option>
+                          </select>
+                        </div>
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-200">
+                        <Input
+                          label="Brand (e.g. Razer, Aula, Piva)"
                           value={editingGame.brand || ''}
                           onChange={e => setEditingGame({ ...editingGame, brand: e.target.value })}
                         />
@@ -2175,7 +2236,8 @@ export default function AdminPage() {
                         />
                       </div>
                     </div>
-                  )}
+                    );
+                  })()}
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between gap-2 flex-wrap">
                       <label className="block text-xs font-bold text-gray-300 [html.light-theme_&]:text-slate-800">
@@ -2871,7 +2933,7 @@ export default function AdminPage() {
           <div className="space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h2 className="text-xl font-black text-white [html.light-theme_&]:text-slate-900">User & Access Management (RBAC)</h2>
+                <h2 className="text-xl font-black text-white [html.light-theme_&]:text-slate-900">User &amp; Access Management</h2>
                 <p className="text-xs text-gray-400 [html.light-theme_&]:text-slate-600">Create accounts, assign Admin/Staff/User roles, and manage account status</p>
               </div>
 

@@ -122,11 +122,11 @@ export default function Navbar({ settings, games = [] }: NavbarProps) {
           <div className="flex items-center gap-1.5 whitespace-nowrap flex-shrink-0">
             <button
               onClick={() => setIsSearchModalOpen(true)}
-              className="flex items-center gap-1.5 px-2.5 xl:px-3 py-1.5 rounded-full bg-[#F7F8FA] hover:bg-slate-100 border border-[#E2E8F0] text-[#0F172A] transition-all cursor-pointer flex-shrink-0"
+              className="flex items-center justify-center gap-1.5 w-8 h-8 sm:w-9 sm:h-9 2xl:w-auto 2xl:h-auto 2xl:px-3 2xl:py-1.5 rounded-full bg-[#F7F8FA] hover:bg-slate-100 border border-[#E2E8F0] text-[#0F172A] transition-all cursor-pointer flex-shrink-0"
               title="Search Products (⌘K / Ctrl+K)"
               aria-label="Open Search Modal"
             >
-              <Search className="w-3.5 h-3.5 text-[#E11D48] flex-shrink-0" />
+              <Search className="w-4 h-4 text-[#E11D48] flex-shrink-0" />
               <span className="hidden 2xl:inline text-[11px] font-semibold text-[#64748B]">
                 {locale === 'bn' ? 'খুঁজুন...' : 'Search...'}
               </span>

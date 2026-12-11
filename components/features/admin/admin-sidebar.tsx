@@ -60,15 +60,15 @@ export function AdminSidebar({
     { id: 'site_cms', label: 'Site Branding & Info', icon: Palette },
     { id: 'hero_slides', label: 'Hero Carousel Slides', icon: Flame },
     { id: 'trust_badges', label: 'Trust Badges & Perks', icon: ShieldCheck },
-    { id: 'games', label: 'Game Catalog (CRUD)', icon: Gamepad2 },
-    { id: 'gadgets', label: 'Gaming Gadgets (CRUD)', icon: Headphones },
+    { id: 'games', label: 'Games & Top-Ups', icon: Gamepad2 },
+    { id: 'gadgets', label: 'Gaming Gadgets', icon: Headphones },
     { id: 'packages', label: 'Packages & Prices', icon: Package },
     { id: 'coupons', label: 'Discount Coupons', icon: Tag },
   ];
 
   const opsItems: { id: AdminTab; label: string; icon: any; badge?: number }[] = [
     { id: 'orders', label: 'Live Orders Hub', icon: ShoppingBag, badge: pendingOrdersCount },
-    { id: 'users', label: 'Users & Roles (RBAC)', icon: Users },
+    { id: 'users', label: 'Users & Roles', icon: Users },
     { id: 'reviews', label: 'Customer Reviews', icon: Star },
     { id: 'visitors', label: 'Traffic & Locations', icon: Globe },
     { id: 'history', label: 'Audit History Logs', icon: History },
@@ -156,7 +156,7 @@ export function AdminSidebar({
 
         <div className="space-y-1 pt-2 border-t border-white/10 [html.light-theme_&]:border-slate-200">
           <div className="px-3 pb-1 text-[10px] font-black uppercase tracking-widest text-gray-500 [html.light-theme_&]:text-slate-400">
-            Operations & RBAC
+            Operations &amp; Access
           </div>
           {opsItems.map(renderNavItem)}
         </div>

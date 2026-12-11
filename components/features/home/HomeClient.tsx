@@ -21,8 +21,6 @@ import {
   Users,
   ArrowRight,
   Tag,
-  Search,
-  X,
 } from 'lucide-react';
 
 interface HomeClientProps {
@@ -39,26 +37,17 @@ export default function HomeClient({ initialData }: HomeClientProps) {
   const { settings, trustBadges, games, coupons } = useSiteData(initialData);
   const { toast, showToast, dismissToast } = useToast();
   const { locale, t } = useLanguage();
-  const [searchQuery, setSearchQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState<'all' | 'gadgets' | 'topups'>('all');
 
   const filteredGames = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
     return games.filter(g => {
-      const matchCat =
+      return (
         activeCategory === 'all' ||
         (activeCategory === 'gadgets' && g.product_type === 'physical_gadget') ||
-        (activeCategory === 'topups' && g.product_type !== 'physical_gadget');
-      const matchSearch =
-        !q ||
-        g.name.toLowerCase().includes(q) ||
-        (g.name_bn && g.name_bn.toLowerCase().includes(q)) ||
-        (g.brand && g.brand.toLowerCase().includes(q)) ||
-        (g.category_name && g.category_name.toLowerCase().includes(q)) ||
-        g.slug.toLowerCase().includes(q);
-      return matchCat && matchSearch;
+        (activeCategory === 'topups' && g.product_type !== 'physical_gadget')
+      );
     });
-  }, [games, searchQuery, activeCategory]);
+  }, [games, activeCategory]);
 
   const getTrustIcon = (iconName: string) => {
     switch ((iconName || '').toLowerCase()) {
@@ -107,35 +96,7 @@ export default function HomeClient({ initialData }: HomeClientProps) {
           />
         </section>
 
-        {/* 3. LARGE PROMINENT SEARCH BAR */}
-        <section className="max-w-4xl mx-auto px-4 sm:px-6">
-          <div className="relative group">
-            <Search className="w-5 h-5 text-[#E11D48] absolute left-4 sm:left-5 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={e => setSearchQuery(e.target.value)}
-              placeholder={
-                locale === 'bn'
-                  ? 'গেমিং গ্যাজেট বা টপ-আপ খুঁজুন (যেমন: Mouse, Keyboard, PUBG UC)...'
-                  : 'Search gaming gadgets & top-ups (e.g. Mouse, Keyboard, PUBG UC)...'
-              }
-              className="w-full py-3.5 sm:py-4 pl-12 sm:pl-14 pr-11 rounded-2xl bg-white border border-[#E2E8F0] focus:border-[#E11D48] text-sm sm:text-base font-medium text-[#0F172A] placeholder:text-[#64748B] shadow-sm focus:outline-none transition-all"
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                onClick={() => setSearchQuery('')}
-                className="absolute right-3.5 top-1/2 -translate-y-1/2 p-1.5 rounded-full bg-[#F7F8FA] text-[#64748B] hover:bg-slate-200 cursor-pointer"
-                aria-label="Clear search"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            )}
-          </div>
-        </section>
-
-        {/* 4. HYBRID CATALOG: GAMING GADGETS & GAME TOP-UPS */}
+        {/* 3. HYBRID CATALOG: GAMING GADGETS & GAME TOP-UPS */}
         <section className="max-w-6xl mx-auto px-4 sm:px-6 space-y-5">
           <div className="flex flex-col items-center text-center space-y-2 pb-2">
             <h2 className="text-xl sm:text-2xl font-black uppercase tracking-wider text-[#0F172A]">
@@ -173,11 +134,9 @@ export default function HomeClient({ initialData }: HomeClientProps) {
 
           {filteredGames.length === 0 ? (
             <Card variant="glass" className="p-8 text-center text-sm text-[#334155] font-medium">
-              {searchQuery.trim()
-                ? `No products matched "${searchQuery}".`
-                : activeCategory === 'gadgets'
-                  ? 'No gaming gadgets added yet — check back soon!'
-                  : 'No products available right now.'}
+              {activeCategory === 'gadgets'
+                ? 'No gaming gadgets added yet — check back soon!'
+                : 'No products available right now.'}
             </Card>
           ) : (
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
