@@ -618,7 +618,7 @@ export default function GameDetailClient({
         ) : (
         /* Widescreen Digital Game Header Banner */
         <Card variant="glass" className="overflow-hidden p-0 border border-[#E2E8F0] bg-white">
-          <div className="relative aspect-[21/9] sm:aspect-[24/7] w-full overflow-hidden bg-slate-900">
+          <div className="dark-surface relative aspect-[21/9] sm:aspect-[24/7] w-full overflow-hidden bg-slate-900">
             <img
               src={activeImage}
               alt={game.name}

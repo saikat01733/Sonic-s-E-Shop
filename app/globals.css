@@ -304,6 +304,24 @@ body {
   color: #ffffff !important;
 }
 
+.light-theme .dark-surface h1,
+.light-theme .dark-surface h2,
+.light-theme .dark-surface h3,
+.light-theme .dark-surface h4,
+.light-theme .dark-surface .text-white {
+  color: #ffffff !important;
+}
+
+.light-theme .dark-surface p,
+.light-theme .dark-surface .text-gray-200,
+.light-theme .dark-surface .text-gray-300 {
+  color: #e2e8f0 !important;
+}
+
+.light-theme .dark-surface .text-gray-400 {
+  color: #cbd5e1 !important;
+}
+
 .light-theme .text-gray-200,
 .light-theme .text-gray-300,
 .light-theme .text-slate-300 {

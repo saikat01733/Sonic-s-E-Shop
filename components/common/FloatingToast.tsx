@@ -25,7 +25,7 @@ export default function FloatingToast({ toast, onClose }: FloatingToastProps) {
   if (!toast) return null;
 
   return (
-    <div className="fixed top-20 right-4 z-50 max-w-sm rounded-2xl glass-panel bg-[#0d121d]/95 border border-emerald-500/30 p-3.5 shadow-2xl flex items-start gap-3 animate-bounce-short">
+    <div className="dark-surface fixed top-20 right-4 z-50 max-w-sm rounded-2xl bg-[#0d121d]/95 border border-emerald-500/30 p-3.5 shadow-2xl flex items-start gap-3 animate-bounce-short">
       <div className="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center flex-shrink-0 text-base">
         {toast.icon || '✓'}
       </div>

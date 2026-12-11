@@ -231,7 +231,7 @@ export default function LoginPage() {
         </div>
 
         {/* RIGHT COLUMN: Atmospheric Visual Showcase (Matching Image 2 Layout) */}
-        <div className="hidden md:flex md:col-span-5 relative bg-gradient-to-br from-[#0c203b]/90 via-[#071529]/95 to-[#020713] p-8 flex-col justify-between overflow-hidden border-l border-white/10">
+        <div className="dark-surface hidden md:flex md:col-span-5 relative bg-gradient-to-br from-[#0c203b] via-[#071529] to-[#020713] p-8 flex-col justify-between overflow-hidden border-l border-white/10">
           {/* Ambient Lighting Accents */}
           <div className="absolute top-0 right-0 w-64 h-64 bg-cyan-500/20 rounded-full filter blur-3xl pointer-events-none" />
           <div className="absolute bottom-0 left-0 w-64 h-64 bg-blue-600/20 rounded-full filter blur-3xl pointer-events-none" />
