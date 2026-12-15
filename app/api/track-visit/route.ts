@@ -82,7 +82,19 @@ export async function POST(req: NextRequest) {
     });
 
     if (recent) {
-      return NextResponse.json({ ok: true, deduplicated: true });
+      // Refresh live heartbeat timestamp without creating duplicate page view rows
+      const updatedDateStr = new Date(now).toLocaleString('en-US', {
+        timeZone: 'Asia/Dhaka',
+        month: 'short',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+      });
+      await db.collection('visitors').updateOne(
+        { id: recent.id },
+        { $set: { timestamp: now, dateStr: updatedDateStr } }
+      );
+      return NextResponse.json({ ok: true, deduplicated: true, heartbeat: true });
     }
 
     const { device, os, browser } = detectDeviceDetails(ua);

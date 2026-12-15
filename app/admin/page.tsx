@@ -252,7 +252,7 @@ export default function AdminPage() {
   const fetchStoreData = async (silent = false) => {
     try {
       if (!silent) setLoading(true);
-      const res = await fetch('/api/admin/cms');
+      const res = await fetch('/api/admin/cms', { cache: 'no-store' });
       const json = await res.json();
       if (json.success) {
         const nextData: StoreData = json.data;
@@ -3485,6 +3485,15 @@ export default function AdminPage() {
                                 <span className="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-cyan-500/15 text-cyan-300 [html.light-theme_&]:text-cyan-700 border border-cyan-500/30">
                                   📍 {row.location}
                                 </span>
+                                {row.lastTimestamp >= activeStart && (
+                                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-black bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                    <span className="relative flex h-2 w-2">
+                                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                                      <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+                                    </span>
+                                    Live Now
+                                  </span>
+                                )}
                                 <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/15 text-rose-300 [html.light-theme_&]:text-rose-700">
                                   {row.uniqueVisitors.size} {row.uniqueVisitors.size === 1 ? 'visitor' : 'visitors'}
                                 </span>
@@ -3546,6 +3555,15 @@ export default function AdminPage() {
                               <span className="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-cyan-500/15 text-cyan-300 [html.light-theme_&]:text-cyan-700 border border-cyan-500/30">
                                 📍 {formatLoc(v)}
                               </span>
+                              {v.timestamp >= activeStart && (
+                                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-black bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                  <span className="relative flex h-2 w-2">
+                                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                                    <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+                                  </span>
+                                  Live
+                                </span>
+                              )}
                               <span className="font-mono text-[11px] text-emerald-400 [html.light-theme_&]:text-emerald-700 font-bold">
                                 {v.path}
                               </span>
