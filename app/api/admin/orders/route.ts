@@ -26,6 +26,7 @@ export async function PUT(req: NextRequest) {
     const updated = await updateOrderStatus(orderId, status as any, author, noteText, courierName, trackingCode);
     return NextResponse.json({ success: true, order: updated });
   } catch (error: any) {
-    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+    const isLocked = error?.message?.includes('locked');
+    return NextResponse.json({ success: false, error: error.message }, { status: isLocked ? 400 : 500 });
   }
 }

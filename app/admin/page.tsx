@@ -731,6 +731,16 @@ export default function AdminPage() {
       });
       const json = await res.json();
       if (json.success) {
+        setStoreData(prev =>
+          prev
+            ? {
+                ...prev,
+                orders: prev.orders.map(o =>
+                  o.id === orderId ? { ...o, status: json.order?.status || status } : o
+                ),
+              }
+            : prev
+        );
         showNotice(`Order ${orderId} updated to '${status}'!`);
         setEditingOrderNote(null);
         fetchStoreData();
@@ -2843,26 +2853,30 @@ export default function AdminPage() {
                         <span className="text-[10px] text-gray-400 [html.light-theme_&]:text-slate-600 font-bold">Status:</span>
                         <select
                           value={order.status}
+                          disabled={order.status === 'Completed'}
                           onChange={e => handleUpdateOrderStatus(order.id, e.target.value as any)}
-                          className={`px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer ${
-                            order.status === 'Completed' || order.status === 'Delivered'
-                              ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
+                          title={order.status === 'Completed' ? 'Completed orders are locked' : 'Change order status'}
+                          className={`px-2.5 py-1 rounded-lg text-xs font-bold border ${
+                            order.status === 'Completed'
+                              ? 'bg-emerald-50 text-emerald-700 border-emerald-200 cursor-not-allowed opacity-90'
+                              : order.status === 'Delivered'
+                              ? 'bg-emerald-50 text-emerald-700 border-emerald-200 cursor-pointer'
                               : order.status === 'Pending'
-                              ? 'bg-rose-500/20 text-rose-400 border border-rose-500/30'
+                              ? 'bg-rose-50 text-rose-700 border-rose-200 cursor-pointer'
                               : order.status === 'Processing' || order.status === 'Packed' || order.status === 'Shipped'
-                              ? 'bg-blue-500/20 text-cyan-400 border border-cyan-500/30'
-                              : 'bg-white/10 text-white'
+                              ? 'bg-sky-50 text-sky-700 border-sky-200 cursor-pointer'
+                              : 'bg-slate-100 text-[#0F172A] border-slate-200 cursor-pointer'
                           }`}
                         >
-                          <option value="Pending" className="bg-black text-white">Pending ⏳</option>
-                          <option value="Processing" className="bg-black text-white">Processing ⚙️</option>
-                          <option value="Packed" className="bg-black text-white">Packed 📦</option>
-                          <option value="Shipped" className="bg-black text-white">Shipped 🚚</option>
-                          <option value="Delivered" className="bg-black text-white">Delivered 🚀</option>
-                          <option value="Completed" className="bg-black text-white">Completed ✅</option>
-                          <option value="Failed" className="bg-black text-white">Failed ⚠️</option>
-                          <option value="Refunded" className="bg-black text-white">Refunded 💳</option>
-                          <option value="Cancelled" className="bg-black text-white">Cancelled ❌</option>
+                          <option value="Pending" className="bg-white text-[#0F172A]">Pending ⏳</option>
+                          <option value="Processing" className="bg-white text-[#0F172A]">Processing ⚙️</option>
+                          <option value="Packed" className="bg-white text-[#0F172A]">Packed 📦</option>
+                          <option value="Shipped" className="bg-white text-[#0F172A]">Shipped 🚚</option>
+                          <option value="Delivered" className="bg-white text-[#0F172A]">Delivered 🚀</option>
+                          <option value="Completed" className="bg-white text-[#0F172A]">Completed ✅ {order.status === 'Completed' ? '(Locked)' : ''}</option>
+                          <option value="Failed" className="bg-white text-[#0F172A]">Failed ⚠️</option>
+                          <option value="Refunded" className="bg-white text-[#0F172A]">Refunded 💳</option>
+                          <option value="Cancelled" className="bg-white text-[#0F172A]">Cancelled ❌</option>
                         </select>
                         <Button
                           variant="glass"

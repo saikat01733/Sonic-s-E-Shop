@@ -698,6 +698,9 @@ export async function updateOrderStatus(
   if (!order) throw new Error('Order not found');
 
   const oldStatus = order.status;
+  if (oldStatus === 'Completed') {
+    throw new Error('Completed orders are locked and cannot be updated.');
+  }
   const updateFields: any = { status: newStatus };
   if (adminNotes !== undefined) updateFields.adminNotes = adminNotes;
   if (courierName !== undefined) updateFields.courierName = courierName;

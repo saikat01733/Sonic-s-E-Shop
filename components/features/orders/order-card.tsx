@@ -27,10 +27,40 @@ export function OrderCard({ order, onViewInvoice, onDownloadPdf, onLeaveReview }
             <CheckCircle2 className="w-3 h-3" /> {t('orderStatusCompleted')}
           </span>
         );
+      case 'delivered':
+        return (
+          <span className="flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
+            <CheckCircle2 className="w-3 h-3" /> Delivered
+          </span>
+        );
       case 'processing':
         return (
           <span className="flex items-center gap-1 text-[11px] font-bold text-sky-700 bg-sky-50 px-2.5 py-0.5 rounded-full border border-sky-200">
             <Clock className="w-3 h-3 animate-spin" /> {t('orderStatusProcessing')}
+          </span>
+        );
+      case 'packed':
+        return (
+          <span className="flex items-center gap-1 text-[11px] font-bold text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded-full border border-indigo-200">
+            <Clock className="w-3 h-3" /> Packed
+          </span>
+        );
+      case 'shipped':
+        return (
+          <span className="flex items-center gap-1 text-[11px] font-bold text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-200">
+            <Clock className="w-3 h-3" /> Shipped
+          </span>
+        );
+      case 'failed':
+        return (
+          <span className="flex items-center gap-1 text-[11px] font-bold text-rose-700 bg-rose-50 px-2.5 py-0.5 rounded-full border border-rose-200">
+            <XCircle className="w-3 h-3" /> Failed
+          </span>
+        );
+      case 'refunded':
+        return (
+          <span className="flex items-center gap-1 text-[11px] font-bold text-purple-700 bg-purple-50 px-2.5 py-0.5 rounded-full border border-purple-200">
+            <CheckCircle2 className="w-3 h-3" /> Refunded
           </span>
         );
       case 'cancelled':

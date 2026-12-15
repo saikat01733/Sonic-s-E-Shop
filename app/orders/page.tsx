@@ -25,15 +25,35 @@ export default function OrdersPage() {
   const [reviewingOrder, setReviewingOrder] = useState<OrderItem | null>(null);
 
   useEffect(() => {
-    fetch('/api/orders')
-      .then(r => r.json())
-      .then(json => {
-        if (json.success) {
+    let active = true;
+    const loadOrders = async () => {
+      try {
+        const res = await fetch('/api/orders', { cache: 'no-store' });
+        const json = await res.json();
+        if (active && json.success) {
           setOrders(json.orders || []);
         }
-      })
-      .catch(console.error)
-      .finally(() => setLoading(false));
+      } catch (err) {
+        console.error(err);
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+
+    loadOrders();
+    const interval = setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        loadOrders();
+      }
+    }, 5000);
+    const onFocus = () => loadOrders();
+    window.addEventListener('focus', onFocus);
+
+    return () => {
+      active = false;
+      clearInterval(interval);
+      window.removeEventListener('focus', onFocus);
+    };
   }, []);
 
   const filteredOrders = orders.filter(o => {
@@ -54,9 +74,15 @@ export default function OrdersPage() {
       <main className="flex-1 max-w-6xl mx-auto px-3 sm:px-6 mt-5 sm:mt-8 w-full pb-24 md:pb-12">
         <Card variant="glass" className="p-6 sm:p-8 mb-8 relative overflow-hidden bg-white border-[#E2E8F0]">
           <div className="relative z-10 max-w-2xl">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-50 border border-rose-200 text-[#E11D48] font-bold text-xs mb-3">
-              <Package className="w-3.5 h-3.5" />
-              <span>{t('navOrders')}</span>
+            <div className="flex flex-wrap items-center gap-2 mb-3">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-50 border border-rose-200 text-[#E11D48] font-bold text-xs">
+                <Package className="w-3.5 h-3.5" />
+                <span>{t('navOrders')}</span>
+              </div>
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 font-bold text-[11px]">
+                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                Live Auto-Sync
+              </span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-black text-[#0F172A] tracking-wide">
               {t('orderTrackingTitle')}
@@ -68,7 +94,7 @@ export default function OrdersPage() {
 
           <div className="mt-6 pt-5 border-t border-[#E2E8F0] flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-1.5 overflow-x-auto w-full sm:w-auto pb-1">
-              {['all', 'pending', 'processing', 'completed'].map(st => (
+              {['all', 'pending', 'processing', 'packed', 'shipped', 'delivered', 'completed', 'cancelled'].map(st => (
                 <button
                   key={st}
                   onClick={() => { setStatusFilter(st); setOrdersPage(1); }}

@@ -7,6 +7,8 @@ import { getCurrentUser } from '@/lib/auth';
 import { dispatchOrderNotifications } from '@/lib/notifications';
 import { DEFAULT_SETTINGS } from '@/lib/constants';
 
+export const dynamic = 'force-dynamic';
+
 export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
