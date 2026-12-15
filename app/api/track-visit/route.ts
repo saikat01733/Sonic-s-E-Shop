@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createHash } from 'crypto';
 import { getMongoDb } from '@/lib/db';
+import { getCurrentUser } from '@/lib/auth';
 import { VisitorLogItem } from '@/lib/types';
 
 function detectDeviceDetails(ua: string): {
@@ -73,6 +74,15 @@ export async function POST(req: NextRequest) {
     const region = decodeHeader(req.headers.get('x-vercel-ip-country-region'));
     const city = decodeHeader(req.headers.get('x-vercel-ip-city'));
 
+    const currentUser = await getCurrentUser(req).catch(() => null);
+    const userIdentity = currentUser
+      ? {
+          userId: currentUser.id,
+          userName: currentUser.name || currentUser.email || 'Member',
+          ...(currentUser.email ? { userEmail: currentUser.email } : {}),
+        }
+      : {};
+
     const now = Date.now();
     // Deduplicate same visitor + path within 5 minutes
     const recent = await db.collection('visitors').findOne({
@@ -92,7 +102,7 @@ export async function POST(req: NextRequest) {
       });
       await db.collection('visitors').updateOne(
         { id: recent.id },
-        { $set: { timestamp: now, dateStr: updatedDateStr } }
+        { $set: { timestamp: now, dateStr: updatedDateStr, ...userIdentity } }
       );
       return NextResponse.json({ ok: true, deduplicated: true, heartbeat: true });
     }
@@ -111,6 +121,7 @@ export async function POST(req: NextRequest) {
     const entry: VisitorLogItem = {
       id: `vis-${now}-${Math.floor(Math.random() * 1000)}`,
       visitorKey,
+      ...userIdentity,
       ...(country ? { country } : {}),
       ...(region ? { region } : {}),
       ...(city ? { city } : {}),

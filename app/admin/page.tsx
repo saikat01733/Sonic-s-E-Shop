@@ -2838,13 +2838,55 @@ export default function AdminPage() {
             </div>
 
                   <div className="space-y-3">
-                    {paginatedOrders.map(order => (
+                    {(() => {
+                      const activeOrderCutoff = Date.now() - 5 * 60 * 1000;
+                      const liveUserIds = new Set(
+                        (storeData.visitors || [])
+                          .filter(v => v.timestamp >= activeOrderCutoff && v.userId)
+                          .map(v => v.userId as string)
+                      );
+                      const userMap = new Map(
+                        (storeData.users || []).map(u => [u.id, u])
+                      );
+                      return paginatedOrders.map(order => {
+                        const matchedUser = order.userId ? userMap.get(order.userId) : undefined;
+                        const customerDisplayName =
+                          order.shippingAddress?.fullName ||
+                          order.customData?.customer_name ||
+                          matchedUser?.name ||
+                          matchedUser?.email ||
+                          'Guest';
+                        const customerDisplayPhone =
+                          order.shippingAddress?.phone ||
+                          order.customData?.customer_phone ||
+                          order.customData?.whatsapp ||
+                          matchedUser?.phone ||
+                          '';
+                        const isCustomerLive = Boolean(order.userId && liveUserIds.has(order.userId));
+                        return (
                   <Card key={order.id} variant="glass" className="p-4 space-y-3">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-white/5 pb-2">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="text-xs font-mono font-black text-white [html.light-theme_&]:text-slate-900 bg-white/10 [html.light-theme_&]:bg-black/10 px-2 py-0.5 rounded-md">
                           {order.id}
                         </span>
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 border border-slate-200 text-[#0F172A]">
+                          👤 {customerDisplayName}
+                        </span>
+                        {customerDisplayPhone && (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-mono font-bold bg-slate-100 border border-slate-200 text-[#1E293B]">
+                            📞 {customerDisplayPhone}
+                          </span>
+                        )}
+                        {isCustomerLive && (
+                          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            <span className="relative flex h-2 w-2">
+                              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+                            </span>
+                            Live
+                          </span>
+                        )}
                         <span className="text-xs font-bold text-gray-300 [html.light-theme_&]:text-slate-700">• {order.gameName}</span>
                         <span className="text-xs font-extrabold text-emerald-400">{formatCurrency(order.totalAmount)}</span>
                       </div>
@@ -2961,7 +3003,9 @@ export default function AdminPage() {
                       </div>
                     )}
                   </Card>
-                    ))}
+                        );
+                      });
+                    })()}
                   </div>
                   <Pagination
                     currentPage={ordersPage}
@@ -3400,6 +3444,7 @@ export default function AdminPage() {
                 location: string;
                 hits: number;
                 uniqueVisitors: Set<string>;
+                userNames: Set<string>;
                 devices: Set<string>;
                 browsers: Set<string>;
                 lastPath: string;
@@ -3417,6 +3462,7 @@ export default function AdminPage() {
                     location: loc,
                     hits: 1,
                     uniqueVisitors: new Set([key]),
+                    userNames: new Set(v.userName ? [v.userName] : []),
                     devices: new Set([devLabel]),
                     browsers: new Set([v.browser || 'Browser']),
                     lastPath: v.path,
@@ -3426,6 +3472,7 @@ export default function AdminPage() {
                 } else {
                   existing.hits += 1;
                   existing.uniqueVisitors.add(key);
+                  if (v.userName) existing.userNames.add(v.userName);
                   existing.devices.add(devLabel);
                   if (v.browser) existing.browsers.add(v.browser);
                 }
@@ -3462,6 +3509,7 @@ export default function AdminPage() {
                 const groupedList = Array.from(locationMap.values()).filter(item =>
                   !q ||
                   item.location.toLowerCase().includes(q) ||
+                  Array.from(item.userNames).some(n => n.toLowerCase().includes(q)) ||
                   Array.from(item.devices).some(d => d.toLowerCase().includes(q)) ||
                   Array.from(item.browsers).some(b => b.toLowerCase().includes(q)) ||
                   item.lastPath.toLowerCase().includes(q)
@@ -3500,6 +3548,11 @@ export default function AdminPage() {
                                 <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-300 [html.light-theme_&]:text-emerald-700">
                                   {row.hits} {row.hits === 1 ? 'view' : 'views'}
                                 </span>
+                                {row.userNames.size > 0 && (
+                                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 border border-slate-200 text-[#0F172A]">
+                                    👤 {Array.from(row.userNames).slice(0, 3).join(', ')}{row.userNames.size > 3 ? ` +${row.userNames.size - 3}` : ''}
+                                  </span>
+                                )}
                               </div>
                               <div className="text-[11px] text-gray-400 [html.light-theme_&]:text-slate-600">
                                 Devices: <span className="text-gray-200 [html.light-theme_&]:text-slate-800 font-semibold">{Array.from(row.devices).join(', ')}</span> • Browsers: <span className="text-gray-200 [html.light-theme_&]:text-slate-800">{Array.from(row.browsers).join(', ')}</span> • Last Page: <span className="font-mono text-gray-200 [html.light-theme_&]:text-slate-800">{row.lastPath}</span>
@@ -3529,6 +3582,7 @@ export default function AdminPage() {
                 return (
                   !q ||
                   loc.includes(q) ||
+                  (v.userName || '').toLowerCase().includes(q) ||
                   v.device.toLowerCase().includes(q) ||
                   (v.os || '').toLowerCase().includes(q) ||
                   (v.browser || '').toLowerCase().includes(q) ||
@@ -3564,6 +3618,9 @@ export default function AdminPage() {
                                   Live
                                 </span>
                               )}
+                              <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${v.userName ? 'bg-slate-100 border-slate-200 text-[#0F172A]' : 'bg-slate-50 border-slate-200 text-[#475569]'}`}>
+                                👤 {v.userName || 'Guest'}
+                              </span>
                               <span className="font-mono text-[11px] text-emerald-400 [html.light-theme_&]:text-emerald-700 font-bold">
                                 {v.path}
                               </span>
@@ -3810,7 +3867,7 @@ export default function AdminPage() {
                       {log.dateStr}
                     </div>
                   </Card>
-                    ))}
+                ))}
                   </div>
                   <Pagination
                     currentPage={historyPage}

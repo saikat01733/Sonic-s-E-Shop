@@ -43,6 +43,8 @@ export interface GameItem {
   delivery_time: string;
   trust_tag: string;
   description: string;
+  ratingAvg?: number;
+  ratingCount?: number;
   brand?: string;
   sku?: string;
   stockCount?: number;
@@ -241,6 +243,9 @@ export interface NotificationChannelStatus {
 export interface VisitorLogItem {
   id: string;
   visitorKey: string;
+  userId?: string;
+  userName?: string;
+  userEmail?: string;
   country?: string;
   region?: string;
   city?: string;

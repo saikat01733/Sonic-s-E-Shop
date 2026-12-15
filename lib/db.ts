@@ -114,18 +114,34 @@ export async function getStoreData(): Promise<StoreData> {
     slides: settingsDoc?.settings?.slides || []
   };
 
-  const normalizedGames = (games || []).map(g => ({
-    ...g,
-    poster: g.poster || (g as any).image || '/banner.webp',
-    category_name: g.category_name || (g as any).publisher || g.category || 'Game Top-Up',
-    badge: g.badge || 'HOT',
-    badge_color: g.badge_color || '#e11d48',
-    delivery_time: g.delivery_time || (g as any).deliveryTime || '1-10 Mins',
-    packages: (g.packages || []).map(p => ({
-      ...p,
-      stock: p.stock ?? (p as any).inStock ?? true,
-    })),
-  }));
+  const approvedReviews = (reviews || []).filter((r: any) => r.approved !== false);
+
+  const normalizedGames = (games || []).map(g => {
+    const productRevs = approvedReviews.filter(
+      (r: any) =>
+        (r.gameId && r.gameId === g.id) ||
+        (r.gameName && r.gameName.toLowerCase() === (g.name || '').toLowerCase())
+    );
+    const revCount = productRevs.length;
+    const revAvg =
+      revCount > 0
+        ? Number((productRevs.reduce((s: number, r: any) => s + (Number(r.rating) || 0), 0) / revCount).toFixed(1))
+        : 0;
+    return {
+      ...g,
+      poster: g.poster || (g as any).image || '/banner.webp',
+      category_name: g.category_name || (g as any).publisher || g.category || 'Game Top-Up',
+      badge: g.badge || 'HOT',
+      badge_color: g.badge_color || '#e11d48',
+      delivery_time: g.delivery_time || (g as any).deliveryTime || '1-10 Mins',
+      ratingAvg: revAvg,
+      ratingCount: revCount,
+      packages: (g.packages || []).map(p => ({
+        ...p,
+        stock: p.stock ?? (p as any).inStock ?? true,
+      })),
+    };
+  });
 
   const normalizedBadges = (settingsDoc?.trustBadges || []).map((b: any) => ({
     ...b,

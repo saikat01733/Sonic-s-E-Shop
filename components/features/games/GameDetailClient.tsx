@@ -30,6 +30,7 @@ import {
   ShoppingBag,
   Truck,
   Cpu,
+  Star,
 } from 'lucide-react';
 import { formatCurrency } from '@/lib/utils';
 
@@ -104,6 +105,8 @@ export default function GameDetailClient({
   const [shippingCity, setShippingCity] = useState('Dhaka');
   const [shippingAddress, setShippingAddress] = useState('');
   const [shippingNote, setShippingNote] = useState('');
+  const [optionalName, setOptionalName] = useState('');
+  const [optionalPhone, setOptionalPhone] = useState('');
 
   const [touchedFields, setTouchedFields] = useState<Record<string, boolean>>({});
   const [showAllErrors, setShowAllErrors] = useState(false);
@@ -138,8 +141,10 @@ export default function GameDetailClient({
     if (user) {
       if (!shippingName && user.name) setShippingName(user.name);
       if (!shippingPhone && user.phone) setShippingPhone(user.phone);
+      if (!optionalName && user.name) setOptionalName(user.name);
+      if (!optionalPhone && user.phone) setOptionalPhone(user.phone);
     }
-  }, [user, shippingName, shippingPhone]);
+  }, [user, shippingName, shippingPhone, optionalName, optionalPhone]);
 
   const { toast, showToast, dismissToast } = useToast();
   const { t, locale } = useLanguage();
@@ -328,7 +333,13 @@ export default function GameDetailClient({
                   note: shippingNote.trim() || undefined,
                 },
               }
-            : { customData: accountValidation.normalizedCustomData }),
+            : {
+                customData: {
+                  ...accountValidation.normalizedCustomData,
+                  ...(optionalName.trim() ? { customer_name: optionalName.trim() } : {}),
+                  ...(optionalPhone.trim() ? { customer_phone: optionalPhone.trim() } : {}),
+                },
+              }),
         }),
       });
 
@@ -443,6 +454,25 @@ export default function GameDetailClient({
                     <h1 className="text-xl sm:text-2xl font-black text-[#0F172A] leading-snug">
                       {locale === 'bn' && game.name_bn ? game.name_bn : game.name}
                     </h1>
+
+                    {Number(game.ratingCount || 0) > 0 && (
+                      <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0F172A]">
+                        <div className="flex items-center gap-0.5">
+                          {[1, 2, 3, 4, 5].map(star => (
+                            <Star
+                              key={star}
+                              className={`w-3.5 h-3.5 ${
+                                star <= Math.round(Number(game.ratingAvg || 0))
+                                  ? 'fill-amber-400 text-amber-400'
+                                  : 'text-slate-300'
+                              }`}
+                            />
+                          ))}
+                        </div>
+                        <span>{Number(game.ratingAvg || 0).toFixed(1)}</span>
+                        <span className="text-[#475569]">({game.ratingCount} {game.ratingCount === 1 ? 'Review' : 'Reviews'})</span>
+                      </div>
+                    )}
 
                     <div className="flex flex-wrap items-center gap-3 text-xs text-[#334155] font-semibold">
                       <span className="inline-flex items-center gap-1.5 text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg">
@@ -818,6 +848,34 @@ export default function GameDetailClient({
                       </div>
                     );
                   })}
+                </div>
+
+                {/* Optional Name & Contact Phone for Digital Top-Up Orders */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2 border-t border-slate-200">
+                  <div>
+                    <label className="text-xs font-bold text-slate-800 block mb-1.5">
+                      {locale === 'bn' ? 'আপনার নাম (ঐচ্ছিক)' : 'Your Name (Optional)'}
+                    </label>
+                    <input
+                      type="text"
+                      value={optionalName}
+                      onChange={e => setOptionalName(e.target.value)}
+                      placeholder={locale === 'bn' ? 'আপনার নাম লিখুন' : 'e.g. Asif Iqbal'}
+                      className="w-full py-2.5 px-3.5 rounded-2xl bg-slate-50 border border-slate-300 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-rose-500/70 transition-colors"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs font-bold text-slate-800 block mb-1.5">
+                      {locale === 'bn' ? 'ফোন নম্বর (ঐচ্ছিক)' : 'Phone Number (Optional)'}
+                    </label>
+                    <input
+                      type="tel"
+                      value={optionalPhone}
+                      onChange={e => setOptionalPhone(e.target.value)}
+                      placeholder="01XXXXXXXXX"
+                      className="w-full py-2.5 px-3.5 rounded-2xl bg-slate-50 border border-slate-300 text-xs text-slate-900 font-mono placeholder:text-slate-400 focus:outline-none focus:border-rose-500/70 transition-colors"
+                    />
+                  </div>
                 </div>
               </Card>
               )}

@@ -131,17 +131,31 @@ export function GameCard({ game }: GameCardProps) {
             </div>
           ) : null}
 
-          {/* 5-Star Rating Row */}
-          <div className="flex items-center justify-center gap-0.5 pt-0.5">
-            {[1, 2, 3, 4, 5].map(star => (
-              <Star
-                key={star}
-                className={`w-2.5 h-2.5 sm:w-3 sm:h-3 ${
-                  allOutOfStock ? 'text-slate-300' : 'fill-amber-400 text-amber-400'
-                }`}
-              />
-            ))}
-          </div>
+          {/* Real Per-Product Star Rating Row */}
+          {(() => {
+            const avg = Number(game.ratingAvg || 0);
+            const count = Number(game.ratingCount || 0);
+            const filledStars = count > 0 ? Math.round(avg) : 0;
+            return (
+              <div className="flex items-center justify-center gap-1 pt-0.5">
+                <div className="flex items-center gap-0.5">
+                  {[1, 2, 3, 4, 5].map(star => (
+                    <Star
+                      key={star}
+                      className={`w-2.5 h-2.5 sm:w-3 sm:h-3 ${
+                        star <= filledStars ? 'fill-amber-400 text-amber-400' : 'text-slate-300'
+                      }`}
+                    />
+                  ))}
+                </div>
+                {count > 0 && (
+                  <span className="text-[10px] font-bold text-[#475569]">
+                    {avg.toFixed(1)} ({count})
+                  </span>
+                )}
+              </div>
+            );
+          })()}
 
           <div className="text-xs sm:text-sm font-black text-[#E11D48] pt-0.5">
             {priceLabel}
