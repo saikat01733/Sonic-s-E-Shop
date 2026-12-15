@@ -5,7 +5,7 @@ const IMGBB_API_KEY = process.env.IMGBB_API_KEY || 'f4df601fbbe9f7e258525727fabc
 export async function POST(req: NextRequest) {
   try {
     const formData = await req.formData();
-    const imageFile = formData.get('image');
+    const imageFile = formData.get('image') || formData.get('file');
 
     if (!imageFile) {
       return NextResponse.json(

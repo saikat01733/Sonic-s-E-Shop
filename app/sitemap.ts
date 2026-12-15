@@ -18,6 +18,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const publicStaticRoutes = [
     { route: '', priority: 1.0, freq: 'daily' as const },
     { route: '/games', priority: 0.9, freq: 'daily' as const },
+    { route: '/games?type=gadgets', priority: 0.9, freq: 'daily' as const },
+    { route: '/games?type=topups', priority: 0.9, freq: 'daily' as const },
     { route: '/coupons', priority: 0.8, freq: 'weekly' as const },
     { route: '/reviews', priority: 0.8, freq: 'daily' as const },
     { route: '/contact', priority: 0.7, freq: 'monthly' as const },

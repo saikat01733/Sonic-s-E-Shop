@@ -1754,7 +1754,7 @@ export default function AdminPage() {
                       placeholder="e.g. 1-10 Mins"
                     />
                     <div>
-                      <label className="block text-xs font-bold text-gray-300 [html.light-theme_&]:text-slate-800 mb-1.5">Target Game</label>
+                      <label className="block text-xs font-bold text-[#0F172A] mb-1.5">Target Product / Game *</label>
                       <select
                         value={editingSlide.gameId}
                         onChange={e => {
@@ -1767,10 +1767,11 @@ export default function AdminPage() {
                             });
                           }
                         }}
-                        className="w-full px-3 py-2.5 rounded-xl bg-white/10 [html.light-theme_&]:bg-black/5 border border-white/15 [html.light-theme_&]:border-black/15 text-xs text-white [html.light-theme_&]:text-slate-900 font-bold"
+                        className="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-300 text-xs text-[#0F172A] font-bold"
                       >
+                        <option value="" disabled>-- Select Target Product / Game --</option>
                         {storeData.games.map(g => (
-                          <option key={g.id} value={g.id} className="bg-black text-white">
+                          <option key={g.id} value={g.id} className="bg-white text-[#0F172A]">
                             {g.name} (/{g.slug})
                           </option>
                         ))}

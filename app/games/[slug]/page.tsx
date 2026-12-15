@@ -25,19 +25,42 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 
   const siteUrl = getCanonicalSiteUrl();
-  const title = `${game.name} Top-Up Bangladesh (bKash & Nagad)`;
-  const description = game.description || `Instant automated ${game.name} top-up in Bangladesh via bKash & Nagad personal send-money. Delivery in 1-10 mins.`;
+  const isGadget = game.product_type === 'physical_gadget';
+  const cleanDesc = (game.description || '')
+    .replace(/^##\s+/gm, '')
+    .replace(/\*\*([^*]+)\*\*/g, '$1')
+    .replace(/\s+/g, ' ')
+    .trim();
+  const title = isGadget
+    ? `${game.name}${game.brand ? ` (${game.brand})` : ''} Price in Bangladesh`
+    : `${game.name} Top-Up Bangladesh (bKash & Nagad)`;
+  const description =
+    cleanDesc.slice(0, 160) ||
+    (isGadget
+      ? `Buy ${game.name} in Bangladesh at best price. ${game.warranty || 'Official warranty'}, Cash on Delivery, bKash & Nagad at Sonic's E-Shop.`
+      : `Instant automated ${game.name} top-up in Bangladesh via bKash & Nagad personal send-money. Delivery in 1-10 mins.`);
 
   return {
     title,
     description,
-    keywords: [
-      game.name,
-      `${game.name} Bangladesh`,
-      `${game.name} bKash`,
-      `${game.name} Nagad`,
-      "Sonic's E-Shop",
-    ],
+    keywords: isGadget
+      ? [
+          game.name,
+          `${game.name} price in Bangladesh`,
+          `${game.name} BD`,
+          game.brand || 'Gaming Gear',
+          'gaming gadgets Bangladesh',
+          'gaming accessories BD',
+          'buy gaming gear bKash Cash on Delivery',
+          "Sonic's E-Shop",
+        ]
+      : [
+          game.name,
+          `${game.name} Bangladesh`,
+          `${game.name} bKash`,
+          `${game.name} Nagad`,
+          "Sonic's E-Shop",
+        ],
     alternates: {
       canonical: `/games/${game.slug}`,
     },
@@ -88,6 +111,10 @@ export default async function GameDetailPage({ params }: Props) {
     .filter(p => !isNaN(p) && p > 0);
   const lowPrice = validPrices.length > 0 ? Math.min(...validPrices) : 95;
   const highPrice = validPrices.length > 0 ? Math.max(...validPrices) : 9800;
+  const isGadget = game.product_type === 'physical_gadget';
+  const hasStock = (game.packages || []).some(p => p.stock !== false);
+  const schemaImages = Array.from(new Set([game.poster, ...(game.gallery || [])].filter(Boolean)))
+    .map(img => (img!.startsWith('http') ? img! : `${siteUrl}${img}`));
 
   const productSchema = {
     "@context": "https://schema.org",
@@ -96,16 +123,18 @@ export default async function GameDetailPage({ params }: Props) {
         "@type": "BreadcrumbList",
         "itemListElement": [
           { "@type": "ListItem", "position": 1, "name": "Home", "item": siteUrl },
-          { "@type": "ListItem", "position": 2, "name": "All Games", "item": `${siteUrl}/games` },
+          { "@type": "ListItem", "position": 2, "name": isGadget ? "Gaming Gadgets" : "All Games", "item": isGadget ? `${siteUrl}/games?type=gadgets` : `${siteUrl}/games` },
           { "@type": "ListItem", "position": 3, "name": game.name, "item": `${siteUrl}/games/${game.slug}` },
         ],
       },
       {
         "@type": "Product",
-        "name": `${game.name} Top-Up`,
-        "description": game.description,
-        "image": game.poster?.startsWith('http') ? game.poster : `${siteUrl}${game.poster || '/banner.webp'}`,
-        "brand": { "@type": "Brand", "name": game.category_name || "Sonic's E-Shop" },
+        "name": isGadget ? game.name : `${game.name} Top-Up`,
+        "sku": game.id,
+        "category": game.category_name || (isGadget ? 'Gaming Gadgets' : 'Game Top-Up'),
+        "description": (game.description || '').replace(/^##\s+/gm, '').replace(/\*\*([^*]+)\*\*/g, '$1'),
+        "image": schemaImages.length > 0 ? schemaImages : [`${siteUrl}/banner.webp`],
+        "brand": { "@type": "Brand", "name": game.brand || game.category_name || "Sonic's E-Shop" },
         "offers": {
           "@type": "AggregateOffer",
           "url": `${siteUrl}/games/${game.slug}`,
@@ -113,7 +142,7 @@ export default async function GameDetailPage({ params }: Props) {
           "lowPrice": lowPrice,
           "highPrice": highPrice,
           "offerCount": validPrices.length || 1,
-          "availability": "https://schema.org/InStock",
+          "availability": hasStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
         },
       },
       {

@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { ChevronLeft, ChevronRight, Zap, Flame, ArrowRight } from 'lucide-react';
 import { useLanguage } from '@/hooks/use-language';
+import { GameItem } from '@/lib/types';
 
 export interface SlideItem {
   id: string;
@@ -58,12 +59,13 @@ const slides: SlideItem[] = [
 
 interface HeroSliderProps {
   slides?: SlideItem[];
+  games?: GameItem[];
   heroBanner?: string;
   heroTitle?: string;
   heroSubtitle?: string;
 }
 
-export function HeroSlider({ slides: propSlides, heroBanner, heroTitle, heroSubtitle }: HeroSliderProps = {}) {
+export function HeroSlider({ slides: propSlides, games = [], heroBanner, heroTitle, heroSubtitle }: HeroSliderProps = {}) {
   const baseSlides = propSlides && propSlides.length > 0 ? propSlides : slides;
   const trimmedBanner = (heroBanner || '').trim();
   const hasCustomBanner = Boolean(trimmedBanner && trimmedBanner !== '/banner.webp');
@@ -107,6 +109,11 @@ export function HeroSlider({ slides: propSlides, heroBanner, heroTitle, heroSubt
   const prevSlide = () => setCurrent(prev => (prev - 1 + activeSlides.length) % activeSlides.length);
 
   const activeSlide = activeSlides[current] || activeSlides[0];
+  const matchedGame = games.find(
+    g => g.id === activeSlide.gameId || g.slug === activeSlide.slug
+  );
+  const resolvedSlug = matchedGame?.slug || activeSlide.slug;
+  const purchaseHref = resolvedSlug ? `/games/${resolvedSlug}` : '/games';
 
   return (
     <div
@@ -169,14 +176,14 @@ export function HeroSlider({ slides: propSlides, heroBanner, heroTitle, heroSubt
                   {activeSlide.subtitle}
                 </p>
                 <div className="pt-1.5 sm:pt-2 flex items-center justify-center gap-2 sm:gap-3 flex-wrap">
-                  <Link href={`/games/${activeSlide.slug}`}>
+                  <Link href={purchaseHref}>
                     <Button variant="primary" size="sm" icon={<ArrowRight className="w-3 h-3" />}>
-                      Top-Up Now
+                      Purchase Now
                     </Button>
                   </Link>
                   <Link href="/games">
                     <Button variant="pill" size="sm">
-                      All Games
+                      All Products
                     </Button>
                   </Link>
                 </div>

@@ -71,7 +71,7 @@ export function MultiImageUploader({
         setUploadProgress(`Uploading ${i + 1}/${files.length}...`);
         const prepared = await compressLargeImage(files[i]);
         const formData = new FormData();
-        formData.append('file', prepared);
+        formData.append('image', prepared, prepared.name || 'upload.jpg');
         const res = await fetch('/api/upload', { method: 'POST', body: formData });
         const json = await res.json();
         if (!res.ok || !json.success || !json.url) {
@@ -129,7 +129,7 @@ export function MultiImageUploader({
         ref={fileInputRef}
         type="file"
         multiple
-        accept="image/png,image/jpeg,image/webp,image/gif"
+        accept="image/*"
         onChange={handleFilesChange}
         className="hidden"
       />

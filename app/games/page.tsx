@@ -5,16 +5,25 @@ import type { Metadata } from 'next';
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: 'All Games Top-Up Catalog — eFootball, PUBG UC & Roblox',
+  title: 'Gaming Gadgets & Game Top-Up Catalog — Bangladesh',
   description:
-    'Browse verified game top-up packages for Konami eFootball™ Coins, PUBG Mobile UC, and Roblox Robux in Bangladesh with instant bKash & Nagad checkout.',
+    'Shop official gaming gadgets (coolers, mice, keyboards, headsets, controllers) & instant game top-ups for eFootball™ Coins, PUBG Mobile UC, and Roblox Robux in Bangladesh.',
+  keywords: [
+    'gaming gadgets Bangladesh',
+    'gaming accessories BD',
+    'phone cooler BD',
+    'gaming mouse keyboard Bangladesh',
+    'eFootball coins BD',
+    'PUBG UC Bangladesh',
+    "Sonic's E-Shop",
+  ],
   alternates: {
     canonical: '/games',
   },
   openGraph: {
-    title: "All Games Top-Up Catalog | Sonic's E-Shop",
+    title: "Gaming Gadgets & Top-Up Catalog | Sonic's E-Shop",
     description:
-      'Browse official gaming top-up packages for eFootball Coins, PUBG Mobile UC, and Roblox Robux in Bangladesh.',
+      'Shop gaming gadgets with Cash on Delivery and instant digital game top-ups via bKash & Nagad in Bangladesh.',
     url: '/games',
   },
 };
