@@ -33,12 +33,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     .trim();
   const title = isGadget
     ? `${game.name}${game.brand ? ` (${game.brand})` : ''} Price in Bangladesh`
-    : `${game.name} Top-Up Bangladesh (bKash & Nagad)`;
+    : /pubg|uc/i.test(game.name)
+      ? `${game.name} — Best UC Shop & Instant Top-Up (BD & Global)`
+      : `${game.name} — Instant Top-Up Shop (Bangladesh & Global)`;
   const description =
     cleanDesc.slice(0, 160) ||
     (isGadget
       ? `Buy ${game.name} in Bangladesh at best price. ${game.warranty || 'Official warranty'}, Cash on Delivery, bKash & Nagad at Sonic's E-Shop.`
-      : `Instant automated ${game.name} top-up in Bangladesh via bKash & Nagad personal send-money. Delivery in 1-10 mins.`);
+      : `Buy ${game.name} instantly at Sonic's E-Shop — trusted UC shop & game top-up store for Bangladesh & global players via bKash & Nagad.`);
 
   return {
     title,
@@ -56,9 +58,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         ]
       : [
           game.name,
+          `${game.name} shop`,
+          `buy ${game.name}`,
+          `${game.name} BD`,
           `${game.name} Bangladesh`,
+          `${game.name} global`,
           `${game.name} bKash`,
           `${game.name} Nagad`,
+          ...(/pubg|uc/i.test(game.name)
+            ? ['uc shop', 'uc shop bd', 'pubg uc', 'pubg uc shop', 'pubg uc buy', 'cheap pubg uc', 'পাবজি ইউসি', 'ইউসি শপ']
+            : []),
           "Sonic's E-Shop",
         ],
     alternates: {

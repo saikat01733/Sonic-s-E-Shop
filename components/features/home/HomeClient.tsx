@@ -228,15 +228,18 @@ export default function HomeClient({ initialData }: HomeClientProps) {
               Bangladesh Gamer Top-Up &amp; Gaming Gear Store
             </h3>
             <p className="leading-relaxed text-[#334155]">
-              Sonic&apos;s E-Shop is Bangladesh&apos;s trusted platform for automated in-game credits top-up and gaming gadgets. We provide instant delivery for eFootball 2026 Coins, PUBG Mobile UC, Roblox Robux, and genuine gaming accessories via bKash, Nagad &amp; Cash on Delivery.
+              Sonic&apos;s E-Shop is a trusted <strong>PUBG UC Shop</strong>, digital game top-up store, and gaming gadgets shop for Bangladesh and worldwide gamers. We deliver instant <strong>PUBG Mobile UC</strong>, <strong>eFootball 2026 Coins</strong>, <strong>Roblox Robux</strong>, Free Fire Diamonds, and genuine gaming accessories via bKash, Nagad &amp; Cash on Delivery.
             </p>
             <div className="flex flex-wrap gap-1.5 pt-1 text-[10px]">
-              <span className="bg-[#F7F8FA] border border-[#E2E8F0] text-[#0F172A] px-2 py-0.5 rounded-md font-semibold">eFootball Coins bd</span>
+              <span className="bg-[#F7F8FA] border border-[#E2E8F0] text-[#0F172A] px-2 py-0.5 rounded-md font-semibold">UC Shop BD</span>
+              <span className="bg-[#F7F8FA] border border-[#E2E8F0] text-[#0F172A] px-2 py-0.5 rounded-md font-semibold">PUBG UC Shop Bangladesh</span>
               <span className="bg-[#F7F8FA] border border-[#E2E8F0] text-[#0F172A] px-2 py-0.5 rounded-md font-semibold">PUBG Mobile UC bKash</span>
-              <span className="bg-[#F7F8FA] border border-[#E2E8F0] text-[#0F172A] px-2 py-0.5 rounded-md font-semibold">Gaming Mouse &amp; Keyboard BD</span>
-              <span className="bg-[#F7F8FA] border border-[#E2E8F0] text-[#0F172A] px-2 py-0.5 rounded-md font-semibold">Cash on Delivery Gaming Gear</span>
+              <span className="bg-[#F7F8FA] border border-[#E2E8F0] text-[#0F172A] px-2 py-0.5 rounded-md font-semibold">eFootball Coins BD</span>
+              <span className="bg-[#F7F8FA] border border-[#E2E8F0] text-[#0F172A] px-2 py-0.5 rounded-md font-semibold">Roblox Robux Shop</span>
+              <span className="bg-[#F7F8FA] border border-[#E2E8F0] text-[#0F172A] px-2 py-0.5 rounded-md font-semibold">Gaming Gadgets BD</span>
+              <span className="bg-[#F7F8FA] border border-[#E2E8F0] text-[#0F172A] px-2 py-0.5 rounded-md font-semibold">ইউসি শপ</span>
+              <span className="bg-[#F7F8FA] border border-[#E2E8F0] text-[#0F172A] px-2 py-0.5 rounded-md font-semibold">পাবজি ইউসি টপ আপ</span>
               <span className="bg-[#F7F8FA] border border-[#E2E8F0] text-[#0F172A] px-2 py-0.5 rounded-md font-semibold">ইফুটবল কয়েন বাংলাদেশ</span>
-              <span className="bg-blue-50 [html.dark-theme_&]:bg-white/5 text-blue-700 [html.dark-theme_&]:text-gray-300 px-2 py-0.5 rounded-md font-semibold">পাবজি ইউসি টপ আপ</span>
             </div>
           </div>
         </section>
